@@ -367,6 +367,19 @@ public final class Espn {
     }
 
     // ------------------------------------------------------------------ scores
+    /** True when the scoreboard ESPN sent for "today" is dated more than 2 days away (weekly leagues like the NFL send no day: false). */
+    static boolean farDay(JSONObject root) {
+        JSONObject day = root.optJSONObject("day");
+        String d = day == null ? "" : day.optString("date", "");
+        if (d.length() < 10) return false;
+        try {
+            SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            f.setTimeZone(TimeZone.getTimeZone("UTC"));
+            long diff = Math.abs(f.parse(d.substring(0, 10)).getTime() - System.currentTimeMillis());
+            return diff > 2L * 24 * 3600 * 1000 + 12L * 3600 * 1000;
+        } catch (Exception e) { return false; }
+    }
+
     /** date = "yyyyMMdd" or null for today. */
     public static Model.Scoreboard scores(League lg, String date, boolean fromCache) throws Exception {
         if (Pwhl.is(lg)) return Pwhl.scores(lg, date, fromCache);
@@ -383,6 +396,7 @@ public final class Espn {
 
         JSONArray events = root.optJSONArray("events");
         if (events == null) return sb;
+        if (date == null && farDay(root)) return sb;   // off-season: asked for today, ESPN jumps to its next game day (MLB in November -> spring training in February)
         String sport = lg.path.split("/")[0];
         if ("racing".equals(sport)) { racing(events, sb); for (Model.Game g : sb.games) g.league = lg.path; return sb; }
 
