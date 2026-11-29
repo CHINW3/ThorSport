@@ -25,24 +25,22 @@ jobs:
           npm install
           npm run dist
 
-      - name: Make .dmg files (drag ThorSport onto Applications)
+      - name: Make .dmg files (styled window, drag ThorSport onto Applications)
         # hdiutil is flaky on the runners ("Resource busy"): retry, and if it still fails the .zip files ship alone.
         continue-on-error: true
-        working-directory: mac/dist
+        working-directory: mac
         run: |
+          pip3 install --break-system-packages dmgbuild || pip3 install dmgbuild
+          tiffutil -cathidpicheck assets/dmg-bg.png assets/dmg-bg@2x.png -out dist/dmg-bg.tiff
           for pair in "mac-arm64:arm64" "mac:x64"; do
             dir="${pair%%:*}"; arch="${pair##*:}"
-            [ -d "$dir/ThorSport.app" ] || continue
-            rm -rf stage && mkdir stage
-            ditto "$dir/ThorSport.app" stage/ThorSport.app
-            ln -s /Applications stage/Applications
+            [ -d "dist/$dir/ThorSport.app" ] || continue
             for i in 1 2 3 4 5; do
-              hdiutil create -volname ThorSport -srcfolder stage -ov -format UDZO "ThorSport-$arch.dmg" && break
-              echo "hdiutil failed, retry $i"; sleep 10
+              python3 -m dmgbuild -s assets/dmg.py -D app="dist/$dir/ThorSport.app" -D bg=dist/dmg-bg.tiff ThorSport "dist/ThorSport-$arch.dmg" && break
+              echo "dmgbuild failed, retry $i"; sleep 10
             done
           done
-          rm -rf stage
-          ls -la *.dmg || true
+          ls -la dist/*.dmg || true
 
       - name: Upload the .zip and .dmg files
         uses: actions/upload-artifact@v4

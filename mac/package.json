@@ -17,6 +17,6 @@
     "productName": "ThorSport",
     "files": ["main.js", "preload.js", "renderer/**/*"],
     "afterPack": "scripts/adhoc-sign.js",
-    "mac": { "category": "public.app-category.sports", "target": [{ "target": "zip", "arch": ["arm64", "x64"] }], "identity": null }
+    "mac": { "icon": "assets/icon.png", "category": "public.app-category.sports", "target": [{ "target": "zip", "arch": ["arm64", "x64"] }], "identity": null }
   }
 }
