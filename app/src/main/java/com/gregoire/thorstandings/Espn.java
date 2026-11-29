@@ -206,6 +206,27 @@ public final class Espn {
 
     static String get(String url) throws Exception { return get(url, null, null); }
 
+    /** Every team of an ESPN league from its team list: for the team picker when the league has no standings table (CFL). */
+    static List<Model.Team> teamList(League lg) throws Exception {
+        List<Model.Team> out = new ArrayList<>();
+        JSONObject root = new JSONObject(get("https://site.api.espn.com/apis/site/v2/sports/" + lg.path + "/teams?limit=500"));
+        JSONArray sports = root.optJSONArray("sports");
+        JSONObject sp = sports == null ? null : sports.optJSONObject(0);
+        JSONArray leagues = sp == null ? null : sp.optJSONArray("leagues");
+        JSONObject l0 = leagues == null ? null : leagues.optJSONObject(0);
+        JSONArray arr = l0 == null ? null : l0.optJSONArray("teams");
+        for (int i = 0; arr != null && i < arr.length(); i++) {
+            JSONObject wrap = arr.optJSONObject(i), team = wrap == null ? null : wrap.optJSONObject("team");
+            if (team == null || !team.optBoolean("isActive", true)) continue;
+            Model.Team t = new Model.Team();
+            t.abbr = team.optString("abbreviation", "");
+            t.name = team.optString("shortDisplayName", team.optString("displayName", t.abbr));
+            t.logo = OfflineLogos.wrap(lg.path, team.optString("displayName", ""), pickLogo(team.optJSONArray("logos")));
+            if (!t.abbr.isEmpty()) out.add(t);
+        }
+        return out;
+    }
+
     /** Like get(), but the answer is not saved to the offline copy (for feeds that are asked every few seconds). */
     static String getFresh(String url) throws Exception { return fetch(url, null, null); }
 

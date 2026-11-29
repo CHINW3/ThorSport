@@ -734,6 +734,9 @@ public class MainActivity extends Activity implements ThorView.Listener {
                     if (!seen.isEmpty()) { teams = new ArrayList<>(seen.values()); break; }
                 } catch (Exception ignored) { }
             }
+            if (teams.isEmpty() && !Pwhl.is(lg)) {   // no standings table (CFL): ESPN's team list instead
+                try { teams = Espn.teamList(lg); } catch (Exception ignored) { }
+            }
             teams.sort((a, b) -> String.valueOf(a.name).compareToIgnoreCase(String.valueOf(b.name)));
             final List<Model.Team> fin = teams;
             main.post(() -> view.setOnboardTeams(idx, fin));
