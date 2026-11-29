@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.69
+- **Fix: CFL favourite teams.** The team picker showed no CFL teams (it reads the standings, and ESPN has none for the CFL). It now lists all 9 teams with their logos, so you can star them.
+
 ## 3.68
 - **CFL added.** Canadian Football League scores, right after the NFL in the league menu, with the CFL logo and all 9 team logos built in (Lions, Stampeders, Elks, Tiger-Cats, Alouettes, Redblacks, Roughriders, Argonauts, Blue Bombers). ESPN publishes no CFL standings table, so the Standings tab stays empty for now. It can be hidden in Settings like any league.
 
