@@ -297,3 +297,10 @@ td .star { opacity: .3; } tr:hover td .star, td .star.on { opacity: 1; }
 
 /* white league logos (PWHL...) stay visible on light backgrounds */
 @media (prefers-color-scheme: light) { .ll img, .ltile img, .wl img, .tlogo { filter: drop-shadow(0 0 .6px rgba(0,0,0,.55)) drop-shadow(0 0 .6px rgba(0,0,0,.35)); } .ltile:not(.on) img { filter: grayscale(1); } }
+
+/* win-chance graph hover */
+.wpwrap { position: relative; cursor: crosshair; }
+.wpcur { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--muted); pointer-events: none; }
+.wpdot { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; border: 2px solid var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.35); pointer-events: none; }
+.wptip { position: absolute; top: -8px; transform: translateY(-100%); width: 120px; padding: 6px 9px; border-radius: 8px; background: color-mix(in srgb, var(--card) 90%, transparent); backdrop-filter: blur(16px); box-shadow: var(--shadow-hi); border: 1px solid var(--line); pointer-events: none; font-size: 12px; z-index: 2; }
+.wptip b { display: block; font-variant-numeric: tabular-nums; } .wptip small { color: var(--muted); }

@@ -295,17 +295,36 @@
     state.detail = { sum, shots, hist };
     if (!quiet || state.game) render();
   }
-  function graphHtml(pts, g, label, pre) {
+  function graphHtml(pts, g, label, pre, timed) {
     const W = 600, H = 150, n = pts.length;
+    // for the hover readout: when each point is (Polymarket: one a minute from the start, or every 30 min over the last day)
+    const step = pre ? 1800000 : 60000, t0 = timed ? (pre ? Date.now() - (n - 1) * step : g.startMs) : 0;
     const xy = pts.map((p, i) => [(i / (n - 1)) * W, H - (p / 100) * H]);
     const line = xy.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
     const last = pts[n - 1];
     return '<div class="panel"><h3>' + T('Win chance') + ' <small>' + esc(label) + '</small></h3>' +
       '<div class="wpk"><span style="color:' + (g.away.color || '#4DA3FF') + '">' + esc(g.away.abbr) + ' ' + Math.round(last) + '%</span><span style="color:' + (g.home.color || '#FF4D5E') + '">' + Math.round(100 - last) + '% ' + esc(g.home.abbr) + '</span></div>' +
+      '<div class="wpwrap" data-pts="' + esc(JSON.stringify(pts.map((p) => Math.round(p * 10) / 10))) + '" data-t0="' + t0 + '" data-step="' + step + '" data-a="' + esc(g.away.abbr) + '" data-h="' + esc(g.home.abbr) + '" data-ac="' + esc(g.away.color || '#4DA3FF') + '">' +
       '<svg class="wp" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><line x1="0" x2="' + W + '" y1="' + H / 2 + '" y2="' + H / 2 + '" class="mid"/>' +
       '<polygon points="0,' + H + ' ' + line + ' ' + W + ',' + H + '" fill="' + (g.away.color || '#4DA3FF') + '" opacity=".18"/>' +
-      '<polyline points="' + line + '" fill="none" stroke="' + (g.away.color || '#4DA3FF') + '" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>' +
+      '<polyline points="' + line + '" fill="none" stroke="' + (g.away.color || '#4DA3FF') + '" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><i class="wpcur hidden"></i><i class="wpdot hidden"></i><div class="wptip hidden"></div></div>' +
       '<div class="wpx"><span>' + (pre ? T('Last 24 h') : T('Start of game')) + '</span><span>' + T('Now') + '</span></div></div>';
+  }
+  // hover the win-chance graph: a line at the cursor, a dot on the curve, both teams' chances and the time
+  function bindGraph(w) {
+    const pts = JSON.parse(w.dataset.pts), n = pts.length, t0 = +w.dataset.t0, step = +w.dataset.step;
+    const cur = w.querySelector('.wpcur'), dot = w.querySelector('.wpdot'), tip = w.querySelector('.wptip');
+    const show = (on) => [cur, dot, tip].forEach((el) => el.classList.toggle('hidden', !on));
+    w.addEventListener('mouseleave', () => show(false));
+    w.addEventListener('mousemove', (e) => {
+      const r = w.getBoundingClientRect(), fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const i = Math.round(fx * (n - 1)), p = pts[i], x = (i / (n - 1)) * r.width, y = r.height - (p / 100) * r.height;
+      cur.style.left = x + 'px'; dot.style.left = x + 'px'; dot.style.top = y + 'px'; dot.style.background = w.dataset.ac;
+      const when = t0 ? new Date(t0 + i * step).toLocaleTimeString(T.lang(), { hour: 'numeric', minute: '2-digit' }) + (step === 60000 ? ' · ' + i + ' ' + T('min') : '') : '';
+      tip.innerHTML = '<b>' + esc(w.dataset.a) + ' ' + Math.round(p) + '%</b><b>' + esc(w.dataset.h) + ' ' + Math.round(100 - p) + '%</b>' + (when ? '<small>' + esc(when) + '</small>' : '');
+      tip.style.left = Math.min(r.width - 120, Math.max(0, x - 60)) + 'px';
+      show(true);
+    });
   }
   function rinkHtml(shots, g) {
     const X = (x) => (x + 100) * 3, Y = (y) => (42.5 - y) * 3;   // 600 x 255
@@ -338,8 +357,8 @@
     }
     if (g.dota) h += '<div class="panel dota"><b>Dota 2 · LIVE</b> ' + dotaText(g.dota) + '</div>';
     const cols = [];
-    if (d.hist) cols.push(graphHtml(d.hist, g, 'Polymarket', g.state === 'pre'));
-    else if (sum && sum.wp.length > 2) cols.push(graphHtml(sum.wp, g, T('ESPN model'), false));
+    if (d.hist) cols.push(graphHtml(d.hist, g, 'Polymarket', g.state === 'pre', true));
+    else if (sum && sum.wp.length > 2) cols.push(graphHtml(sum.wp, g, T('ESPN model'), false, false));
     else if (g.odds) cols.push('<div class="panel"><h3>' + T('Win chance') + ' <small>' + esc(g.oddsSource || T('bookmakers')) + '</small></h3><div class="wpk"><span>' + esc(g.away.abbr) + ' ' + g.odds[0] + '%</span><span>' + g.odds[1] + '% ' + esc(g.home.abbr) + '</span></div>' + oddsBar(g) + '</div>');
     if (d.shots && d.shots.length) cols.push(rinkHtml(d.shots, g));
     const plays = (sum && sum.plays.length) ? sum.plays : (g.goals || []).map((o) => ({ time: o.time, text: o.who + (o.extra ? ' (' + o.extra + ')' : ''), home: o.home, score: '' }));
@@ -518,6 +537,7 @@
     }));
     v.querySelectorAll('.card[data-i]').forEach((c) => c.addEventListener('click', () => openGame(state.games[+c.dataset.i])));
     const back = v.querySelector('.back'); if (back) back.addEventListener('click', closeGame);
+    v.querySelectorAll('.wpwrap').forEach(bindGraph);
     renderNav();
   }
   function closeGame() { state.game = null; state.detail = null; render(); }
