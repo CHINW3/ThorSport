@@ -23,6 +23,7 @@ jobs:
         working-directory: mac
         run: |
           echo "{\"built\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > build.json
+          node -e "console.log(JSON.stringify({ version: require('./package.json').version }))" > dist-latest.json
           npm install
           npm run dist
 
@@ -42,6 +43,9 @@ jobs:
             done
           done
           ls -la dist/*.dmg || true
+
+      - name: Version file for the in-app updater
+        run: cp mac/dist-latest.json mac/dist/latest.json
 
       - name: Upload the .zip and .dmg files
         uses: actions/upload-artifact@v4
@@ -64,5 +68,6 @@ jobs:
           files: |
             mac/dist/*.zip
             mac/dist/*.dmg
+            mac/dist/latest.json
           prerelease: true
           make_latest: false

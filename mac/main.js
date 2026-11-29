@@ -34,18 +34,18 @@ function offerMove() {
   catch (e) { dialog.showErrorBox('Could not move ThorSport', String(e.message || e)); return false; }
 }
 
-// Updates: the build stamps build.json; a .dmg on the mac-latest release that is newer than this build = an update.
-ipcMain.handle('info', () => ({ version: app.getVersion(), arch: process.arch }));
+// Updates: each build publishes latest.json ({ version }) on the mac-latest release; a higher version than ours = an update.
+const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 ipcMain.handle('checkUpdate', async () => {
-  let built = 0;
-  try { built = Date.parse(JSON.parse(require('fs').readFileSync(path.join(__dirname, 'build.json'), 'utf8')).built); } catch (e) { return {}; }
   const res = await fetch('https://api.github.com/repos/CHINW3/ThorSport/releases/tags/mac-latest', { headers: { 'User-Agent': 'ThorSport-Mac', Accept: 'application/vnd.github+json' } });
   if (!res.ok) throw new Error('HTTP ' + res.status);
-  const rel = await res.json(), arch = process.arch === 'arm64' ? 'arm64' : 'x64';
-  const a = (rel.assets || []).find((x) => x.name === 'ThorSport-' + arch + '.dmg');
-  if (!a || Date.parse(a.updated_at) < built + 30 * 60000) return { latest: true };
-  const zip = (rel.assets || []).find((x) => x.name === 'ThorSport-' + arch + '.zip');
-  return { url: a.browser_download_url, zip: zip && zip.browser_download_url, date: a.updated_at };
+  const rel = await res.json(), arch = process.arch === 'arm64' ? 'arm64' : 'x64', assets = rel.assets || [];
+  const meta = assets.find((x) => x.name === 'latest.json');
+  if (!meta) return { latest: true };
+  const latest = await (await fetch(meta.browser_download_url, { headers: { 'User-Agent': 'ThorSport-Mac' } })).json();
+  if (!newer(latest.version, app.getVersion())) return { latest: true, version: latest.version };
+  const dmg = assets.find((x) => x.name === 'ThorSport-' + arch + '.dmg'), zip = assets.find((x) => x.name === 'ThorSport-' + arch + '.zip');
+  return { url: dmg && dmg.browser_download_url, zip: zip && zip.browser_download_url, date: latest.version, version: latest.version };
 });
 
 // Update in place: download the .zip, unpack it next to the app, swap the two once this app has quit, open the new one.
