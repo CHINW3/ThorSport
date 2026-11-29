@@ -16,7 +16,6 @@
     "appId": "com.gregoire.thorsport.mac",
     "productName": "ThorSport",
     "files": ["main.js", "preload.js", "renderer/**/*"],
-    "mac": { "category": "public.app-category.sports", "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }], "identity": null },
-    "dmg": { "title": "ThorSport" }
+    "mac": { "category": "public.app-category.sports", "target": [{ "target": "zip", "arch": ["arm64", "x64"] }], "identity": null }
   }
 }

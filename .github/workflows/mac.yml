@@ -19,17 +19,17 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Build the app (a .dmg for Apple Silicon and one for Intel)
+      - name: Build the app (a .zip for Apple Silicon and one for Intel)
         working-directory: mac
         run: |
           npm install
           npm run dist
 
-      - name: Upload the .dmg files
+      - name: Upload the .zip files
         uses: actions/upload-artifact@v4
         with:
           name: ThorSport-mac
-          path: mac/dist/*.dmg
+          path: mac/dist/*.zip
 
       - name: Publish as a download (a separate pre-release, so the Android "latest" release is not touched)
         if: github.ref == 'refs/heads/main'
@@ -39,8 +39,8 @@ jobs:
           name: ThorSport for Mac
           body: |
             **ThorSport for Mac** — live scores for every league in a window.
-            Download the `.dmg` that matches your Mac (arm64 = Apple Silicon, the others are Intel), drag ThorSport to Applications.
+            Download the `.zip` that matches your Mac (the one with arm64 = Apple Silicon, the other = Intel), unzip it and drag ThorSport to Applications.
             The app is not signed: the first time, right-click it → Open → Open.
-          files: mac/dist/*.dmg
+          files: mac/dist/*.zip
           prerelease: true
           make_latest: false
