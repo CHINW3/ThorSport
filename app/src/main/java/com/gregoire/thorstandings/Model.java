@@ -74,6 +74,8 @@ public final class Model {
         public final List<Shot> shots = new ArrayList<>();
         public String situationCode = "";                // "1551" = away goalie, away skaters, home skaters, home goalie
         public String homeSide = "";                     // which end the home goalie is in now: "left"/"right"
+        public final List<String[]> board = new ArrayList<>();   // golf leaderboard: {pos, name, flag, total, today, thru, R1, R2, R3, R4}
+        public boolean solo() { return "racing".equals(sport) || "golf".equals(sport); }   // one event with a field, not two teams
         public final List<String> results = new ArrayList<>();   // F1: finishing order
         public final List<String> resultInfo = new ArrayList<>();  // F1: "Team|gap"
         public final List<Integer> resultColors = new ArrayList<>();

@@ -337,6 +337,7 @@ public class ThorView extends View {
         }
         if (tab == TAB_BOARD && soundRect.contains(x, y)) { listener.onSoundTap(); return true; }
         if (tab == TAB_BOARD && scorersRect.contains(x, y)) { goalsPage++; invalidate(); return true; }
+        if (tab == TAB_BOARD && boardGame() != null && "golf".equals(boardGame().sport) && y > headerBottom) { goalsPage++; golfAutoAt = System.currentTimeMillis(); invalidate(); return true; }
         if (tab == TAB_SCORES) {
     if (prevRect.contains(x, y)) { listener.onDateShift(-1); return true; }
     if (nextRect.contains(x, y)) { listener.onDateShift(1); return true; }
@@ -501,7 +502,7 @@ public class ThorView extends View {
             }
         } else if (tab == TAB_BOARD) {
             if (dx != 0) edgeAction(dx);
-            else if (dy != 0) { goalsPage = Math.max(0, goalsPage + dy); }
+            else if (dy != 0) { goalsPage = Math.max(0, goalsPage + dy); golfAutoAt = System.currentTimeMillis(); }
         }
         invalidate();
         return true;
@@ -537,7 +538,7 @@ public class ThorView extends View {
         Model.Game g = boardGame();
         int i = order.indexOf(g);
         if (g == null || i < 0) return;
-        String who = "racing".equals(g.sport) ? (g.away.abbr.equals("LAST") ? tr("Last race", "Dernière course") : g.away.name) : g.away.abbr + " @ " + g.home.abbr;
+        String who = "golf".equals(g.sport) ? g.event : "racing".equals(g.sport) ? (g.away.abbr.equals("LAST") ? tr("Last race", "Dernière course") : g.away.name) : g.away.abbr + " @ " + g.home.abbr;
         String s = "‹   " + who + "  ·  " + (i + 1) + "/" + order.size() + "   ›";
         float ts = w * 0.022f, th = ts * 2f;
         float a = t < 1300 ? 1f : 1f - (t - 1300) / 300f;
@@ -711,6 +712,7 @@ public class ThorView extends View {
     public static int tabCount(Espn.League lg) {
         if (lg == null) return 3;
         if (lg.mine() || lg.path.startsWith("cricket") || lg.noTable()) return 2;
+        if (lg.path.startsWith("golf")) return 2;
         if (lg.path.startsWith("racing") || lg.path.startsWith("esports")) return 3;
         return 4;
     }
@@ -1429,14 +1431,15 @@ public class ThorView extends View {
                 drawEmpty(c, w, bodyTop, h, m);
             } else if (dualBottom()) drawWall(c, w, h, bodyTop);
             else drawScores(c, w, h, bodyTop);
-        } else if (tab == TAB_BOARD && dualBottom() && demoGame == null && boardGame() != null && !"racing".equals(boardGame().sport)) {
+        } else if (tab == TAB_BOARD && dualBottom() && demoGame == null && boardGame() != null && !boardGame().solo()) {
             drawCompanion(c, boardGame(), w, h, top);
         } else if (tab == TAB_BOARD) {
             Model.Game g = demoGame != null ? demoGame : boardGame();
             if (g == null) drawEmpty(c, w, top, h, message != null ? message : "No games today");
             else {
                 int bh = topMode ? (int) (h * 0.93f) : h;   // top screen: ticker of other games underneath
-                if ("racing".equals(g.sport)) drawRaceBoard(c, g, w, bh, top);
+                if ("golf".equals(g.sport)) drawGolfBoard(c, g, w, bh, top);
+                else if ("racing".equals(g.sport)) drawRaceBoard(c, g, w, bh, top);
                 else if ("baseball".equals(g.sport) && g.isLive() && !bigScore) drawBaseballBoard(c, g, w, bh, top);
                 else if ("football".equals(g.sport) && g.isLive() && !bigScore) drawFootballBoard(c, g, w, bh, top);
                 else if ("hockey".equals(g.sport) && (shotMap || g == demoGame) && !g.shots.isEmpty() && !"pre".equals(g.state) && !bigScore) drawHockeyBoard(c, g, w, bh, top);
@@ -2005,7 +2008,7 @@ public class ThorView extends View {
     private void drawTicker(Canvas c, Model.Game cur, int w, int h, int top) {
         StringBuilder sb = new StringBuilder();
         for (Model.Game g : games) {
-            if (g == cur || "racing".equals(g.sport)) continue;
+            if (g == cur || g.solo()) continue;
             if (sb.length() > 0) sb.append("      •      ");
             sb.append(g.away.abbr).append(' ');
             if ("pre".equals(g.state)) sb.append("@ ").append(g.home.abbr).append("  ").append(g.startMs > 0 ? fmtTime(g.startMs) : g.detail);
@@ -2230,7 +2233,7 @@ public class ThorView extends View {
 
     // ---- first start: step 1 (language + sports you follow), then the team picker
     static final String[][] WELCOME_GROUPS = {{"HOCKEY", "HOCKEY"}, {"BASKETBALL", "BASKET"}, {"FOOTBALL", "FOOTBALL"}, {"BASEBALL", "BASEBALL"},
-        {"SOCCER", "SOCCER"}, {"RACING (F1)", "COURSE (F1)"}, {"ESPORTS", "ESPORTS"}, {"CRICKET", "CRICKET"}, {"COLLEGE", "UNIVERSITAIRE"}, {"INTERNATIONAL", "INTERNATIONAL"}};
+        {"SOCCER", "SOCCER"}, {"RACING · GOLF", "COURSE · GOLF"}, {"ESPORTS", "ESPORTS"}, {"CRICKET", "CRICKET"}, {"COLLEGE", "UNIVERSITAIRE"}, {"INTERNATIONAL", "INTERNATIONAL"}};
     private boolean welcomeOpen;
     private int selWelcome;
     private final boolean[] welcomeOff = new boolean[WELCOME_GROUPS.length];
@@ -3005,7 +3008,8 @@ public class ThorView extends View {
             boolean lastAlone = cols == 2 && i == m - 1 && m % 2 == 1;
             if (lastAlone) x = (w - cw) / 2f;
             float y = y0 + row * (ch + gap);
-            if ("racing".equals(pg.get(i).sport)) drawRaceCard(c, pg.get(i), x, y, cw, ch);
+            if ("golf".equals(pg.get(i).sport)) drawGolfCard(c, pg.get(i), x, y, cw, ch);
+            else if ("racing".equals(pg.get(i).sport)) drawRaceCard(c, pg.get(i), x, y, cw, ch);
             else drawCard(c, pg.get(i), x, y, cw, ch);
         }
 
@@ -3234,6 +3238,142 @@ public class ThorView extends View {
     }
 
     /** Scores grid card: one session of the weekend (or last race with its podium). */
+    // ------------------------------------------------------------------ GOLF (PGA Tour)
+    private static final int GOLF_UNDER = 0xFFFF5A5F;   // under par is red, like on TV
+    private long golfAutoAt;
+
+    private static int parColor(String s) { int v = Golf.par(s); return v < 0 ? GOLF_UNDER : TEXT; }
+
+    private static String lastName(String full) {
+        int sp = full.lastIndexOf(' ');
+        return sp >= 0 ? full.substring(sp + 1) : full;
+    }
+
+    /** Scores tab: the tournament, and its top 3. */
+    private void drawGolfCard(Canvas c, Model.Game g, float x, float y, float cw, float ch) {
+        RectF r = new RectF(x, y, x + cw, y + ch);
+        float rad = Math.min(cw, ch) * 0.1f;
+        p.setShader(new LinearGradient(r.left, r.top, r.left, r.bottom, 0xFF16241C, 0xFF0F1512, Shader.TileMode.CLAMP));
+        c.drawRoundRect(r, rad, rad, p);
+        p.setShader(null);
+        c.save();
+        Path clip = new Path();
+        clip.addRoundRect(r, rad, rad, Path.Direction.CW);
+        c.clipPath(clip);
+        p.setColor(g.isFinal() ? 0xFF3A3D46 : Golf.GREEN);
+        c.drawRect(r.left, r.top, r.left + ch * 0.06f, r.bottom, p);
+        c.restore();
+        if (g.isLive()) {
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(2f, ch * 0.014f));
+            p.setColor(LIVE);
+            c.drawRoundRect(r, rad, rad, p);
+            p.setStyle(Paint.Style.FILL);
+        }
+        cardRects.add(r);
+        cardIds.add(g.id);
+        float lx = r.left + ch * 0.16f;
+        boolean top3 = !g.board.isEmpty();
+        float infoW = (top3 ? cw * 0.5f : cw * 0.7f) - ch * 0.16f;
+        text(c, g.isLive() ? "● " + g.detail.toUpperCase() : g.isFinal() ? tr("FINAL", "FINAL") : tr("UPCOMING", "À VENIR"), lx, r.top + ch * 0.2f, ch * 0.095f, tfCond,
+            g.isLive() ? LIVE : g.isFinal() ? MUTED : 0xFF6FE39A, Paint.Align.LEFT, infoW);
+        text(c, g.event, lx, r.top + ch * 0.45f, ch * 0.13f, tfBlack, TEXT, Paint.Align.LEFT, infoW);
+        text(c, "PGA TOUR" + (g.isLive() || g.isFinal() || g.detail.isEmpty() ? "" : "  ·  " + g.detail), lx, r.top + ch * 0.68f, ch * 0.085f, tfMed, MUTED, Paint.Align.LEFT, infoW);
+        if (!g.tv.isEmpty()) text(c, g.tv, lx, r.top + ch * 0.85f, ch * 0.07f, tfCond, DIM, Paint.Align.LEFT, infoW);
+        if (top3) {
+            float px = r.left + cw * 0.54f, pw = r.right - ch * 0.12f - px;
+            for (int i = 0; i < Math.min(3, g.board.size()); i++) {
+                String[] row = g.board.get(i);
+                float py = r.top + ch * (0.24f + i * 0.26f);
+                p.setColor(i == 0 ? AMBER : i == 1 ? 0xFFC0C6CF : 0xFFCD7F32);
+                RectF pos = new RectF(px, py - ch * 0.09f, px + ch * 0.2f, py + ch * 0.09f);
+                c.drawRoundRect(pos, ch * 0.03f, ch * 0.03f, p);
+                text(c, row[0].replace("T", ""), pos.centerX(), pos.centerY(), ch * 0.1f, tfBlack, 0xFF000000, Paint.Align.CENTER, pos.width());
+                text(c, lastName(row[1]).toUpperCase(), pos.right + ch * 0.06f, py, ch * 0.1f, tfBlack, TEXT, Paint.Align.LEFT, pw - ch * 0.5f);
+                text(c, row[3], r.right - ch * 0.12f, py, ch * 0.11f, tfBlack, parColor(row[3]), Paint.Align.RIGHT, ch * 0.4f);
+            }
+        }
+    }
+
+    /** Board tab: the whole leaderboard (pages), with the tournament header. */
+    private void drawGolfBoard(Canvas c, Model.Game g, int w, int h, float top) {
+        float H = h - top, gap = w * 0.016f;
+        long now = System.currentTimeMillis();
+        // ---------- header card
+        RectF hero = new RectF(gap, top, w - gap, top + H * 0.23f);
+        float hr = H * 0.03f;
+        p.setShader(new LinearGradient(hero.left, hero.top, hero.right, hero.bottom, 0xFF1B3A28, 0xFF0F1713, Shader.TileMode.CLAMP));
+        c.drawRoundRect(hero, hr, hr, p);
+        p.setShader(null);
+        c.save();
+        Path hclip = new Path();
+        hclip.addRoundRect(hero, hr, hr, Path.Direction.CW);
+        c.clipPath(hclip);
+        p.setColor(alpha(0xFFFFFFFF, 0x08));   // fairway stripes
+        for (int i = 0; i < 9; i++) c.drawRect(hero.left + hero.width() * (i * 0.12f), hero.top, hero.left + hero.width() * (i * 0.12f + 0.06f), hero.bottom, p);
+        c.restore();
+        float lx = hero.left + hero.height() * 0.2f, lw = hero.width() * 0.6f;
+        String kicker = "PGA TOUR  ·  " + (g.isLive() ? "● " + g.detail.toUpperCase() : g.isFinal() ? tr("FINAL", "FINAL") : tr("STARTS ", "DÉBUT ") + g.detail);
+        text(c, kicker, lx, hero.top + hero.height() * 0.22f, H * 0.032f, tfCond, g.isLive() ? LIVE : 0xFF6FE39A, Paint.Align.LEFT, lw);
+        text(c, g.event.toUpperCase(), lx, hero.top + hero.height() * 0.52f, H * 0.075f, tfBlack, TEXT, Paint.Align.LEFT, lw);
+        String sub = !g.venue.isEmpty() ? g.venue : g.tv;
+        if (!sub.isEmpty()) text(c, sub, lx, hero.top + hero.height() * 0.8f, H * 0.03f, tfReg, MUTED, Paint.Align.LEFT, lw);
+        if (!g.board.isEmpty()) {   // the leader, big
+            String[] lead = g.board.get(0);
+            float rx = hero.right - hero.height() * 0.2f;
+            text(c, g.isFinal() ? tr("WINNER", "GAGNANT") : tr("LEADER", "meneur").toUpperCase(), rx, hero.top + hero.height() * 0.2f, H * 0.03f, tfCond, AMBER, Paint.Align.RIGHT, hero.width() * 0.3f);
+            text(c, lead[1], rx, hero.top + hero.height() * 0.45f, H * 0.045f, tfBlack, TEXT, Paint.Align.RIGHT, hero.width() * 0.34f);
+            text(c, lead[3], rx, hero.top + hero.height() * 0.76f, H * 0.095f, tfBlack, parColor(lead[3]), Paint.Align.RIGHT, hero.width() * 0.3f);
+        }
+
+        // ---------- leaderboard
+        float tTop = hero.bottom + gap * 0.7f, tBottom = h - gap;
+        if (g.board.isEmpty()) {
+            text(c, tr("Leaderboard opens when the first round starts", "Le classement s'ouvre au début de la première ronde"), w / 2f, (tTop + tBottom) / 2f, H * 0.04f, tfMed, MUTED, Paint.Align.CENTER, w * 0.85f);
+            return;
+        }
+        RectF panel = new RectF(gap, tTop, w - gap, tBottom);
+        p.setColor(0xFF12151A);
+        c.drawRoundRect(panel, hr, hr, p);
+        float headH = H * 0.05f, rowH = H * 0.0575f;
+        int per = Math.max(3, (int) ((panel.height() - headH - gap * 0.6f) / rowH));
+        int n = g.board.size(), pages = Math.max(1, (n + per - 1) / per);
+        boolean manual = now - golfAutoAt < 25000;
+        int pg = manual ? wrap(goalsPage, pages) : wrap(goalsPage + (int) (now / 9000), pages);
+        if (pages > 1 && !manual) postInvalidateDelayed(1000);
+        float pl = panel.left + gap * 0.8f, pr = panel.right - gap * 0.8f, tw = pr - pl;
+        float cy0 = panel.top + headH / 2f + gap * 0.2f;
+        float xPos = pl, xFlag = pl + tw * 0.085f, xName = pl + tw * 0.125f, xToday = pl + tw * 0.55f, xThru = pl + tw * 0.63f;
+        float[] xr = {pl + tw * 0.71f, pl + tw * 0.77f, pl + tw * 0.83f, pl + tw * 0.89f};
+        float hs = H * 0.026f;
+        text(c, "POS", xPos, cy0, hs, tfCond, DIM, Paint.Align.LEFT, tw * 0.07f);
+        text(c, tr("PLAYER", "JOUEUR"), xName, cy0, hs, tfCond, DIM, Paint.Align.LEFT, tw * 0.3f);
+        text(c, tr("TODAY", "AUJ."), xToday, cy0, hs, tfCond, DIM, Paint.Align.CENTER, tw * 0.08f);
+        text(c, "THRU", xThru, cy0, hs, tfCond, DIM, Paint.Align.CENTER, tw * 0.07f);
+        for (int k = 0; k < 4; k++) text(c, "R" + (k + 1), xr[k], cy0, hs, tfCond, DIM, Paint.Align.CENTER, tw * 0.05f);
+        text(c, "TOTAL", pr, cy0, hs, tfCond, DIM, Paint.Align.RIGHT, tw * 0.1f);
+        float y0 = panel.top + headH + gap * 0.3f;
+        for (int i = 0; i < per; i++) {
+            int k = pg * per + i;
+            if (k >= n) break;
+            String[] row = g.board.get(k);
+            float cy = y0 + i * rowH + rowH / 2f;
+            RectF rr = new RectF(panel.left + gap * 0.3f, cy - rowH / 2f + 1, panel.right - gap * 0.3f, cy + rowH / 2f - 1);
+            if (k == 0) { p.setColor(alpha(AMBER, 0x22)); c.drawRoundRect(rr, rowH * 0.2f, rowH * 0.2f, p); }
+            else if (i % 2 == 0) { p.setColor(alpha(0xFFFFFFFF, 0x07)); c.drawRoundRect(rr, rowH * 0.2f, rowH * 0.2f, p); }
+            boolean out = "CUT".equals(row[0]) || "WD".equals(row[0]);
+            int tc = out ? DIM : TEXT;
+            text(c, row[0], xPos, cy, rowH * 0.42f, tfBlack, k == 0 ? AMBER : tc, Paint.Align.LEFT, tw * 0.075f);
+            if (!row[2].isEmpty() && logos != null && logos.get(row[2]) != null) logo(c, row[2], "", 0, xFlag, cy, rowH * 0.55f);
+            text(c, row[1], xName, cy, rowH * 0.45f, tfBlack, tc, Paint.Align.LEFT, tw * 0.4f);
+            text(c, row[4], xToday, cy, rowH * 0.4f, tfMed, out ? DIM : parColor(row[4]), Paint.Align.CENTER, tw * 0.08f);
+            text(c, row[5], xThru, cy, rowH * 0.4f, tfMed, "F".equals(row[5]) ? MUTED : out ? DIM : 0xFF6FE39A, Paint.Align.CENTER, tw * 0.07f);
+            for (int q = 0; q < 4; q++) if (!row[6 + q].isEmpty()) text(c, row[6 + q], xr[q], cy, rowH * 0.4f, tfReg, MUTED, Paint.Align.CENTER, tw * 0.05f);
+            text(c, row[3], pr, cy, rowH * 0.5f, tfBlack, out ? DIM : parColor(row[3]), Paint.Align.RIGHT, tw * 0.1f);
+        }
+        if (pages > 1) text(c, (pg + 1) + " / " + pages + "   ·   " + tr("tap or ↑ ↓ for more", "touche ou ↑ ↓ pour plus"), panel.right - gap, panel.bottom - gap * 0.5f - H * 0.012f, H * 0.024f, tfCond, DIM, Paint.Align.RIGHT, panel.width() * 0.5f);
+    }
+
     private void drawRaceCard(Canvas c, Model.Game g, float x, float y, float cw, float ch) {
         RectF r = new RectF(x, y, x + cw, y + ch);
         float rad = Math.min(cw, ch) * 0.1f;

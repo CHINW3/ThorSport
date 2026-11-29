@@ -711,7 +711,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
         List<Integer> out = new ArrayList<>();
         for (int i : Espn.ORDER) {   // in the same sport order as the league menu
             Espn.League l = Espn.LEAGUES[i];
-            if (l.mine() || l.path.startsWith("racing") || l.noTable()) continue;
+            if (l.mine() || l.path.startsWith("racing") || l.path.startsWith("golf") || l.noTable()) continue;
             if (l.path.startsWith("cricket/") && !l.path.equals("cricket/all")) continue;   // the cricket sections show the same teams as CRICKET
             if (leagueHidden(i) && favAbbrsFor(l.path).isEmpty()) continue;   // a league you switched off (and have no team in)
             out.add(i);
@@ -766,7 +766,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
             case 6: return 0;
             default: break;
         }
-        if (l.path.startsWith("racing")) return 5;
+        if (l.path.startsWith("racing") || l.path.startsWith("golf")) return 5;
         if (l.path.startsWith("hockey/")) return 0;
         if (l.path.startsWith("basketball/")) return 1;
         if (l.path.startsWith("football/")) return 2;
@@ -921,7 +921,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
     private void detectRawScore(List<Model.Game> games) {
         boolean changed = false;
         for (Model.Game g : games) {
-            if (!g.isLive() || "racing".equals(g.sport)) continue;
+            if (!g.isLive() || g.solo()) continue;
             String v = g.away.score + "-" + g.home.score;
             String old = rawScores.put(g.id, v);
             if (old != null && !old.equals(v)) changed = true;
@@ -1691,7 +1691,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
         if (!ledsOn) { Leds.restore(this); return; }
         Model.Game g = view.boardGame();
         if (top == null && cursorLedGame != null) for (Model.Game x : lastGames) if (x.id.equals(cursorLedGame)) { g = x; break; }
-        if (g != null && "racing".equals(g.sport)) g = null;
+        if (g != null && g.solo()) g = null;
         if (favorites.isEmpty()) {
             if (g == null) Leds.restore(this);
             else Leds.set(primary(g.away), primary(g.home));
@@ -1861,6 +1861,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
 
     private List<Model.Group> fetchStandings(Espn.League lg, boolean fromCache) throws Exception {
         if ("racing/f1".equals(lg.path)) return F1.standings(fromCache);
+        if (lg.path.startsWith("golf")) return new ArrayList<>();
         if (lg.path.startsWith("esports")) return new ArrayList<>();
         if (!lg.mine()) return Espn.standings(lg, fromCache);
         List<Model.Group> out = new ArrayList<>();
@@ -2015,7 +2016,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
 
     /** One of your teams' games just ended (while you watch another one). */
     private void noteFinal(Model.Game g, Set<String> favs) {
-        if (!notify || "racing".equals(g.sport)) return;
+        if (!notify || g.solo()) return;
         Model.Side won = g.away.winner ? g.away : g.home.winner ? g.home : null;
         Model.Side fav = favs.contains(g.away.abbr) ? g.away : g.home;
         String title = won == null ? t("FINAL · TIE", "FINAL · NUL")
@@ -2041,7 +2042,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
             if (cur.mine()) return;   // "My teams" page already watches all of them
             final List<Espn.League> todo = new ArrayList<>();
             for (Espn.League l : Espn.LEAGUES)
-                if (!l.mine() && !l.path.equals(cur.path) && !"racing/f1".equals(l.path) && !favAbbrsFor(l.path).isEmpty()) todo.add(l);
+                if (!l.mine() && !l.path.equals(cur.path) && !"racing/f1".equals(l.path) && !l.path.startsWith("golf") && !favAbbrsFor(l.path).isEmpty()) todo.add(l);
             if (todo.isEmpty()) return;
             io.execute(() -> {
                 for (Espn.League l : todo) {
@@ -2088,7 +2089,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
         Model.Side celebrateSide = null;
         int celebrateDelta = 0;
         for (Model.Game g : games) {
-            if ("racing".equals(g.sport)) continue;   // F1 sessions have no score to watch
+            if (g.solo()) continue;   // F1 sessions have no score to watch
             int a = g.away.scoreInt(), h = g.home.scoreInt();
             // ESPN sometimes sends an older score for a moment (cache): only a score higher than
             // anything seen before counts, so the same goal never fires twice
@@ -2133,7 +2134,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
                     Model.Side won = g.away.winner ? g.away : g.home.winner ? g.home : null;
                     boolean shutout = won != null && (won == g.away ? g.home : g.away).scoreInt() == 0
                         && ("hockey".equals(g.sport) || "soccer".equals(g.sport) || "baseball".equals(g.sport) || "football".equals(g.sport));
-                    if (won != null && favorites.contains(won.abbr) && !"racing".equals(g.sport)) {
+                    if (won != null && favorites.contains(won.abbr) && !g.solo()) {
                         int[] wdf = worstDeficit.get(g.id);
                         boolean comeback = wdf != null && wdf[won == g.away ? 0 : 1] >= 2 && !"basketball".equals(g.sport);
                         goalAlert(g, won, comeback ? t("COMEBACK WIN!", "VICTOIRE DE REMONTÉE!") : shutout ? t("SHUTOUT!", "BLANCHISSAGE!") : t("VICTORY!", "VICTOIRE!"), 0xFFFFC400);   // gold lights
@@ -2164,7 +2165,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
             }
 
             // upset: the team with under 35 % chance won
-            if (extraAlerts && prevState != null && !prevState.equals(g.state) && g.isFinal() && !"racing".equals(g.sport)) {
+            if (extraAlerts && prevState != null && !prevState.equals(g.state) && g.isFinal() && !g.solo()) {
                 float[] od = lastOdds.get(g.id);
                 Model.Side won = g.away.winner ? g.away : g.home.winner ? g.home : null;
                 if (od != null && won != null && (won == g.away ? od[0] : od[1]) < 0.35f) {
@@ -2417,7 +2418,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
     /** Settings → Test a goal: shows the party, horn and stick lights with the game on the Board. */
     private void testGoal() {
         Model.Game g = view.boardGame();
-        if (g == null || "racing".equals(g.sport)) {
+        if (g == null || g.solo()) {
             g = new Model.Game();
             g.sport = "hockey";
             g.away.abbr = "AWY"; g.away.score = "1"; g.away.color = 0xFF4DA3FF;

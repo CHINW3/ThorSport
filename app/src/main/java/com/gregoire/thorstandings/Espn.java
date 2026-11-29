@@ -126,6 +126,8 @@ public final class Espn {
             new String[]{"GP", "W", "L", "OTL", "PTS", "PCT"},
             new String[]{"games_played", "wins", "losses", "otl_all", "points", "percentage"}, "percentage", "regulation_wins").zones(8, 0, 0),
         // more hockey (HockeyTech feeds, same as the QMJHL)
+        // PGA Tour: the week's tournament and its leaderboard (see Golf.java)
+        new League("PGA", "golf/pga", new String[0], new String[0], "", ""),
         new League("OHL", "hockey/ohl", new String[]{"GP", "W", "L", "OTL", "PTS", "PCT"},
             new String[]{"games_played", "wins", "losses", "otl_all", "points", "percentage"}, "percentage", "regulation_wins").zones(8, 0, 0),
         new League("WHL", "hockey/whl", new String[]{"GP", "W", "L", "OTL", "PTS", "PCT"},
@@ -162,7 +164,7 @@ public final class Espn {
 
     private static int[] buildOrder() {
         String[] first = {"mine", "hockey/nhl", "hockey/ahl", "hockey/pwhl", "basketball/nba", "basketball/wnba", "football/nfl",
-            "baseball/mlb", "racing/f1"};
+            "baseball/mlb", "racing/f1", "golf/pga"};
         List<Integer> out = new ArrayList<>();
         for (String p : first) for (int i = 0; i < LEAGUES.length; i++) if (LEAGUES[i].path.equals(p)) out.add(i);
         for (int g : new int[]{0, 6, 5, 1, 4, 2, 3})   // then the rest of the main menu, and each folder (SOCCER, CRICKET, COLLEGE, INTL), in the order of LEAGUES
@@ -346,6 +348,7 @@ public final class Espn {
         if (Pwhl.is(lg)) return Pwhl.scores(lg, date, fromCache);
         if (Cricket.is(lg)) return Cricket.scores(lg, date, fromCache);
         if (Esports.is(lg)) return Esports.scores(lg, date, fromCache);
+        if (Golf.is(lg)) return Golf.scores(lg, date, fromCache);
         String url = scoresUrl(lg, date);
         String body = fromCache ? cached(url) : get(url);
         if (body == null) throw new Exception("No cache");
