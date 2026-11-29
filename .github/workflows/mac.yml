@@ -1,0 +1,46 @@
+name: Build Mac app
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    # Builds only when asked: a commit whose message contains [mac], or "Run workflow" on GitHub.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mac]')
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build the app (a .dmg for Apple Silicon and one for Intel)
+        working-directory: mac
+        run: |
+          npm install
+          npm run dist
+
+      - name: Upload the .dmg files
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThorSport-mac
+          path: mac/dist/*.dmg
+
+      - name: Publish as a download (a separate pre-release, so the Android "latest" release is not touched)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mac-latest
+          name: ThorSport for Mac
+          body: |
+            **ThorSport for Mac** — live scores for every league in a window.
+            Download the `.dmg` that matches your Mac (arm64 = Apple Silicon, the others are Intel), drag ThorSport to Applications.
+            The app is not signed: the first time, right-click it → Open → Open.
+          files: mac/dist/*.dmg
+          prerelease: true
+          make_latest: false

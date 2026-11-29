@@ -2,6 +2,8 @@
 
 **Website: [chinw3.github.io/ThorSport](https://chinw3.github.io/ThorSport/)**
 
+**Mac app:** the same idea as a Mac window, see [mac/](mac/README.md) (download: the "ThorSport for Mac" pre-release).
+
 Live sports for the **AYN Thor bottom screen** (1240×1080) and the **Retroid Pocket Duo** (1280×960). Everything is drawn to fill the screen exactly.
 
 | Two screens next to the TV | Two screens: Board on top, GAME tab below |
