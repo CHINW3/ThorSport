@@ -63,13 +63,16 @@
   // league logos: the ones the Android app packs, else the one ESPN sends with its scoreboard (remembered between launches)
   const PACKED = { 'hockey/nhl': 'nhl', 'hockey/ahl': 'ahl', 'hockey/pwhl': 'pwhl', 'hockey/qmjhl': 'qmjhl', 'hockey/ohl': 'ohl', 'hockey/whl': 'whl', 'hockey/ushl': 'ushl', 'hockey/echl': 'echl',
     'hockey/mens-college-hockey': 'ncaa_hockey', 'hockey/womens-college-hockey': 'ncaa_hockey', 'basketball/nba': 'nba', 'basketball/mens-college-basketball': 'ncaa', 'basketball/womens-college-basketball': 'ncaa',
-    'football/nfl': 'nfl', 'football/college-football': 'ncaa', 'baseball/mlb': 'mlb', 'baseball/college-baseball': 'ncaa', 'soccer/usa.1': 'mls', 'racing/f1': 'f1', 'golf/pga': 'pga',
+    'football/nfl': 'nfl', 'football/college-football': 'ncaa', 'baseball/mlb': 'mlb', 'baseball/college-baseball': 'ncaa', 'soccer/usa.1': 'mls', 'racing/f1': 'f1', 'golf/pga': 'pga', 'football/cfl': 'cfl',
     'esports/lol': 'lol', 'esports/cs2': 'cs2', 'esports/valorant': 'valorant', 'esports/dota2': 'dota2', 'esports/r6': 'r6' };
   for (const l of ALL) {
     if (PACKED[l.path]) l.icon = 'league/' + PACKED[l.path] + '.png';
     else if (l.kind === 'cricket') l.icon = 'league/cricket.png';
     try { l.espnLogo = JSON.parse(localStorage.getItem('logo:' + l.path)) || ''; } catch (e) { /* */ }
   }
+  // CFL: ESPN sends no team logos, so they are packed (teams/cfl/<ESPN abbreviation>.png)
+  const CFL = ['BCL', 'CSP', 'EES', 'HTC', 'MTA', 'ORB', 'SRR', 'TAT', 'WBB'];
+  const packedTeam = (path, abbr, given) => given || (path === 'football/cfl' && CFL.includes(abbr) ? 'teams/cfl/' + abbr + '.png' : '');
   const leagueLogo = (l) => l.icon || l.espnLogo || (l.group === 'Soccer' ? 'league/soccer.png' : '');
   const byPath = (p) => ALL.find((l) => l.path === p);
 
@@ -97,7 +100,7 @@
         const s = c.homeAway === 'home' ? g.home : g.away;
         const tm = c.team || {};
         s.abbr = tm.abbreviation || ''; s.name = tm.shortDisplayName || tm.displayName || s.abbr;
-        s.logo = tm.logo || ''; s.color = tm.color ? '#' + (dark(tm.color) && tm.alternateColor && !dark(tm.alternateColor) ? tm.alternateColor : tm.color) : '';
+        s.logo = packedTeam(lg.path, tm.abbreviation, tm.logo); s.color = tm.color ? '#' + (dark(tm.color) && tm.alternateColor && !dark(tm.alternateColor) ? tm.alternateColor : tm.color) : '';
         s.score = g.state === 'pre' ? '' : String(c.score && c.score.displayValue !== undefined ? c.score.displayValue : (c.score || ''));
         s.record = ((c.records || [])[0] || {}).summary || '';
         s.winner = !!c.winner;
@@ -122,7 +125,7 @@
         for (const s of e.stats || []) st[s.name] = s;
         const tm = e.team || {};
         return {
-          abbr: tm.abbreviation, name: tm.displayName || tm.name, logo: (tm.logos && tm.logos[0] && tm.logos[0].href) || '',
+          abbr: tm.abbreviation, name: tm.displayName || tm.name, logo: packedTeam(lg.path, tm.abbreviation, (tm.logos && tm.logos[0] && tm.logos[0].href) || ''),
           cells: lg.stats.map((k) => (st[k] ? (st[k].displayValue !== undefined ? st[k].displayValue : st[k].value) : '–')),
           sort: st[lg.sort] ? num(st[lg.sort].value) : 0, tie: st.wins ? num(st.wins.value) : 0,
         };
@@ -523,7 +526,7 @@
     if (lg.kind === 'espn') {
       const root = await getJson('https://site.api.espn.com/apis/site/v2/sports/' + lg.path + '/teams?limit=500');
       return ((((root.sports || [])[0] || {}).leagues || [])[0] || {}).teams.map((x) => x.team).filter((t) => t.isActive !== false)
-        .map((t) => ({ abbr: t.abbreviation, name: t.shortDisplayName || t.displayName, logo: ((t.logos || [])[0] || {}).href || '' }))
+        .map((t) => ({ abbr: t.abbreviation, name: t.shortDisplayName || t.displayName, logo: packedTeam(lg.path, t.abbreviation, ((t.logos || [])[0] || {}).href || '') }))
         .sort((a, b) => a.name.localeCompare(b.name));
     }
     if (lg.kind === 'ht') return (await htStandings(lg)).flatMap((g) => g.rows).map((r) => ({ abbr: r.abbr, name: r.name, logo: r.logo })).sort((a, b) => a.name.localeCompare(b.name));
