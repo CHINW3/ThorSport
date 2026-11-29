@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.68
+- **CFL added.** Canadian Football League scores, right after the NFL in the league menu, with the CFL logo and all 9 team logos built in (Lions, Stampeders, Elks, Tiger-Cats, Alouettes, Redblacks, Roughriders, Argonauts, Blue Bombers). ESPN publishes no CFL standings table, so the Standings tab stays empty for now. It can be hidden in Settings like any league.
+
 ## 3.67
 - **PGA Tour added.** The week's tournament on the Scores tab (with the top 3 and a LIVE round marker), and on the Board tab the whole leaderboard: position (with ties), country flag, player, today, holes played, each round and the total (under par in red, the leader in gold). It pages by itself every few seconds; tap the screen or press up / down to move it yourself. Next to F1 in the league menu, and it can be hidden in Settings.
 
