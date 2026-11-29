@@ -173,7 +173,7 @@
       html += '<div class="grp"><h4>' + g.icon + ' ' + esc(g.name) + '</h4>';
       for (const l of ls) {
         const n = state.liveCount[l.path];
-        html += '<button class="item' + (state.lg.path === l.path ? ' on' : '') + '" data-p="' + l.path + '"><span>' + esc(l.label) + '</span>' + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+        html += '<button class="item' + (state.lg.path === l.path ? ' on' : '') + '" data-p="' + l.path + '"><span class="ll">' + (F.leagueLogo(l) ? '<img src="' + esc(F.leagueLogo(l)) + '" alt="" referrerpolicy="no-referrer">' : '<i></i>') + esc(l.label) + '</span>' + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
       }
       html += '</div>';
     }
@@ -361,7 +361,7 @@
     for (const g of F.GROUPS) {
       const allOn = g.leagues.every((l) => !state.hidden.has(l.path));
       h += '<div class="lgrp"><h4>' + g.icon + ' ' + esc(g.name) + '<button class="lnk" data-grp="' + esc(g.name) + '">' + T(allOn ? 'Hide all' : 'Show all') + '</button></h4>' +
-        g.leagues.map((l) => '<label class="chk"><input type="checkbox" data-lg="' + l.path + '"' + (state.hidden.has(l.path) ? '' : ' checked') + '><span>' + esc(l.label) + '</span></label>').join('') + '</div>';
+        g.leagues.map((l) => '<label class="chk"><input type="checkbox" data-lg="' + l.path + '"' + (state.hidden.has(l.path) ? '' : ' checked') + '><span class="ll">' + (F.leagueLogo(l) ? '<img src="' + esc(F.leagueLogo(l)) + '" alt="" referrerpolicy="no-referrer">' : '') + esc(l.label) + '</span></label>').join('') + '</div>';
     }
     h += '</div></section>';
     const u = state.update;
@@ -452,7 +452,8 @@
   function render() {
     const lg = state.lg, v = $('#view');
     document.documentElement.lang = T.lang();
-    $('#lgName').textContent = lg.kind === 'mine' ? '★ ' + T('My teams') : lg.kind === 'settings' ? T('Settings') : lg.label;
+    const lgLogo = F.leagueLogo(lg);
+    $('#lgName').innerHTML = lg.kind === 'mine' ? '★ ' + T('My teams') : lg.kind === 'settings' ? T('Settings') : (lgLogo ? '<img class="tlogo" src="' + esc(lgLogo) + '" alt="" referrerpolicy="no-referrer">' : '') + esc(lg.label);
     const anyLive = state.games.some((g) => g.state === 'in');
     $('#live').classList.toggle('hidden', !anyLive || lg.kind === 'settings');
     const hasStand = (lg.kind === 'espn' || lg.kind === 'ht' || lg.kind === 'f1') && !state.game;

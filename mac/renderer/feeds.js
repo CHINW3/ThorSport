@@ -60,6 +60,17 @@
     ] },
   ];
   const ALL = GROUPS.flatMap((g) => g.leagues.map((l) => Object.assign(l, { group: g.name })));
+  // league logos: the ones the Android app packs, else the one ESPN sends with its scoreboard (remembered between launches)
+  const PACKED = { 'hockey/nhl': 'nhl', 'hockey/ahl': 'ahl', 'hockey/pwhl': 'pwhl', 'hockey/qmjhl': 'qmjhl', 'hockey/ohl': 'ohl', 'hockey/whl': 'whl', 'hockey/ushl': 'ushl', 'hockey/echl': 'echl',
+    'hockey/mens-college-hockey': 'ncaa_hockey', 'hockey/womens-college-hockey': 'ncaa_hockey', 'basketball/nba': 'nba', 'basketball/mens-college-basketball': 'ncaa', 'basketball/womens-college-basketball': 'ncaa',
+    'football/nfl': 'nfl', 'football/college-football': 'ncaa', 'baseball/mlb': 'mlb', 'baseball/college-baseball': 'ncaa', 'soccer/usa.1': 'mls', 'racing/f1': 'f1',
+    'esports/lol': 'lol', 'esports/cs2': 'cs2', 'esports/valorant': 'valorant', 'esports/dota2': 'dota2', 'esports/r6': 'r6' };
+  for (const l of ALL) {
+    if (PACKED[l.path]) l.icon = 'league/' + PACKED[l.path] + '.png';
+    else if (l.kind === 'cricket') l.icon = 'league/cricket.png';
+    try { l.espnLogo = JSON.parse(localStorage.getItem('logo:' + l.path)) || ''; } catch (e) { /* */ }
+  }
+  const leagueLogo = (l) => l.icon || l.espnLogo || (l.group === 'Soccer' ? 'league/soccer.png' : '');
   const byPath = (p) => ALL.find((l) => l.path === p);
 
   // a team color too dark to see on our dark background (Vegas, Kings...) gives way to its second color
@@ -71,6 +82,8 @@
   async function espnScores(lg, date) {
     const q = [date ? 'dates=' + date : '', lg.query || ''].filter(Boolean).join('&');
     const root = await getJson('https://site.api.espn.com/apis/site/v2/sports/' + lg.path + '/scoreboard' + (q ? '?' + q : ''));
+    const lo = (((root.leagues || [])[0] || {}).logos || []).find((x) => (x.rel || []).includes('dark')) || ((((root.leagues || [])[0] || {}).logos || [])[0]);
+    if (lo && lo.href && !lg.espnLogo) { lg.espnLogo = lo.href; try { localStorage.setItem('logo:' + lg.path, JSON.stringify(lo.href)); } catch (e) { /* */ } }
     const out = [];
     for (const ev of root.events || []) {
       const comp = (ev.competitions || [])[0];
@@ -506,7 +519,7 @@
   }
 
   window.Feeds = {
-    GROUPS, ALL, byPath, ymd,
+    GROUPS, ALL, byPath, ymd, leagueLogo,
     scores(lg, date) {
       switch (lg.kind) {
         case 'espn': return espnScores(lg, date).then(async (gs) => {

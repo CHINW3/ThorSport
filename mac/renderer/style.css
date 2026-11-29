@@ -257,3 +257,8 @@ td .star { opacity: .35; } tr:hover td .star, td .star.on { opacity: 1; }
 .chk input { accent-color: var(--accent); width: 15px; height: 15px; }
 .team-col small { display: block; }
 .upbar { flex: 0 0 240px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; } .upbar i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.ll { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.ll img, .ll i { width: 20px; height: 20px; object-fit: contain; flex: none; }
+.item.on .ll img { filter: drop-shadow(0 0 1px rgba(0,0,0,.5)); }
+#lgName { display: flex; align-items: center; gap: 10px; }
+.tlogo { width: 30px; height: 30px; object-fit: contain; }
