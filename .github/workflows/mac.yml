@@ -62,12 +62,34 @@ jobs:
           tag_name: mac-latest
           name: ThorSport for Mac
           body: |
-            **ThorSport for Mac** — live scores for every league in a window.
-            Download the `.dmg` that matches your Mac (arm64 = Apple Silicon, x64 = Intel), open it and drag ThorSport onto Applications. No .dmg? Take the `.zip`, unzip it and open ThorSport: it offers to move itself to Applications.
-            The app is not signed: the first time, right-click it → Open → Open.
+            ## ⬇ Download ThorSport for Mac
+            - **Apple Silicon (M1, M2, M3, M4…)** → `ThorSport-arm64.dmg`
+            - **Intel Mac** → `ThorSport-x64.dmg`
+
+            Open the .dmg and drag ThorSport onto Applications. First time: right-click ThorSport → Open → Open.
+            After that, ThorSport updates itself (Settings → Updates).
+
+            *(The `.zip` and `latest.json` files are used by the app's auto-update: you don't need them.)*
           files: |
             mac/dist/*.zip
             mac/dist/*.dmg
             mac/dist/latest.json
           prerelease: true
           make_latest: false
+
+      - name: Tidy the download page (remove old files, label the rest)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R=repos/${{ github.repository }}
+          gh api $R/releases/tags/mac-latest --jq '.assets[] | "\(.id) \(.name)"' | while read id name; do
+            case "$name" in
+              ThorSport-arm64.dmg) gh api -X PATCH $R/releases/assets/$id -f label="⬇ ThorSport for Mac — Apple Silicon (M1, M2, M3, M4…).dmg" >/dev/null ;;
+              ThorSport-x64.dmg)   gh api -X PATCH $R/releases/assets/$id -f label="⬇ ThorSport for Mac — Intel.dmg" >/dev/null ;;
+              ThorSport-arm64.zip) gh api -X PATCH $R/releases/assets/$id -f label="auto-update (Apple Silicon).zip" >/dev/null ;;
+              ThorSport-x64.zip)   gh api -X PATCH $R/releases/assets/$id -f label="auto-update (Intel).zip" >/dev/null ;;
+              latest.json)         gh api -X PATCH $R/releases/assets/$id -f label="auto-update version.json" >/dev/null ;;
+              *) echo "removing old $name"; gh api -X DELETE $R/releases/assets/$id ;;
+            esac
+          done
