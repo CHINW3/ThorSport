@@ -394,20 +394,45 @@
   function welcome() {
     const w = $('#welcome');
     let step = 0, groups = new Set(F.GROUPS.filter((g) => g.leagues.some((l) => !state.hidden.has(l.path))).map((g) => g.name));
+    let tlg = null, tlist = null, tq = '';
+    const pickable = () => F.GROUPS.filter((g) => groups.has(g.name)).flatMap((g) => g.leagues).filter((l) => l.kind === 'espn' || l.kind === 'ht');
+    const loadTeams = async (lg) => { tlg = lg; tlist = null; draw(); try { tlist = await F.teams(lg); } catch (e) { tlist = []; } if (tlg === lg) draw(); };
+    const dots = () => '<div class="wdots">' + [0, 1, 2].map((i) => '<i class="' + (step === i ? 'on' : '') + '"></i>').join('') + '</div>';
     const draw = () => {
-      w.innerHTML = '<div class="wbox"><img class="wlogo" src="icon.png" alt=""><h1>' + T('Welcome to ThorSport') + '</h1>' +
-        (step === 0 ? '<p>' + T('Pick your language') + '</p><div class="wchips">' + [['en', 'English'], ['fr', 'Français']].map(([k, l]) => '<button class="wchip' + (T.lang() === k ? ' on' : '') + '" data-lang="' + k + '">' + l + '</button>').join('') + '</div>'
-          : '<p>' + T('What do you follow?') + '</p><div class="wchips">' + F.GROUPS.map((g) => '<button class="wchip big' + (groups.has(g.name) ? ' on' : '') + '" data-g="' + esc(g.name) + '"><span>' + g.icon + '</span>' + esc(g.name) + '</button>').join('') + '</div><small>' + T('You can change this later in Settings.') + '</small>') +
-        '<div class="wdots"><i class="' + (step === 0 ? 'on' : '') + '"></i><i class="' + (step === 1 ? 'on' : '') + '"></i></div>' +
-        '<button class="btn primary wnext">' + T(step === 0 ? 'Next' : 'Start') + ' →</button></div>';
+      let body;
+      if (step === 0) body = '<p>' + T('Pick your language') + '</p><div class="wchips">' + [['en', 'English'], ['fr', 'Français']].map(([k, l]) => '<button class="wchip' + (T.lang() === k ? ' on' : '') + '" data-lang="' + k + '">' + l + '</button>').join('') + '</div>';
+      else if (step === 1) body = '<p>' + T('What do you follow?') + '</p><div class="wchips">' + F.GROUPS.map((g) => '<button class="wchip big' + (groups.has(g.name) ? ' on' : '') + '" data-g="' + esc(g.name) + '"><span>' + g.icon + '</span>' + esc(g.name) + '</button>').join('') + '</div><small>' + T('You can change this later in Settings.') + '</small>';
+      else {
+        const ls = pickable();
+        if (!tlg && ls.length) { loadTeams(ls[0]); return; }
+        const n = [...state.favs].length;
+        const shown = (tlist || []).filter((t) => !tq || t.name.toLowerCase().includes(tq) || String(t.abbr).toLowerCase().includes(tq));
+        body = '<p>' + T('Pick your favourite teams') + (n ? ' · <b class="cnt">' + n + ' ★</b>' : '') + '</p>' +
+          '<div class="wleagues">' + ls.map((l) => '<button class="wl' + (tlg === l ? ' on' : '') + '" data-tl="' + l.path + '">' + (F.leagueLogo(l) ? '<img src="' + esc(F.leagueLogo(l)) + '" alt="">' : '') + esc(l.label) + '</button>').join('') + '</div>' +
+          '<input class="wsearch" placeholder="' + T('Search') + '" value="' + esc(tq) + '">' +
+          '<div class="wteams">' + (tlist === null ? '<div class="wload">' + T('Loading…') + '</div>' : shown.map((t) => '<button class="wt' + (isFav(tlg, t.abbr) ? ' on' : '') + '" data-ta="' + esc(t.abbr) + '">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="" referrerpolicy="no-referrer">' : '<div class="ph">' + esc(t.abbr) + '</div>') + '<span>' + esc(t.name) + '</span></button>').join('')) + '</div>' +
+          '<small>' + T('You can also tap ★ on any game later.') + '</small>';
+      }
+      w.innerHTML = '<div class="wbox' + (step === 2 ? ' wide' : '') + '"><img class="wlogo" src="icon.png" alt=""><h1>' + T('Welcome to ThorSport') + '</h1>' + body + dots() +
+        '<div class="wbtns">' + (step > 0 ? '<button class="btn wback">← ' + T('Back') + '</button>' : '') + '<button class="btn primary wnext">' + T(step < 2 ? 'Next' : 'Start') + ' →</button></div></div>';
       w.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { store.set('lang', b.dataset.lang); draw(); }));
       w.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => { if (!groups.delete(b.dataset.g)) groups.add(b.dataset.g); draw(); }));
+      w.querySelectorAll('[data-tl]').forEach((b) => b.addEventListener('click', () => { tq = ''; loadTeams(F.byPath(b.dataset.tl)); }));
+      w.querySelectorAll('[data-ta]').forEach((b) => b.addEventListener('click', () => { toggleFav(tlg, b.dataset.ta); b.classList.toggle('on'); const c = w.querySelector('p'); const n = state.favs.size; c.innerHTML = T('Pick your favourite teams') + (n ? ' · <b class="cnt">' + n + ' ★</b>' : ''); }));
+      const sq = w.querySelector('.wsearch');
+      if (sq) sq.addEventListener('input', () => { tq = sq.value.toLowerCase(); const pos = sq.selectionStart; draw(); const n2 = w.querySelector('.wsearch'); n2.focus(); n2.setSelectionRange(pos, pos); });
+      const back = w.querySelector('.wback'); if (back) back.addEventListener('click', () => { step--; draw(); });
       w.querySelector('.wnext').addEventListener('click', () => {
         if (step === 0) { if (!store.get('lang', null)) store.set('lang', T.lang()); step = 1; draw(); return; }
-        if (!groups.size) { w.querySelector('small').textContent = T('Pick at least one.'); return; }
-        state.hidden = new Set(F.GROUPS.filter((g) => !groups.has(g.name)).flatMap((g) => g.leagues.map((l) => l.path)));
-        store.set('hidden', [...state.hidden]); store.set('setupDone', true);
+        if (step === 1) {
+          if (!groups.size) { w.querySelector('small').textContent = T('Pick at least one.'); return; }
+          state.hidden = new Set(F.GROUPS.filter((g) => !groups.has(g.name)).flatMap((g) => g.leagues.map((l) => l.path)));
+          store.set('hidden', [...state.hidden]);
+          step = 2; tlg = null; draw(); return;
+        }
+        store.set('setupDone', true);
         w.classList.add('hidden');
+        if (state.favs.size) { pick('mine'); refreshBadges(); return; }
         if (state.hidden.has(state.lg.path)) { const first = visible()[0]; if (first) { pick(first.path); return; } }
         render(); refreshBadges();
       });
@@ -458,7 +483,7 @@
     $('#live').classList.toggle('hidden', !anyLive || lg.kind === 'settings');
     const hasStand = (lg.kind === 'espn' || lg.kind === 'ht' || lg.kind === 'f1') && !state.game;
     $('#tabs').style.display = hasStand ? '' : 'none';
-    $('#tabs').innerHTML = hasStand ? '<button data-t="scores" class="' + (state.tab === 'scores' ? 'on' : '') + '">' + T('SCORES') + '</button><button data-t="standings" class="' + (state.tab === 'standings' ? 'on' : '') + '">' + T('STANDINGS') + '</button>' : '';
+    $('#tabs').innerHTML = hasStand ? '<button data-t="scores" class="' + (state.tab === 'scores' ? 'on' : '') + '">' + T('Scores') + '</button><button data-t="standings" class="' + (state.tab === 'standings' ? 'on' : '') + '">' + T('Standings') + '</button>' : '';
     $('#tabs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (state.tab === b.dataset.t) return; state.tab = b.dataset.t; state.standings = []; load(); }));
     $('#datenav').style.visibility = state.tab === 'standings' || lg.kind === 'f1' || lg.kind === 'settings' || state.game ? 'hidden' : 'visible';
     $('#dateLabel').textContent = lg.kind === 'golf' ? (state.offset === 0 ? T('This week') : (state.offset > 0 ? '+' : '') + state.offset + ' d') : dateText();

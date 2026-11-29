@@ -518,6 +518,18 @@
     return shots;
   }
 
+  // every team of a league (the setup's "pick your teams" step)
+  async function teams(lg) {
+    if (lg.kind === 'espn') {
+      const root = await getJson('https://site.api.espn.com/apis/site/v2/sports/' + lg.path + '/teams?limit=500');
+      return ((((root.sports || [])[0] || {}).leagues || [])[0] || {}).teams.map((x) => x.team).filter((t) => t.isActive !== false)
+        .map((t) => ({ abbr: t.abbreviation, name: t.shortDisplayName || t.displayName, logo: ((t.logos || [])[0] || {}).href || '' }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (lg.kind === 'ht') return (await htStandings(lg)).flatMap((g) => g.rows).map((r) => ({ abbr: r.abbr, name: r.name, logo: r.logo })).sort((a, b) => a.name.localeCompare(b.name));
+    return [];
+  }
+
   window.Feeds = {
     GROUPS, ALL, byPath, ymd, leagueLogo,
     scores(lg, date) {
@@ -535,6 +547,6 @@
       switch (lg.kind) { case 'espn': return espnStandings(lg); case 'ht': return htStandings(lg); case 'f1': return f1Standings(); }
       return Promise.resolve([]);
     },
-    parN, summary, shotMap, polyHistory,
+    parN, summary, shotMap, polyHistory, teams,
   };
 })();

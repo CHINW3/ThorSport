@@ -5,8 +5,10 @@ const path = require('path');
 function createWindow() {
   const win = new BrowserWindow({
     width: 1360, height: 860, minWidth: 980, minHeight: 620,
-    backgroundColor: '#0B0C10',
-    titleBarStyle: 'hiddenInset',
+    // native macOS look: translucent sidebar (vibrancy), traffic lights inset in the sidebar, light/dark follows the system
+    transparent: false, backgroundColor: '#00000000',
+    vibrancy: 'sidebar', visualEffectState: 'followWindow',
+    titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 18 },
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
