@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.70
+- **Fix: off-season games showing as today.** In the off-season ESPN answers "today" with its next game day (for MLB in November: spring training in February), so My Teams showed the Athletics playing today. A league with no game for months now shows no games today. Weekly leagues (NFL, college football) are unchanged.
+
 ## 3.69
 - **Fix: CFL favourite teams.** The team picker showed no CFL teams (it reads the standings, and ESPN has none for the CFL). It now lists all 9 teams with their logos, so you can star them.
 
