@@ -20,6 +20,10 @@ final class OfflineLogos {
         add("nhl", "anaheimducks bostonbruins buffalosabres calgaryflames carolinahurricanes chicagoblackhawks coloradoavalanche columbusbluejackets dallasstars detroitredwings edmontonoilers floridapanthers losangeleskings minnesotawild montrealcanadiens nashvillepredators newjerseydevils newyorkislanders newyorkrangers ottawasenators philadelphiaflyers pittsburghpenguins sanjosesharks seattlekraken stlouisblues tampabaylightning torontomapleleafs vancouvercanucks vegasgoldenknights washingtoncapitals winnipegjets");
     }
 
+    static {
+        add("cfl", "bclions calgarystampeders edmontonelks hamiltontigercats montrealalouettes ottawaredblacks saskatchewanroughriders torontoargonauts winnipegbluebombers");
+    }
+
     private static void add(String lg, String names) {
         for (String n : names.split(" ")) KEYS.add(lg + "/" + n);
     }
@@ -31,6 +35,7 @@ final class OfflineLogos {
             case "basketball/nba": return "nba";
             case "baseball/mlb": return "mlb";
             case "soccer/usa.1": return "mls";
+            case "football/cfl": return "cfl";
             default: return null;
         }
     }

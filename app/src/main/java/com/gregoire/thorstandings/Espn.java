@@ -140,6 +140,9 @@ public final class Espn {
         new League("VALORANT", "esports/valorant", new String[0], new String[0], "", ""),
         new League("DOTA 2", "esports/dota2", new String[0], new String[0], "", ""),
         new League("R6 SIEGE", "esports/r6", new String[0], new String[0], "", ""),
+        // Canadian Football League (ESPN scores; ESPN publishes no CFL standings table)
+        new League("CFL", "football/cfl",
+            new String[]{"W", "L", "T", "PTS"}, new String[]{"wins", "losses", "ties", "points"}, "points", "wins").zones(3, 0, 0),
     };
 
     /** Olympic hockey (IIHF 3-2-1-0 points). ESPN gives no "wins": standings() works it out. */
@@ -163,7 +166,7 @@ public final class Espn {
     static boolean isJuniorHockey(String p) { return p.endsWith("/qmjhl") || p.endsWith("/ohl") || p.endsWith("/whl") || p.endsWith("/echl") || p.endsWith("/ushl"); }
 
     private static int[] buildOrder() {
-        String[] first = {"mine", "hockey/nhl", "hockey/ahl", "hockey/pwhl", "basketball/nba", "basketball/wnba", "football/nfl",
+        String[] first = {"mine", "hockey/nhl", "hockey/ahl", "hockey/pwhl", "basketball/nba", "basketball/wnba", "football/nfl", "football/cfl",
             "baseball/mlb", "racing/f1", "golf/pga"};
         List<Integer> out = new ArrayList<>();
         for (String p : first) for (int i = 0; i < LEAGUES.length; i++) if (LEAGUES[i].path.equals(p)) out.add(i);
