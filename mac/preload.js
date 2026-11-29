@@ -3,6 +3,12 @@ contextBridge.exposeInMainWorld('api', {
   get: (url, headers) => ipcRenderer.invoke('get', url, headers),
   checkUpdate: () => ipcRenderer.invoke('checkUpdate'),
   info: () => ipcRenderer.invoke('info'),
+  prefs: () => ipcRenderer.invoke('prefs'),
+  setPref: (k, v) => ipcRenderer.invoke('setPref', k, v),
+  tray: (d) => ipcRenderer.send('tray', d),
+  openMain: () => ipcRenderer.send('openMain'),
+  favsChanged: () => ipcRenderer.send('favsChanged'),
+  onPrefsChanged: (f) => ipcRenderer.on('prefsChanged', () => f()),
   installUpdate: (url) => ipcRenderer.invoke('installUpdate', url),
   onUpdateProgress: (f) => ipcRenderer.on('updateProgress', (_e, p) => f(p)),
 });

@@ -1,9 +1,11 @@
 // ThorSport for Mac: one window. All the network calls go through the main process, so the sports feeds never hit browser CORS rules.
-const { app, BrowserWindow, ipcMain, shell, Menu, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Menu, dialog, Tray, nativeImage, screen } = require('electron');
 const path = require('path');
 
+let mainWin = null;
 function createWindow() {
-  const win = new BrowserWindow({
+  if (mainWin && !mainWin.isDestroyed()) { mainWin.show(); mainWin.focus(); return; }
+  const win = mainWin = new BrowserWindow({
     width: 1360, height: 860, minWidth: 980, minHeight: 620,
     // native macOS look: translucent sidebar (vibrancy), traffic lights inset in the sidebar, light/dark follows the system
     transparent: false, backgroundColor: '#00000000',
@@ -13,7 +15,74 @@ function createWindow() {
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+  win.on('closed', () => { mainWin = null; });
 }
+
+// ---------------------------------------------------------------- widget + menu bar
+// prefs.json in the app's data folder: { widget: bool, widgetTop: bool, widgetBounds, menubar: bool }
+const fs = require('fs');
+const prefsFile = () => path.join(app.getPath('userData'), 'prefs.json');
+let prefs = {};
+const loadPrefs = () => { try { prefs = JSON.parse(fs.readFileSync(prefsFile(), 'utf8')); } catch (e) { prefs = {}; } };
+const savePrefs = () => { try { fs.writeFileSync(prefsFile(), JSON.stringify(prefs)); } catch (e) { /* ignore */ } };
+
+// The widget window always exists (hidden when the widget is off): it is also what keeps the menu-bar score fresh.
+let widget = null;
+function createWidget() {
+  const b = prefs.widgetBounds || (() => { const wa = screen.getPrimaryDisplay().workArea; return { x: wa.x + wa.width - 340, y: wa.y + 20, width: 320, height: 420 }; })();
+  widget = new BrowserWindow({
+    ...b, minWidth: 260, minHeight: 160, frame: false, transparent: true, resizable: true, hasShadow: true,
+    vibrancy: 'hud', visualEffectState: 'active', roundedCorners: true, show: false, skipTaskbar: true, fullscreenable: false,
+    minimizable: false, maximizable: false, title: 'ThorSport widget',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
+  });
+  widget.setVisibleOnAllWorkspaces(true);
+  widget.loadFile(path.join(__dirname, 'renderer', 'widget.html'));
+  const keep = () => { if (!widget.isDestroyed()) { prefs.widgetBounds = widget.getBounds(); savePrefs(); } };
+  widget.on('moved', keep); widget.on('resized', keep);
+  widget.on('close', (e) => { if (!app.quitting) { e.preventDefault(); setWidget(false); } });
+  applyWidget();
+}
+function applyWidget() {
+  if (!widget) return;
+  widget.setAlwaysOnTop(!!prefs.widgetTop, 'floating');
+  if (prefs.widget) widget.showInactive(); else widget.hide();
+  updateTrayMenu();
+}
+function setWidget(on) { prefs.widget = on; savePrefs(); applyWidget(); }
+
+let tray = null, trayGames = [];
+function setMenubar(on) {
+  prefs.menubar = on; savePrefs();
+  if (on && !tray) {
+    const img = nativeImage.createFromPath(path.join(__dirname, 'renderer', 'icon.png')).resize({ width: 16, height: 16 });
+    tray = new Tray(img); tray.setToolTip('ThorSport'); tray.setTitle(' ThorSport');
+    updateTrayMenu();
+  } else if (!on && tray) { tray.destroy(); tray = null; }
+}
+function updateTrayMenu() {
+  if (!tray) return;
+  const items = trayGames.length ? trayGames.map((g) => ({ label: g, enabled: false })) : [{ label: 'No games for your teams today', enabled: false }];
+  tray.setContextMenu(Menu.buildFromTemplate([...items, { type: 'separator' },
+    { label: 'Open ThorSport', click: () => createWindow() },
+    { label: 'Desktop widget', type: 'checkbox', checked: !!prefs.widget, click: (m) => setWidget(m.checked) },
+    { type: 'separator' }, { label: 'Quit ThorSport', role: 'quit' }]));
+}
+// the widget page sends { title, lines } after each refresh
+ipcMain.on('tray', (_e, d) => {
+  trayGames = (d && d.lines) || [];
+  if (tray) { tray.setTitle(' ' + ((d && d.title) || 'ThorSport')); updateTrayMenu(); }
+});
+ipcMain.handle('prefs', () => prefs);
+ipcMain.handle('setPref', (_e, k, v) => {
+  if (k === 'widget') setWidget(!!v);
+  else if (k === 'widgetTop') { prefs.widgetTop = !!v; savePrefs(); applyWidget(); }
+  else if (k === 'menubar') setMenubar(!!v);
+  if (widget && !widget.isDestroyed()) widget.webContents.send('prefsChanged');
+  return prefs;
+});
+ipcMain.on('openMain', () => createWindow());
+ipcMain.on('favsChanged', () => { if (widget && !widget.isDestroyed()) widget.webContents.send('prefsChanged'); });
 
 ipcMain.handle('get', async (_e, url, headers) => {
   const res = await fetch(url, { headers: { 'User-Agent': 'ThorSport-Mac', ...(headers || {}) } });
@@ -89,7 +158,11 @@ app.whenReady().then(() => {
     { role: 'windowMenu' },
   ]));
   if (offerMove()) return;
+  loadPrefs();
   createWindow();
-  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+  createWidget();
+  if (prefs.menubar) setMenubar(true);
+  app.on('activate', () => { if (!mainWin) createWindow(); });
 });
+app.on('before-quit', () => { app.quitting = true; });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

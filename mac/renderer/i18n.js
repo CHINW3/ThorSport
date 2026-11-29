@@ -27,6 +27,9 @@
     'Could not update by itself. Download it instead:': 'Mise à jour automatique impossible. Télécharge-la plutôt :',
     'Pick your favourite teams': 'Choisis tes équipes favorites', 'Search': 'Rechercher', 'You can also tap ★ on any game later.': 'Tu pourras aussi toucher ★ sur un match plus tard.',
     'Scores': 'Pointages', 'Standings': 'Classement',
+    'Widget & menu bar': 'Widget et barre des menus', 'Desktop widget with your teams': 'Widget sur le bureau avec tes équipes',
+    'Keep the widget above other windows': 'Garder le widget au-dessus des fenêtres', 'Score in the menu bar': 'Pointage dans la barre des menus',
+    'The widget and the menu bar show the teams you follow (★).': 'Le widget et la barre des menus montrent les équipes que tu suis (★).',
     'Win chance (bookmakers)': 'Chances de gagner (parieurs)',
   };
   const lang = () => { try { return JSON.parse(localStorage.getItem('lang')) || ((navigator.language || 'en').startsWith('fr') ? 'fr' : 'en'); } catch (e) { return 'en'; } };

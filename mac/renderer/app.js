@@ -46,6 +46,7 @@
     const k = favKey(lg, abbr);
     if (!state.favs.delete(k)) state.favs.add(k);
     store.set('favs', [...state.favs]);
+    if (window.api.favsChanged) window.api.favsChanged();
   }
   function synthHorn() {   // a short brass-style horn, made in the browser
     try {
@@ -357,6 +358,11 @@
     h += '<section><h3>' + T('Goal alerts') + '</h3>' + sw('alerts', T('Goal alerts for the teams you follow (★)'), state.alerts) + sw('overlay', T('Full-screen goal animation'), state.overlay) + sw('notif', T('Mac notifications'), state.notif) +
       '<div class="opts">' + opt('horn', 'team', T('Team horn (NHL)'), state.horn) + opt('horn', 'classic', T('Classic horn'), state.horn) + opt('horn', 'off', T('No sound'), state.horn) + '</div>' +
       '<button class="btn" id="tryGoal">🚨 ' + T('Try it') + '</button></section>';
+    if (window.api.setPref) {
+      const p = state.prefs || {};
+      h += '<section><h3>' + T('Widget & menu bar') + '</h3>' + sw('p:widget', T('Desktop widget with your teams'), p.widget) + sw('p:widgetTop', T('Keep the widget above other windows'), p.widgetTop) +
+        sw('p:menubar', T('Score in the menu bar'), p.menubar) + '<p class="muted" style="margin-top:8px">' + T('The widget and the menu bar show the teams you follow (★).') + '</p></section>';
+    }
     h += '<section><h3>' + T('Leagues') + '</h3><div class="lgrid">';
     for (const g of F.GROUPS) {
       const allOn = g.leagues.every((l) => !state.hidden.has(l.path));
@@ -373,7 +379,11 @@
   function bindSettings(v) {
     v.querySelectorAll('input[name=lang]').forEach((i) => i.addEventListener('change', () => { store.set('lang', i.value); render(); }));
     v.querySelectorAll('input[name=horn]').forEach((i) => i.addEventListener('change', () => { state.horn = i.value; store.set('horn', i.value); horn(F.byPath('hockey/nhl'), 'mtl'); }));
-    v.querySelectorAll('input[data-k]').forEach((i) => i.addEventListener('change', () => { state[i.dataset.k] = i.checked; store.set(i.dataset.k, i.checked); renderNav(); }));
+    v.querySelectorAll('input[data-k]').forEach((i) => i.addEventListener('change', async () => {
+      const k = i.dataset.k;
+      if (k.startsWith('p:')) { state.prefs = await window.api.setPref(k.slice(2), i.checked); return; }
+      state[k] = i.checked; store.set(k, i.checked); renderNav();
+    }));
     v.querySelectorAll('input[data-lg]').forEach((i) => i.addEventListener('change', () => { if (i.checked) state.hidden.delete(i.dataset.lg); else state.hidden.add(i.dataset.lg); saveHidden(); }));
     v.querySelectorAll('button[data-grp]').forEach((b) => b.addEventListener('click', () => {
       const g = F.GROUPS.find((x) => x.name === b.dataset.grp), allOn = g.leagues.every((l) => !state.hidden.has(l.path));
@@ -546,6 +556,7 @@
   }
   if (state.hidden.has(state.lg.path)) state.lg = visible()[0] || MINE;
   if (window.api.info) window.api.info().then((i) => { state.version = i.version; }).catch(() => {});
+  if (window.api.prefs) window.api.prefs().then((p) => { state.prefs = p; }).catch(() => {});
   renderNav(); render(); load();
   if (!store.get('setupDone', false)) welcome();
   setTimeout(tick, 15000);
