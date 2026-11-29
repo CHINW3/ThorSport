@@ -23,6 +23,8 @@
     'Polymarket': 'Polymarket', 'bookmakers': 'parieurs', 'ESPN model': 'modèle ESPN', 'Kills': 'Éliminations', 'gold': 'or', 'min': 'min',
     'Goals': 'Buts', 'No details for this game yet.': 'Pas encore de détails pour ce match.', 'Start of game': 'Début du match', 'Now': 'Maintenant', 'Last 24 h': 'Dernières 24 h',
     'Follow': 'Suivre', 'Following': 'Suivi', 'Last race': 'Dernière course', 'This weekend': 'Cette fin de semaine',
+    'Update now': 'Mettre à jour', 'Downloading the update…': 'Téléchargement de la mise à jour…', 'Restarting ThorSport…': 'Redémarrage de ThorSport…',
+    'Could not update by itself. Download it instead:': 'Mise à jour automatique impossible. Télécharge-la plutôt :',
     'Win chance (bookmakers)': 'Chances de gagner (parieurs)',
   };
   const lang = () => { try { return JSON.parse(localStorage.getItem('lang')) || ((navigator.language || 'en').startsWith('fr') ? 'fr' : 'en'); } catch (e) { return 'en'; } };

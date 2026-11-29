@@ -366,7 +366,7 @@
     h += '</div></section>';
     const u = state.update;
     h += '<section><h3>' + T('Updates') + '</h3><p class="muted" id="updMsg">' + (u === 'checking' ? T('Checking…') : u && u.url ? T('A new version of ThorSport is out.') : u && u.error ? T('Could not check (offline?).') : u ? T('You have the latest version.') : '') + '</p>' +
-      (u && u.url ? '<button class="btn primary" id="getUpd">' + T('Download') + '</button> ' : '') + '<button class="btn" id="chkUpd">' + T('Check now') + '</button></section>';
+      (u && u.url ? '<button class="btn primary" id="getUpd">' + T('Update now') + '</button> ' : '') + '<button class="btn" id="chkUpd">' + T('Check now') + '</button></section>';
     h += '<section><h3>' + T('About') + '</h3><p class="muted">ThorSport for Mac ' + esc(state.version || '') + '</p><button class="btn" id="rewelcome">' + T('Run the welcome setup again') + '</button></section>';
     return h + '</div>';
   }
@@ -385,7 +385,7 @@
       const lg = F.byPath('hockey/nhl'); horn(lg, 'mtl'); goalOverlay(lg, g, g.home);
     });
     on('#chkUpd', () => checkUpdate(true));
-    on('#getUpd', () => window.open(state.update.url));
+    on('#getUpd', () => installUpdate());
     on('#rewelcome', () => welcome());
   }
   function saveHidden() { store.set('hidden', [...state.hidden]); render(); }
@@ -422,12 +422,30 @@
     try { state.update = (await window.api.checkUpdate()) || {}; } catch (e) { state.update = { error: true }; }
     const u = state.update, b = $('#updbar');
     if (u && u.url && store.get('skipUpdate', '') !== u.date) {
-      b.innerHTML = '⬆︎ ' + T('A new version of ThorSport is out.') + ' <button class="btn primary" id="ub1">' + T('Download') + '</button><button class="btn" id="ub2">' + T('Later') + '</button>';
+      b.innerHTML = '⬆︎ ' + T('A new version of ThorSport is out.') + ' <button class="btn primary" id="ub1">' + T('Update now') + '</button><button class="btn" id="ub2">' + T('Later') + '</button>';
       b.classList.remove('hidden');
-      $('#ub1').onclick = () => { window.open(u.url); b.classList.add('hidden'); };
+      $('#ub1').onclick = () => installUpdate();
       $('#ub2').onclick = () => { store.set('skipUpdate', u.date); b.classList.add('hidden'); };
     }
     if (state.lg.kind === 'settings') render();
+  }
+
+  // download + swap + relaunch, done by the main process; if that is not possible (app in a folder we can't write), open the .dmg
+  async function installUpdate() {
+    const u = state.update, b = $('#updbar');
+    if (!u || !u.url) return;
+    if (!u.zip || !window.api.installUpdate) { window.open(u.url); return; }
+    b.classList.remove('hidden');
+    b.innerHTML = '⬇︎ ' + T('Downloading the update…') + ' <div class="upbar"><i style="width:0%"></i></div><span id="uppct">0%</span>';
+    if (window.api.onUpdateProgress && !installUpdate.hooked) {
+      installUpdate.hooked = true;
+      window.api.onUpdateProgress((p) => { const i = b.querySelector('.upbar i'), t = $('#uppct'); if (i) i.style.width = p + '%'; if (t) t.textContent = p + '%'; });
+    }
+    try { await window.api.installUpdate(u.zip); b.innerHTML = '✓ ' + T('Restarting ThorSport…'); }
+    catch (e) {
+      b.innerHTML = T('Could not update by itself. Download it instead:') + ' <button class="btn primary" id="ub3">' + T('Download') + '</button>';
+      $('#ub3').onclick = () => window.open(u.url);
+    }
   }
 
   // ------------------------------------------------------------ main render

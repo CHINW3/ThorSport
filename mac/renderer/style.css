@@ -256,3 +256,4 @@ td .star { opacity: .35; } tr:hover td .star, td .star.on { opacity: 1; }
 .chk { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; color: #C9CDD6; }
 .chk input { accent-color: var(--accent); width: 15px; height: 15px; }
 .team-col small { display: block; }
+.upbar { flex: 0 0 240px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; } .upbar i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
