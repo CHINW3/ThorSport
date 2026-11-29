@@ -277,3 +277,23 @@ td .star { opacity: .3; } tr:hover td .star, td .star.on { opacity: 1; }
 .lnk { font-size: 11px; color: var(--accent); font-weight: 500; }
 .chk { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
 .chk input { accent-color: var(--accent); width: 14px; height: 14px; }
+
+/* leagues in Settings: one row per sport with a switch, then logo tiles */
+.lsport { padding: 10px 0 12px; border-top: 1px solid var(--sep); }
+.lhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.lhead .lic { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; background: var(--fill); font-size: 17px; }
+.lhead b { display: block; font-weight: 600; } .lhead small { color: var(--dim); font-size: 11px; }
+.lhead > div { flex: 1; }
+.sw.mini { padding: 0; border: 0; }
+.ltiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; transition: opacity .2s; }
+.ltiles.off { opacity: .55; }
+.ltile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px 8px; border-radius: 10px; background: var(--fill); font-size: 11.5px; font-weight: 500; color: var(--muted); position: relative; transition: background .15s, box-shadow .15s, color .15s; }
+.ltile img, .ltile .lph { width: 32px; height: 32px; object-fit: contain; filter: grayscale(1); opacity: .45; transition: filter .15s, opacity .15s; display: grid; place-items: center; font-size: 22px; }
+.ltile span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ltile:hover { background: var(--fill2); }
+.ltile.on { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+.ltile.on img, .ltile.on .lph { filter: none; opacity: 1; }
+.ltile.on::after { content: "✓"; position: absolute; top: 4px; right: 6px; width: 15px; height: 15px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 9px; font-weight: 800; display: grid; place-items: center; }
+
+/* white league logos (PWHL...) stay visible on light backgrounds */
+@media (prefers-color-scheme: light) { .ll img, .ltile img, .wl img, .tlogo { filter: drop-shadow(0 0 .6px rgba(0,0,0,.55)) drop-shadow(0 0 .6px rgba(0,0,0,.35)); } .ltile:not(.on) img { filter: grayscale(1); } }

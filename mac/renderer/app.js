@@ -190,7 +190,14 @@
       : '<div class="ph">' + esc(s.abbr).slice(0, 3) + '</div>';
   }
   const fmtTime = (ms) => new Date(ms).toLocaleTimeString(T.lang(), { hour: 'numeric', minute: '2-digit' });
-  const statusText = (g) => g.state === 'pre' ? fmtTime(g.startMs) : g.detail;
+  // upcoming games: the time, and the day too when it is not today ("Sat, Nov 30 · 7:00 PM")
+  const fmtWhen = (ms) => {
+    const d = new Date(ms), now = new Date(), tm = new Date(); tm.setDate(now.getDate() + 1);
+    const same = (a, b) => a.toDateString() === b.toDateString();
+    const day = same(d, now) ? '' : same(d, tm) ? T('Tomorrow') : d.toLocaleDateString(T.lang(), { weekday: 'short', month: 'short', day: 'numeric' });
+    return (day ? day + ' · ' : '') + fmtTime(ms);
+  };
+  const statusText = (g) => g.state === 'pre' ? fmtWhen(g.startMs) : g.detail;
   const oddsBar = (g) => '<div class="oddsbar"><i style="width:' + g.odds[0] + '%;background:' + (g.away.color || '#4DA3FF') + '"></i><i style="width:' + g.odds[1] + '%;background:' + (g.home.color || '#FF4D5E') + '"></i></div>';
   const dotaText = (d) => T('Kills') + ' ' + d.ak + '–' + d.hk + ' · ' + esc(d.leader) + ' +' + (Math.abs(d.lead) / 1000).toFixed(1) + 'k ' + T('gold') + ' · ' + d.mins + ' ' + T('min');
 
@@ -363,13 +370,15 @@
       h += '<section><h3>' + T('Widget & menu bar') + '</h3>' + sw('p:widget', T('Desktop widget with your teams'), p.widget) + sw('p:widgetTop', T('Keep the widget above other windows'), p.widgetTop) +
         sw('p:menubar', T('Score in the menu bar'), p.menubar) + '<p class="muted" style="margin-top:8px">' + T('The widget and the menu bar show the teams you follow (★).') + '</p></section>';
     }
-    h += '<section><h3>' + T('Leagues') + '</h3><div class="lgrid">';
+    h += '<section><h3>' + T('Leagues') + '</h3><p class="muted">' + T('Click a league to show or hide it in the sidebar.') + '</p>';
     for (const g of F.GROUPS) {
-      const allOn = g.leagues.every((l) => !state.hidden.has(l.path));
-      h += '<div class="lgrp"><h4>' + g.icon + ' ' + esc(g.name) + '<button class="lnk" data-grp="' + esc(g.name) + '">' + T(allOn ? 'Hide all' : 'Show all') + '</button></h4>' +
-        g.leagues.map((l) => '<label class="chk"><input type="checkbox" data-lg="' + l.path + '"' + (state.hidden.has(l.path) ? '' : ' checked') + '><span class="ll">' + (F.leagueLogo(l) ? '<img src="' + esc(F.leagueLogo(l)) + '" alt="" referrerpolicy="no-referrer">' : '') + esc(l.label) + '</span></label>').join('') + '</div>';
+      const on = g.leagues.filter((l) => !state.hidden.has(l.path)).length;
+      h += '<div class="lsport"><div class="lhead"><span class="lic">' + g.icon + '</span><div><b>' + esc(g.name) + '</b><small>' + on + ' / ' + g.leagues.length + '</small></div>' +
+        '<label class="sw mini"><input type="checkbox" data-grp="' + esc(g.name) + '"' + (on ? ' checked' : '') + '><i></i></label></div>' +
+        '<div class="ltiles' + (on ? '' : ' off') + '">' + g.leagues.map((l) => '<button class="ltile' + (state.hidden.has(l.path) ? '' : ' on') + '" data-lg="' + l.path + '">' +
+          (F.leagueLogo(l) ? '<img src="' + esc(F.leagueLogo(l)) + '" alt="" referrerpolicy="no-referrer">' : '<span class="lph">' + g.icon + '</span>') + '<span>' + esc(l.label) + '</span></button>').join('') + '</div></div>';
     }
-    h += '</div></section>';
+    h += '</section>';
     const u = state.update;
     h += '<section><h3>' + T('Updates') + '</h3><p class="muted" id="updMsg">' + (u === 'checking' ? T('Checking…') : u && u.url ? T('A new version of ThorSport is out.') : u && u.error ? T('Could not check (offline?).') : u ? T('You have the latest version.') : '') + '</p>' +
       (u && u.url ? '<button class="btn primary" id="getUpd">' + T('Update now') + '</button> ' : '') + '<button class="btn" id="chkUpd">' + T('Check now') + '</button></section>';
@@ -384,10 +393,10 @@
       if (k.startsWith('p:')) { state.prefs = await window.api.setPref(k.slice(2), i.checked); return; }
       state[k] = i.checked; store.set(k, i.checked); renderNav();
     }));
-    v.querySelectorAll('input[data-lg]').forEach((i) => i.addEventListener('change', () => { if (i.checked) state.hidden.delete(i.dataset.lg); else state.hidden.add(i.dataset.lg); saveHidden(); }));
-    v.querySelectorAll('button[data-grp]').forEach((b) => b.addEventListener('click', () => {
-      const g = F.GROUPS.find((x) => x.name === b.dataset.grp), allOn = g.leagues.every((l) => !state.hidden.has(l.path));
-      g.leagues.forEach((l) => (allOn ? state.hidden.add(l.path) : state.hidden.delete(l.path))); saveHidden();
+    v.querySelectorAll('button[data-lg]').forEach((b) => b.addEventListener('click', () => { const p = b.dataset.lg; if (!state.hidden.delete(p)) state.hidden.add(p); saveHidden(); }));
+    v.querySelectorAll('input[data-grp]').forEach((i) => i.addEventListener('change', () => {
+      const g = F.GROUPS.find((x) => x.name === i.dataset.grp);
+      g.leagues.forEach((l) => (i.checked ? state.hidden.delete(l.path) : state.hidden.add(l.path))); saveHidden();
     }));
     const on = (id, f) => { const b = v.querySelector(id); if (b) b.addEventListener('click', f); };
     on('#tryGoal', () => {

@@ -3,7 +3,10 @@
   const F = window.Feeds, T = window.T;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const favs = () => { try { return JSON.parse(localStorage.getItem('favs')) || []; } catch (e) { return []; } };
-  const time = (ms) => new Date(ms).toLocaleTimeString(T.lang(), { hour: 'numeric', minute: '2-digit' });
+  const time = (ms) => {
+    const d = new Date(ms), t = d.toLocaleTimeString(T.lang(), { hour: 'numeric', minute: '2-digit' });
+    return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString(T.lang(), { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + t;
+  };
   let games = [], timer = null;
 
   async function refresh() {

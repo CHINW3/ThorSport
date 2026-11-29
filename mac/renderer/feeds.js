@@ -63,7 +63,7 @@
   // league logos: the ones the Android app packs, else the one ESPN sends with its scoreboard (remembered between launches)
   const PACKED = { 'hockey/nhl': 'nhl', 'hockey/ahl': 'ahl', 'hockey/pwhl': 'pwhl', 'hockey/qmjhl': 'qmjhl', 'hockey/ohl': 'ohl', 'hockey/whl': 'whl', 'hockey/ushl': 'ushl', 'hockey/echl': 'echl',
     'hockey/mens-college-hockey': 'ncaa_hockey', 'hockey/womens-college-hockey': 'ncaa_hockey', 'basketball/nba': 'nba', 'basketball/mens-college-basketball': 'ncaa', 'basketball/womens-college-basketball': 'ncaa',
-    'football/nfl': 'nfl', 'football/college-football': 'ncaa', 'baseball/mlb': 'mlb', 'baseball/college-baseball': 'ncaa', 'soccer/usa.1': 'mls', 'racing/f1': 'f1',
+    'football/nfl': 'nfl', 'football/college-football': 'ncaa', 'baseball/mlb': 'mlb', 'baseball/college-baseball': 'ncaa', 'soccer/usa.1': 'mls', 'racing/f1': 'f1', 'golf/pga': 'pga',
     'esports/lol': 'lol', 'esports/cs2': 'cs2', 'esports/valorant': 'valorant', 'esports/dota2': 'dota2', 'esports/r6': 'r6' };
   for (const l of ALL) {
     if (PACKED[l.path]) l.icon = 'league/' + PACKED[l.path] + '.png';

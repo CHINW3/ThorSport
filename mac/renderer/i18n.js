@@ -30,6 +30,7 @@
     'Widget & menu bar': 'Widget et barre des menus', 'Desktop widget with your teams': 'Widget sur le bureau avec tes équipes',
     'Keep the widget above other windows': 'Garder le widget au-dessus des fenêtres', 'Score in the menu bar': 'Pointage dans la barre des menus',
     'The widget and the menu bar show the teams you follow (★).': 'Le widget et la barre des menus montrent les équipes que tu suis (★).',
+    'Click a league to show or hide it in the sidebar.': 'Clique sur une ligue pour l’afficher ou la cacher dans la barre latérale.',
     'Win chance (bookmakers)': 'Chances de gagner (parieurs)',
   };
   const lang = () => { try { return JSON.parse(localStorage.getItem('lang')) || ((navigator.language || 'en').startsWith('fr') ? 'fr' : 'en'); } catch (e) { return 'en'; } };
