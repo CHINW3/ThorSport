@@ -1,7 +1,7 @@
 {
   "name": "thorsport-mac",
   "productName": "ThorSport",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Live scores for every league, as a Mac app",
   "main": "main.js",
   "scripts": {
@@ -15,7 +15,7 @@
   "build": {
     "appId": "com.gregoire.thorsport.mac",
     "productName": "ThorSport",
-    "files": ["main.js", "preload.js", "renderer/**/*"],
+    "files": ["main.js", "preload.js", "build.json", "renderer/**/*"],
     "afterPack": "scripts/adhoc-sign.js",
     "mac": { "icon": "assets/icon.png", "category": "public.app-category.sports", "target": [{ "target": "zip", "arch": ["arm64", "x64"] }], "identity": null }
   }

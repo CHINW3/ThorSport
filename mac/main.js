@@ -32,6 +32,19 @@ function offerMove() {
   catch (e) { dialog.showErrorBox('Could not move ThorSport', String(e.message || e)); return false; }
 }
 
+// Updates: the build stamps build.json; a .dmg on the mac-latest release that is newer than this build = an update.
+ipcMain.handle('info', () => ({ version: app.getVersion(), arch: process.arch }));
+ipcMain.handle('checkUpdate', async () => {
+  let built = 0;
+  try { built = Date.parse(JSON.parse(require('fs').readFileSync(path.join(__dirname, 'build.json'), 'utf8')).built); } catch (e) { return {}; }
+  const res = await fetch('https://api.github.com/repos/CHINW3/ThorSport/releases/tags/mac-latest', { headers: { 'User-Agent': 'ThorSport-Mac', Accept: 'application/vnd.github+json' } });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const rel = await res.json(), arch = process.arch === 'arm64' ? 'arm64' : 'x64';
+  const a = (rel.assets || []).find((x) => x.name === 'ThorSport-' + arch + '.dmg');
+  if (!a || Date.parse(a.updated_at) < built + 30 * 60000) return { latest: true };
+  return { url: a.browser_download_url, date: a.updated_at };
+});
+
 app.whenReady().then(() => {
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { role: 'appMenu' }, { role: 'editMenu' },

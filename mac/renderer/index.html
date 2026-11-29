@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>ThorSport</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; media-src 'self'; script-src 'self'">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,6 +15,7 @@
     <nav id="nav"></nav>
     <div class="foot">
       <button id="soundBtn" title="Goal horn for your teams">🔔 Alerts on</button>
+      <button id="setBtn">⚙︎ Settings</button>
       <div class="hint">← → day · T today · R refresh · ↑ ↓ league</div>
     </div>
   </aside>
@@ -29,11 +30,14 @@
         <button id="next" aria-label="Next day">›</button>
       </div>
     </header>
+    <div id="updbar" class="hidden"></div>
     <section id="view"></section>
     <div id="toast" class="hidden"></div>
   </main>
 </div>
-<div id="modal" class="hidden"></div>
+<div id="goal" class="hidden"></div>
+<div id="welcome" class="hidden"></div>
+<script src="i18n.js"></script>
 <script src="feeds.js"></script>
 <script src="app.js"></script>
 </body>

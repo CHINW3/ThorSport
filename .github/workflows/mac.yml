@@ -22,6 +22,7 @@ jobs:
       - name: Build the app (a .zip for Apple Silicon and one for Intel)
         working-directory: mac
         run: |
+          echo "{\"built\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > build.json
           npm install
           npm run dist
 

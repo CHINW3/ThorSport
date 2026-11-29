@@ -1,0 +1,31 @@
+// English / French. T('key') or T('key', n) for "{n}".
+(function () {
+  const FR = {
+    'My teams': 'Mes équipes', 'Today': "Aujourd'hui", 'Yesterday': 'Hier', 'Tomorrow': 'Demain', 'This week': 'Cette semaine',
+    'SCORES': 'POINTAGES', 'STANDINGS': 'CLASSEMENT', 'Live now': 'En direct', 'Upcoming': 'À venir', 'Final': 'Final',
+    'Loading…': 'Chargement…', 'Offline?': 'Hors ligne?', 'Could not load this league. Check your connection.': 'Impossible de charger cette ligue. Vérifie ta connexion.',
+    'No games {n}': 'Aucun match {n}', 'None of your teams play {n}': 'Aucune de tes équipes ne joue {n}', 'No teams yet': 'Aucune équipe',
+    'Click the ★ next to a team to follow it.': "Clique sur l'★ à côté d'une équipe pour la suivre.", 'Use ‹ › to look at another day.': 'Utilise ‹ › pour voir un autre jour.',
+    'No standings': 'Pas de classement', 'This league has no table right now.': "Cette ligue n'a pas de classement en ce moment.",
+    'Settings': 'Réglages', 'Back': 'Retour', 'Alerts on': 'Alertes activées', 'Alerts off': 'Alertes désactivées',
+    '← → day · T today · R refresh · ↑ ↓ league': '← → jour · T aujourd\'hui · R actualiser · ↑ ↓ ligue',
+    'Welcome to ThorSport': 'Bienvenue dans ThorSport', 'Pick your language': 'Choisis ta langue', 'What do you follow?': 'Tu suis quoi?',
+    'You can change this later in Settings.': 'Tu peux changer ça plus tard dans les Réglages.', 'Next': 'Suivant', 'Start': 'Commencer', 'Pick at least one.': 'Choisis-en au moins un.',
+    'Language': 'Langue', 'Goal alerts': 'Alertes de but', 'Goal alerts for the teams you follow (★)': 'Alertes de but pour les équipes que tu suis (★)',
+    'Horn': 'Klaxon', 'Team horn (NHL)': "Klaxon de l'équipe (LNH)", 'Classic horn': 'Klaxon classique', 'No sound': 'Aucun son',
+    'Full-screen goal animation': 'Animation de but plein écran', 'Mac notifications': 'Notifications Mac', 'Try it': 'Essayer',
+    'Leagues': 'Ligues', 'Show': 'Afficher', 'Hide all': 'Tout cacher', 'Show all': 'Tout afficher', 'Updates': 'Mises à jour',
+    'Check now': 'Vérifier', 'You have the latest version.': 'Tu as la dernière version.', 'Checking…': 'Vérification…',
+    'A new version of ThorSport is out.': 'Une nouvelle version de ThorSport est sortie.', 'Download': 'Télécharger', 'Later': 'Plus tard',
+    'Run the welcome setup again': "Refaire l'accueil", 'About': 'À propos', 'Could not check (offline?).': 'Vérification impossible (hors ligne?).',
+    'GOAL!': 'BUT!', 'SCORE!': 'ILS MARQUENT!', '{n} scored!': '{n} marque!', 'Team stats': "Statistiques d'équipe", 'Top players': 'Meilleurs joueurs',
+    'Scoring': 'Pointage', 'Win chance': 'Chances de gagner', 'Shot map': 'Carte des tirs', 'Goal': 'But', 'Shot': 'Tir', 'Missed': 'Raté',
+    'Polymarket': 'Polymarket', 'bookmakers': 'parieurs', 'ESPN model': 'modèle ESPN', 'Kills': 'Éliminations', 'gold': 'or', 'min': 'min',
+    'Goals': 'Buts', 'No details for this game yet.': 'Pas encore de détails pour ce match.', 'Start of game': 'Début du match', 'Now': 'Maintenant', 'Last 24 h': 'Dernières 24 h',
+    'Follow': 'Suivre', 'Following': 'Suivi', 'Last race': 'Dernière course', 'This weekend': 'Cette fin de semaine',
+    'Win chance (bookmakers)': 'Chances de gagner (parieurs)',
+  };
+  const lang = () => { try { return JSON.parse(localStorage.getItem('lang')) || ((navigator.language || 'en').startsWith('fr') ? 'fr' : 'en'); } catch (e) { return 'en'; } };
+  window.T = (k, n) => { const s = (lang() === 'fr' && FR[k]) || k; return n === undefined ? s : s.replace('{n}', n); };
+  window.T.lang = lang;
+})();

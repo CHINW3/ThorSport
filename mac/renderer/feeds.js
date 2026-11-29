@@ -7,8 +7,8 @@
   const pad = (n) => String(n).padStart(2, '0');
   const ymd = (d) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
 
-  const SOC_COLS = ['GP', 'W', 'D', 'L', 'GD', 'PTS'];
-  const SOC_STATS = ['gamesPlayed', 'wins', 'ties', 'losses', 'pointDifferential', 'points'];
+  const SOC_COLS = ['GP', 'W', 'D', 'L', 'GF', 'GA', 'GD', 'PTS'];
+  const SOC_STATS = ['gamesPlayed', 'wins', 'ties', 'losses', 'pointsFor', 'pointsAgainst', 'pointDifferential', 'points'];
 
   // ---- the leagues. kind: espn | ht (HockeyTech) | bo3 (esports) | golf
   const L = (label, path, kind, o) => Object.assign({ label, path, kind }, o || {});
@@ -29,6 +29,7 @@
       L('USHL', 'hockey/ushl', 'ht', { client: 'ushl', key: 'e828f89b243dc43f', mode: 'conference', line: 8 }),
       L('ECHL', 'hockey/echl', 'ht', { client: 'echl', key: '2c2b89ea7345cae8', mode: 'conference', line: 7 }),
       L('NCAA', 'hockey/mens-college-hockey', 'espn', Object.assign({ query: 'limit=300' }, COLLEGE)),
+      L('NCAA (W)', 'hockey/womens-college-hockey', 'espn', Object.assign({ query: 'limit=300' }, COLLEGE)),
     ] },
     { name: 'Basketball', icon: '🏀', leagues: [
       L('NBA', 'basketball/nba', 'espn', ESPN_BASKET),
@@ -39,11 +40,13 @@
     { name: 'Football', icon: '🏈', leagues: [
       L('NFL', 'football/nfl', 'espn', { cols: ['W', 'L', 'T', 'PCT'], stats: ['wins', 'losses', 'ties', 'winPercent'], sort: 'winPercent', line: 7 }),
       L('NCAAF', 'football/college-football', 'espn', Object.assign({ query: 'groups=80&limit=300' }, COLLEGE)),
+      L('CFL', 'football/cfl', 'espn', { cols: ['W', 'L', 'T', 'PTS'], stats: ['wins', 'losses', 'ties', 'points'], sort: 'points', line: 3 }),
     ] },
-    { name: 'Baseball', icon: '⚾', leagues: [ L('MLB', 'baseball/mlb', 'espn', Object.assign({}, ESPN_BASKET, { line: 6 })) ] },
+    { name: 'Baseball', icon: '⚾', leagues: [ L('MLB', 'baseball/mlb', 'espn', Object.assign({}, ESPN_BASKET, { line: 6 })), L('NCAA', 'baseball/college-baseball', 'espn', Object.assign({ query: 'limit=300' }, COLLEGE)) ] },
     { name: 'Soccer', icon: '⚽', leagues: [
       soccer('EPL', 'soccer/eng.1', 4), soccer('MLS', 'soccer/usa.1', 9), soccer('UCL', 'soccer/uefa.champions', 8),
       soccer('La Liga', 'soccer/esp.1', 4), soccer('Bundesliga', 'soccer/ger.1', 4), soccer('Serie A', 'soccer/ita.1', 4), soccer('Ligue 1', 'soccer/fra.1', 4),
+      soccer('Liga MX', 'soccer/mex.1', 10), soccer('NWSL', 'soccer/usa.nwsl', 8), soccer('Eredivisie', 'soccer/ned.1', 2), soccer('Liga Portugal', 'soccer/por.1', 2),
       soccer('Championship', 'soccer/eng.2', 2), soccer('World Cup', 'soccer/fifa.world', 2), soccer('Nations League', 'soccer/uefa.nations', 1),
     ] },
     { name: 'Racing & golf', icon: '🏁', leagues: [ L('Formula 1', 'racing/f1', 'f1'), L('PGA Tour', 'golf/pga', 'golf') ] },
@@ -59,6 +62,8 @@
   const ALL = GROUPS.flatMap((g) => g.leagues.map((l) => Object.assign(l, { group: g.name })));
   const byPath = (p) => ALL.find((l) => l.path === p);
 
+  // a team color too dark to see on our dark background (Vegas, Kings...) gives way to its second color
+  const dark = (hex) => { const n = parseInt(String(hex).slice(0, 6), 16); return isNaN(n) || (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 70; };
   const side = () => ({ abbr: '', name: '', logo: '', score: '', color: '', record: '', winner: false });
   const num = (s) => { const v = parseFloat(String(s).replace('+', '')); return isNaN(v) ? 0 : v; };
 
@@ -79,7 +84,7 @@
         const s = c.homeAway === 'home' ? g.home : g.away;
         const tm = c.team || {};
         s.abbr = tm.abbreviation || ''; s.name = tm.shortDisplayName || tm.displayName || s.abbr;
-        s.logo = tm.logo || ''; s.color = tm.color ? '#' + tm.color : '';
+        s.logo = tm.logo || ''; s.color = tm.color ? '#' + (dark(tm.color) && tm.alternateColor && !dark(tm.alternateColor) ? tm.alternateColor : tm.color) : '';
         s.score = g.state === 'pre' ? '' : String(c.score && c.score.displayValue !== undefined ? c.score.displayValue : (c.score || ''));
         s.record = ((c.records || [])[0] || {}).summary || '';
         s.winner = !!c.winner;
@@ -246,6 +251,7 @@
         const a = ng.awayTeam && ng.awayTeam.abbrev, h = ng.homeTeam && ng.homeTeam.abbrev;
         const g = games.find((x) => (NHL_ALT[x.away.abbr] || x.away.abbr) === a && (NHL_ALT[x.home.abbr] || x.home.abbr) === h);
         if (!g) continue;
+        g.nhlId = ng.id;
         if (g.state === 'in' && (ng.gameState === 'LIVE' || ng.gameState === 'CRIT')) {   // the higher score wins, so a late ESPN copy never takes a goal back
           if (ng.awayTeam.score > +g.away.score) g.away.score = String(ng.awayTeam.score);
           if (ng.homeTeam.score > +g.home.score) g.home.score = String(ng.homeTeam.score);
@@ -354,12 +360,160 @@
     ];
   }
 
+
+  // ---------------------------------------------------------------- MLB: MLB's own feed is a few seconds ahead of ESPN (higher score wins)
+  const etDay = (ms) => new Date(ms || Date.now()).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  async function mlbExtras(games) {
+    const live = games.filter((g) => g.state === 'in');
+    for (const day of [...new Set(live.map((g) => etDay(g.startMs)))]) try {
+      const root = await getJson('https://statsapi.mlb.com/api/v1/schedule?sportId=1&hydrate=team&date=' + day + '&t=' + Math.floor(Date.now() / 3000));
+      for (const d of root.dates || []) for (const mg of d.games || []) {
+        if (((mg.status || {}).abstractGameState) !== 'Live') continue;
+        const at = mg.teams.away, ht = mg.teams.home;
+        const same = (s, t) => t && t.team && (s.abbr.toUpperCase() === String(t.team.abbreviation || '').toUpperCase() || s.name.toLowerCase() === String(t.team.teamName || '-').toLowerCase());
+        for (const g of live) if (same(g.away, at) && same(g.home, ht)) {
+          if (at.score > +g.away.score) g.away.score = String(at.score);
+          if (ht.score > +g.home.score) g.home.score = String(ht.score);
+        }
+      }
+    } catch (e) { /* optional */ }
+  }
+
+  // ---------------------------------------------------------------- Polymarket win chances (NHL, NBA, NFL, MLB, WNBA)
+  const POLY_PREFIX = { 'hockey/nhl': 'nhl', 'basketball/nba': 'nba', 'football/nfl': 'nfl', 'baseball/mlb': 'mlb', 'basketball/wnba': 'wnba' };
+  const POLY_CODE = { 'hockey/nhl:VGK': 'las', 'hockey/nhl:CGY': 'cal', 'hockey/nhl:MTL': 'mon', 'hockey/nhl:UTA': 'utah', 'hockey/nhl:UTAH': 'utah' };
+  const ALT = { 'hockey/nhl:LA': 'LAK', 'hockey/nhl:NJ': 'NJD', 'hockey/nhl:SJ': 'SJS', 'hockey/nhl:TB': 'TBL', 'hockey/nhl:UTAH': 'UTA', 'basketball/nba:GS': 'GSW', 'basketball/nba:NY': 'NYK', 'basketball/nba:SA': 'SAS', 'basketball/nba:NO': 'NOP', 'basketball/nba:UTAH': 'UTA', 'basketball/nba:WSH': 'WAS', 'football/nfl:WSH': 'WAS' };
+  const poly = {};   // game id -> { at, odds: [a, h] | null, token }
+  async function polyFetch(prefix, lg, g) {
+    const utc = new Date(g.startMs).toISOString().slice(0, 10), et = etDay(g.startMs);
+    const k = (ab) => lg.path + ':' + ab;
+    const pairs = [[POLY_CODE[k(g.away.abbr)] || g.away.abbr.toLowerCase(), POLY_CODE[k(g.home.abbr)] || g.home.abbr.toLowerCase()],
+      [g.away.abbr.toLowerCase(), g.home.abbr.toLowerCase()], [(ALT[k(g.away.abbr)] || g.away.abbr).toLowerCase(), (ALT[k(g.home.abbr)] || g.home.abbr).toLowerCase()]];
+    const slugs = [...new Set([...new Set([utc, et])].flatMap((d) => pairs.map(([a, h]) => prefix + '-' + a + '-' + h + '-' + d)))];
+    for (const slug of slugs) try {
+      const evs = await getJson('https://gamma-api.polymarket.com/events?slug=' + slug);
+      const ms = (evs[0] || {}).markets || []; if (!ms.length) continue;
+      const m = ms.find((x) => x.sportsMarketType === 'moneyline') || ms[0];
+      const outs = JSON.parse(m.outcomes || '[]'), prices = JSON.parse(m.outcomePrices || '[]').map(Number);
+      if (outs.length < 2) continue;
+      const firstHome = String(outs[0]).toLowerCase().includes(g.home.name.toLowerCase());
+      const a = firstHome ? prices[1] : prices[0], h = firstHome ? prices[0] : prices[1];
+      if (!(a + h > 0)) continue;
+      const toks = JSON.parse(m.clobTokenIds || '[]');
+      return { odds: [Math.round(100 * a / (a + h)), 100 - Math.round(100 * a / (a + h))], token: toks[firstHome ? 1 : 0] };
+    } catch (e) { /* next slug */ }
+    return null;
+  }
+  async function polymarket(lg, games) {
+    const prefix = POLY_PREFIX[lg.path]; if (!prefix) return;
+    await Promise.all(games.filter((g) => g.state !== 'post').map(async (g) => {
+      const c = poly[g.id], ttl = c && !c.odds ? 900000 : g.state === 'in' ? 8000 : 300000;
+      if (!c || Date.now() - c.at > ttl) { const r = await polyFetch(prefix, lg, g); poly[g.id] = Object.assign({ at: Date.now() }, r || { odds: null }); }
+      const p = poly[g.id];
+      if (p.odds) { g.odds = p.odds; g.oddsSource = 'Polymarket'; g.polyToken = p.token; }
+    }));
+  }
+  // the away team's win chance, one value a minute, from the start of the game (or the last day before it) until now
+  async function polyHistory(g) {
+    if (!g.polyToken) return null;
+    const now = Math.floor(Date.now() / 1000), start = g.state === 'pre' ? now - 86400 : Math.floor(g.startMs / 1000);
+    const h = (await getJson('https://clob.polymarket.com/prices-history?market=' + g.polyToken + '&startTs=' + (start - 21600) + '&endTs=' + now + '&fidelity=' + (g.state === 'pre' ? 30 : 1))).history || [];
+    const pts = h.filter((p) => p.t >= start).map((p) => p.p * 100);
+    const before = h.filter((p) => p.t < start).pop();
+    if (before) pts.unshift(before.p * 100);
+    return pts.length >= 3 ? pts : null;
+  }
+
+  // ---------------------------------------------------------------- Dota 2 live kills + gold (OpenDota)
+  const sameName = (a, b) => { a = String(a || '').toLowerCase().trim(); b = String(b || '').toLowerCase().trim(); return a && b && (a === b || a.includes(b) || b.includes(a)); };
+  async function dotaLive(games) {
+    const live = games.filter((g) => g.state === 'in'); if (!live.length) return;
+    try {
+      const arr = await getJson('https://api.opendota.com/api/live');
+      for (const g of live) for (const m of arr) {
+        if (!(m.league_id > 0)) continue;
+        const ra = sameName(m.team_name_radiant, g.away.name) && sameName(m.team_name_dire, g.home.name);
+        const rh = sameName(m.team_name_radiant, g.home.name) && sameName(m.team_name_dire, g.away.name);
+        if (!ra && !rh) continue;
+        const ak = ra ? m.radiant_score : m.dire_score, hk = ra ? m.dire_score : m.radiant_score, lead = ra ? m.radiant_lead : -m.radiant_lead;
+        g.dota = { ak, hk, lead, leader: lead >= 0 ? g.away.abbr : g.home.abbr, mins: Math.floor((m.game_time || 0) / 60) };
+        break;
+      }
+    } catch (e) { /* optional */ }
+  }
+
+  // ---------------------------------------------------------------- game page: ESPN summary
+  const PREF = {
+    football: ['totalYards', 'netPassingYards', 'rushingYards', 'firstDowns', 'thirdDownEff', 'turnovers', 'totalPenaltiesYards', 'possessionTime'],
+    basketball: ['fieldGoalPct', 'threePointFieldGoalPct', 'freeThrowPct', 'totalRebounds', 'assists', 'turnovers', 'steals', 'blocks'],
+    hockey: ['shotsTotal', 'powerPlayGoals', 'faceoffPercent', 'hits', 'blockedShots', 'takeaways', 'giveaways', 'penaltyMinutes'],
+    soccer: ['possessionPct', 'totalShots', 'shotsOnTarget', 'wonCorners', 'foulsCommitted', 'yellowCards', 'offsides', 'saves'],
+    baseball: ['hits', 'runs', 'errors', 'homeRuns', 'strikeouts', 'walks'],
+  };
+  async function summary(lg, g) {
+    if (lg.kind !== 'espn' || !/^\d+$/.test(String(g.id))) return null;
+    const root = await getJson('https://site.api.espn.com/apis/site/v2/sports/' + lg.path + '/summary?event=' + g.id);
+    const out = { stats: [], leaders: [], plays: [], wp: [], lines: null };
+    const teams = ((root.boxscore || {}).teams) || [];
+    if (teams.length === 2) {
+      const hm = teams.find((t) => t.homeAway === 'home') || teams[1], aw = teams.find((t) => t !== hm);
+      const flat = (t) => { const m = {}; for (const st of t.statistics || []) { if (st.stats) for (const x of st.stats) m[x.name] = x; else m[st.name] = st; } return m; };
+      const A = flat(aw), H = flat(hm), want = PREF[lg.path.split('/')[0]] || [];
+      const names = want.filter((n) => A[n]).length >= 3 ? want.filter((n) => A[n]) : Object.keys(A).slice(0, 8);
+      out.stats = names.map((n) => [A[n].label || A[n].displayName || n, A[n].displayValue, (H[n] || {}).displayValue || '']);
+    }
+    for (const tl of root.leaders || []) {
+      const abbr = (tl.team || {}).abbreviation || '';
+      for (const cat of (tl.leaders || []).slice(0, 3)) {
+        const top = (cat.leaders || [])[0]; if (!top || !top.athlete) continue;
+        out.leaders.push({ team: abbr, home: abbr === g.home.abbr, cat: cat.displayName || cat.name, name: top.athlete.displayName, val: top.displayValue, img: (top.athlete.headshot || {}).href || '' });
+      }
+    }
+    const per = (n) => (lg.path.startsWith('soccer') ? '' : lg.path.startsWith('hockey') ? (n <= 3 ? 'P' + n : 'OT') : lg.path.startsWith('baseball') ? 'Inn ' + n : 'Q' + n);
+    for (const p of root.scoringPlays || []) out.plays.push({ time: per((p.period || {}).number) + ' ' + ((p.clock || {}).displayValue || ''), text: p.text, home: ((p.team || {}).abbreviation) === g.home.abbr, score: p.awayScore + '–' + p.homeScore });
+    for (const e of root.keyEvents || []) {
+      const t = ((e.type || {}).text || '');
+      if (!/goal|red card|penalty/i.test(t) || /missed|saved/i.test(t)) continue;
+      out.plays.push({ time: (e.clock || {}).displayValue || '', text: e.text || t, home: ((e.team || {}).displayName || '-') === g.home.name || ((e.team || {}).abbreviation) === g.home.abbr, score: '' });
+    }
+    if (!out.plays.length && g.goals) out.plays = g.goals.map((o) => ({ time: o.time, text: o.who + (o.extra ? ' (' + o.extra + ')' : ''), home: o.home, score: '' }));
+    out.wp = (root.winprobability || []).map((w) => 100 - w.homeWinPercentage * 100);   // away team's chance, like Polymarket
+    const comp = ((root.header || {}).competitions || [])[0];
+    if (comp) {   // line score (periods / innings)
+      const cs = comp.competitors || [], hm = cs.find((c) => c.homeAway === 'home'), aw = cs.find((c) => c.homeAway === 'away');
+      if (hm && aw && (hm.linescores || []).length) out.lines = { away: (aw.linescores || []).map((x) => x.displayValue), home: hm.linescores.map((x) => x.displayValue) };
+    }
+    return out;
+  }
+
+  // ---------------------------------------------------------------- NHL shot map
+  async function shotMap(g) {
+    if (!g.nhlId || g.state === 'pre') return null;
+    const root = await getJson('https://api-web.nhle.com/v1/gamecenter/' + g.nhlId + '/play-by-play');
+    const homeId = (root.homeTeam || {}).id, names = {};
+    for (const r of root.rosterSpots || []) names[r.playerId] = ((r.firstName || {}).default || '').slice(0, 1) + '. ' + ((r.lastName || {}).default || '');
+    const shots = [];
+    for (const pl of root.plays || []) {
+      const t = pl.typeDescKey, d = pl.details || {};
+      if (!['goal', 'shot-on-goal', 'missed-shot'].includes(t) || d.xCoord === undefined) continue;
+      const home = d.eventOwnerTeamId === homeId;
+      let x = d.xCoord, y = d.yCoord;
+      if ((home && x < 0) || (!home && x > 0)) { x = -x; y = -y; }   // home attacks right, away attacks left
+      const n = (pl.periodDescriptor || {}).number || 0;
+      shots.push({ x, y, home, goal: t === 'goal', missed: t === 'missed-shot', who: names[d[t === 'goal' ? 'scoringPlayerId' : 'shootingPlayerId']] || '', time: (n <= 3 ? 'P' + n : 'OT') + ' ' + (pl.timeInPeriod || '') });
+    }
+    return shots;
+  }
+
   window.Feeds = {
     GROUPS, ALL, byPath, ymd,
     scores(lg, date) {
       switch (lg.kind) {
-        case 'espn': return espnScores(lg, date).then(async (gs) => { if (lg.path === 'hockey/nhl') await nhlExtras(gs); return gs; });
-        case 'ht': return htScores(lg, date); case 'bo3': return bo3Scores(lg, date); case 'golf': return golfScores(lg, date);
+        case 'espn': return espnScores(lg, date).then(async (gs) => {
+          await Promise.all([lg.path === 'hockey/nhl' ? nhlExtras(gs) : null, lg.path === 'baseball/mlb' ? mlbExtras(gs) : null, polymarket(lg, gs).catch(() => {})]);
+          return gs;
+        });
+        case 'ht': return htScores(lg, date); case 'bo3': return bo3Scores(lg, date).then(async (gs) => { if (lg.disc === 4) await dotaLive(gs); return gs; }); case 'golf': return golfScores(lg, date);
         case 'lol': return lolScores(lg, date); case 'cricket': return cricketScores(lg, date); case 'f1': return f1Scores(lg);
       }
       return Promise.resolve([]);
@@ -368,6 +522,6 @@
       switch (lg.kind) { case 'espn': return espnStandings(lg); case 'ht': return htStandings(lg); case 'f1': return f1Standings(); }
       return Promise.resolve([]);
     },
-    parN,
+    parN, summary, shotMap, polyHistory,
   };
 })();
