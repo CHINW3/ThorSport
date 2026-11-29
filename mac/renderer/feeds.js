@@ -46,9 +46,13 @@
       soccer('La Liga', 'soccer/esp.1', 4), soccer('Bundesliga', 'soccer/ger.1', 4), soccer('Serie A', 'soccer/ita.1', 4), soccer('Ligue 1', 'soccer/fra.1', 4),
       soccer('Championship', 'soccer/eng.2', 2), soccer('World Cup', 'soccer/fifa.world', 2), soccer('Nations League', 'soccer/uefa.nations', 1),
     ] },
-    { name: 'Golf', icon: '⛳', leagues: [ L('PGA Tour', 'golf/pga', 'golf') ] },
+    { name: 'Racing & golf', icon: '🏁', leagues: [ L('Formula 1', 'racing/f1', 'f1'), L('PGA Tour', 'golf/pga', 'golf') ] },
+    { name: 'Cricket', icon: '🏏', leagues: [
+      L('All cricket', 'cricket/all', 'cricket'), L('Tests', 'cricket/test', 'cricket'), L('One-day', 'cricket/odi', 'cricket'),
+      L('T20', 'cricket/t20', 'cricket'), L("Women's", 'cricket/women', 'cricket'), L('Domestic', 'cricket/domestic', 'cricket'),
+    ] },
     { name: 'Esports', icon: '🎮', leagues: [
-      L('CS2', 'esports/cs2', 'bo3', { disc: 1 }), L('Valorant', 'esports/valorant', 'bo3', { disc: 2 }),
+      L('League of Legends', 'esports/lol', 'lol'), L('CS2', 'esports/cs2', 'bo3', { disc: 1 }), L('Valorant', 'esports/valorant', 'bo3', { disc: 2 }),
       L('Dota 2', 'esports/dota2', 'bo3', { disc: 4 }), L('R6 Siege', 'esports/r6', 'bo3', { disc: 7 }),
     ] },
   ];
@@ -230,14 +234,138 @@
     return out;
   }
 
+
+  // ---------------------------------------------------------------- NHL: goal scorers + a score that is a few seconds ahead of ESPN
+  const NHL_ALT = { LA: 'LAK', NJ: 'NJD', SJ: 'SJS', TB: 'TBL', UTAH: 'UTA' };
+  async function nhlExtras(games) {
+    // the NHL files each game under its date in New York, so ask for every date that appears (usually one or two)
+    const days = [...new Set(games.map((g) => new Date(g.startMs).toLocaleDateString('en-CA', { timeZone: 'America/New_York' })))];
+    for (const day of days) try {
+      const root = await getJson('https://api-web.nhle.com/v1/score/' + day + '?t=' + Math.floor(Date.now() / 4000));
+      for (const ng of root.games || []) {
+        const a = ng.awayTeam && ng.awayTeam.abbrev, h = ng.homeTeam && ng.homeTeam.abbrev;
+        const g = games.find((x) => (NHL_ALT[x.away.abbr] || x.away.abbr) === a && (NHL_ALT[x.home.abbr] || x.home.abbr) === h);
+        if (!g) continue;
+        if (g.state === 'in' && (ng.gameState === 'LIVE' || ng.gameState === 'CRIT')) {   // the higher score wins, so a late ESPN copy never takes a goal back
+          if (ng.awayTeam.score > +g.away.score) g.away.score = String(ng.awayTeam.score);
+          if (ng.homeTeam.score > +g.home.score) g.home.score = String(ng.homeTeam.score);
+        }
+        g.goals = (ng.goals || []).map((o) => {
+          const per = o.period || 0;
+          return { home: o.teamAbbrev === h, team: o.teamAbbrev, who: (o.name && o.name.default) || 'Goal', time: (per <= 3 ? per + ['st', 'nd', 'rd'][per - 1] : per === 4 ? 'OT' : 'SO') + ' ' + (o.timeInPeriod || ''), extra: o.strength === 'pp' ? 'PP' : o.strength === 'sh' ? 'SH' : o.goalModifier === 'empty-net' ? 'EN' : '' };
+        });
+      }
+    } catch (e) { /* the extras are optional */ }
+  }
+
+  // ---------------------------------------------------------------- League of Legends (lolesports.com feed)
+  async function lolScores(lg, date) {
+    const root = await getJson('https://esports-api.lolesports.com/persisted/gw/getSchedule?hl=en-US', { 'x-api-key': '0TvQnueqKa5mxJntVWt0w4LpLfEkrV1Ta8rQBb9Z' });
+    const events = ((root.data || {}).schedule || {}).events || [];
+    const all = [];
+    for (const ev of events) {
+      const m = ev.match; if (ev.type && ev.type !== 'match') continue;
+      if (!m || !m.teams || m.teams.length < 2) continue;
+      const g = { id: 'lol' + m.id, league: lg.path, startMs: Date.parse(ev.startTime), away: side(), home: side(), note: '' };
+      g.state = ev.state === 'inProgress' ? 'in' : ev.state === 'completed' ? 'post' : 'pre';
+      const bo = (m.strategy || {}).count || 1;
+      g.note = ((ev.league || {}).name || '') + (ev.blockName ? ' · ' + ev.blockName : '');
+      [[g.away, m.teams[0]], [g.home, m.teams[1]]].forEach(([s, t]) => {
+        s.abbr = t.code || ''; s.name = t.name || s.abbr; s.logo = String(t.image || '').replace(/^http:/, 'https:'); s.color = htColor(s.abbr);
+        s.score = String(((t.result || {}).gameWins) || 0); s.record = t.record ? t.record.wins + '-' + t.record.losses : '';
+      });
+      const aw = +g.away.score, hw = +g.home.score;
+      if (g.state === 'post') { g.away.winner = aw > hw; g.home.winner = hw > aw; }
+      g.detail = g.state === 'pre' ? 'BO' + bo : g.state === 'post' ? 'Final · BO' + bo : 'BO' + bo + ' · Game ' + (aw + hw + 1);
+      all.push(g);
+    }
+    const want = date || ymd(new Date());
+    let day = all.filter((g) => g.state === 'in' || ymd(new Date(g.startMs)) === want);
+    if (!day.length && !date) day = all.filter((g) => g.startMs > Date.now()).slice(0, 8);
+    return day;
+  }
+
+  // ---------------------------------------------------------------- cricket (ESPN header feed)
+  function cricketIn(path, card, name) {
+    const c = (card || '').toLowerCase(), n = (name || '').toLowerCase(), women = c.includes('women') || n.includes('women');
+    switch (path) {
+      case 'cricket/women': return women;
+      case 'cricket/test': return !women && (c === 'test' || c === 'other match');
+      case 'cricket/odi': return !women && (c === 'odi' || c === 'list a' || c === 'other od');
+      case 'cricket/t20': return !women && (c === 't20i' || c === 'twenty20');
+      case 'cricket/domestic': return !women && c === 'first-class';
+      default: return true;
+    }
+  }
+  const CRICKET_COLORS = { IND: '#FF9933', AUS: '#00843D', ENG: '#CE1124', NZ: '#222', PAK: '#01411C', SA: '#007749', SL: '#8D153A', WI: '#7B0041', BAN: '#006A4E', AFG: '#D32011', IRE: '#169B62', ZIM: '#C8102E' };
+  async function cricketScores(lg, date) {
+    const root = await getJson('https://site.web.api.espn.com/apis/v2/scoreboard/header?sport=cricket&lang=en&region=gb' + (date ? '&dates=' + date : ''));
+    const leagues = (((root.sports || [])[0] || {}).leagues) || [];
+    const out = [];
+    for (const l of leagues) for (const ev of l.events || []) {
+      const comps = ev.competitors || []; if (comps.length < 2) continue;
+      if (!cricketIn(lg.path, (ev.class || {}).generalClassCard, (ev.name || '') + ' ' + (l.name || ''))) continue;
+      const g = { id: 'cr' + ev.id, league: lg.path, startMs: Date.parse(ev.date || ''), away: side(), home: side(), note: l.abbreviation || l.name || '' };
+      const t = (ev.fullStatus || {}).type || {};
+      g.state = t.state || ev.status || 'pre';
+      g.detail = g.state === 'pre' ? '' : (ev.summary || t.shortDetail || t.detail || '');
+      comps.slice(0, 2).forEach((co, k) => {
+        const s = (co.homeAway === 'home' || (k === 1 && !co.homeAway)) ? g.home : g.away;
+        s.abbr = co.abbreviation || ''; s.name = co.shortDisplayName || co.displayName || s.abbr; s.logo = co.logo || '';
+        const sc = String(co.score || '').trim(), par = sc.indexOf(' (');
+        s.score = g.state === 'pre' ? '' : (par > 0 ? sc.slice(0, par) : sc); s.record = par > 0 ? sc.slice(par).replace(') (', ' · ').replace(/[()]/g, '').trim() : '';
+        s.color = CRICKET_COLORS[s.abbr.split(/[- ]/)[0]] || (co.color ? '#' + co.color : htColor(s.abbr)); s.winner = !!co.winner;
+      });
+      out.push(g);
+    }
+    out.sort((a, b) => (a.state === 'in' ? 0 : a.state === 'pre' ? 1 : 2) - (b.state === 'in' ? 0 : b.state === 'pre' ? 1 : 2) || a.startMs - b.startMs);
+    return out;
+  }
+
+  // ---------------------------------------------------------------- Formula 1 (Jolpica)
+  const JOLPI = 'https://api.jolpi.ca/ergast/f1/current';
+  const F1_TEAM = { red_bull: '#3671C6', ferrari: '#E8002D', mercedes: '#27F4D2', mclaren: '#FF8000', aston_martin: '#229971', alpine: '#FF87BC', williams: '#64C4FF', rb: '#6692FF', racing_bulls: '#6692FF', sauber: '#52E252', audi: '#F50537', haas: '#B6BABD', cadillac: '#D4AF37' };
+  const F1_SESSIONS = [['FirstPractice', 'Practice 1'], ['SecondPractice', 'Practice 2'], ['ThirdPractice', 'Practice 3'], ['SprintQualifying', 'Sprint Qualifying'], ['Sprint', 'Sprint'], ['Qualifying', 'Qualifying']];
+  const sessionMs = (o) => Date.parse((o.date || '') + 'T' + (o.time || '00:00:00Z'));
+  async function f1Scores(lg) {
+    const races = (((await getJson(JOLPI + '.json')).MRData || {}).RaceTable || {}).Races || [];
+    const now = Date.now();
+    const wk = races.find((r) => sessionMs(r) + 3 * 3600000 > now);
+    let last = null;
+    try { last = ((((await getJson(JOLPI + '/last/results.json')).MRData || {}).RaceTable || {}).Races || [])[0]; } catch (e) { /* none yet */ }
+    const g = { id: 'f1', league: lg.path, sport: 'f1', state: 'pre', away: side(), home: side(), sessions: [], last: null };
+    if (wk) {
+      const circ = wk.Circuit || {}, loc = circ.Location || {};
+      g.event = (wk.raceName || 'Grand Prix'); g.venue = (circ.circuitName || '') + ' · ' + (loc.locality || '') + ', ' + (loc.country || ''); g.round = wk.round;
+      const list = F1_SESSIONS.filter(([k]) => wk[k]).map(([k, name]) => ({ name, ms: sessionMs(wk[k]) })).concat([{ name: 'Grand Prix', ms: sessionMs(wk), race: true }]);
+      list.forEach((s) => { s.state = now > s.ms + (s.race ? 2 : 1) * 3600000 ? 'post' : now >= s.ms ? 'in' : 'pre'; });
+      g.sessions = list; g.state = list.some((s) => s.state === 'in') ? 'in' : 'pre'; g.startMs = list[0].ms;
+    }
+    if (last) g.last = { name: last.raceName, results: (last.Results || []).map((r) => ({ pos: r.position, name: r.Driver.givenName + ' ' + r.Driver.familyName, code: r.Driver.code || '', team: r.Constructor.name, color: F1_TEAM[r.Constructor.constructorId] || '#8B919C', time: (r.Time && r.Time.time) || r.status, pts: r.points })) };
+    return [g];
+  }
+  async function f1Standings() {
+    const [d, c] = await Promise.all([getJson(JOLPI + '/driverStandings.json'), getJson(JOLPI + '/constructorStandings.json')]);
+    const dl = ((((d.MRData || {}).StandingsTable || {}).StandingsLists || [])[0] || {}).DriverStandings || [];
+    const cl = ((((c.MRData || {}).StandingsTable || {}).StandingsLists || [])[0] || {}).ConstructorStandings || [];
+    return [
+      { title: 'Drivers', cols: ['TEAM', 'WINS', 'PTS'], rows: dl.map((r) => ({ abbr: r.Driver.code, name: r.Driver.givenName + ' ' + r.Driver.familyName, logo: '', cells: [(r.Constructors[0] || {}).name || '', r.wins, r.points] })) },
+      { title: 'Constructors', cols: ['WINS', 'PTS'], rows: cl.map((r) => ({ abbr: r.Constructor.constructorId, name: r.Constructor.name, logo: '', cells: [r.wins, r.points] })) },
+    ];
+  }
+
   window.Feeds = {
     GROUPS, ALL, byPath, ymd,
     scores(lg, date) {
-      switch (lg.kind) { case 'espn': return espnScores(lg, date); case 'ht': return htScores(lg, date); case 'bo3': return bo3Scores(lg, date); case 'golf': return golfScores(lg, date); }
+      switch (lg.kind) {
+        case 'espn': return espnScores(lg, date).then(async (gs) => { if (lg.path === 'hockey/nhl') await nhlExtras(gs); return gs; });
+        case 'ht': return htScores(lg, date); case 'bo3': return bo3Scores(lg, date); case 'golf': return golfScores(lg, date);
+        case 'lol': return lolScores(lg, date); case 'cricket': return cricketScores(lg, date); case 'f1': return f1Scores(lg);
+      }
       return Promise.resolve([]);
     },
     standings(lg) {
-      switch (lg.kind) { case 'espn': return espnStandings(lg); case 'ht': return htStandings(lg); }
+      switch (lg.kind) { case 'espn': return espnStandings(lg); case 'ht': return htStandings(lg); case 'f1': return f1Standings(); }
       return Promise.resolve([]);
     },
     parN,

@@ -62,6 +62,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .row .nm { flex: 1; min-width: 0; }
 .row .nm b { display: block; font-size: 16px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .nm small { color: var(--muted); font-size: 11.5px; }
+.row .sc.long { font-size: 19px; }
 .row .sc { font-size: 26px; font-weight: 850; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
 .row.lose .nm b, .row.lose .sc { color: var(--muted); }
 .row.win .sc { color: #fff; }
@@ -85,8 +86,9 @@ th { text-align: right; font-size: 11px; letter-spacing: .8px; color: var(--dim)
 th:first-child, th:nth-child(2) { text-align: left; }
 td { text-align: right; padding: 7px 12px; font-variant-numeric: tabular-nums; border-top: 1px solid rgba(255,255,255,.04); }
 td:first-child { text-align: left; color: var(--dim); width: 38px; }
-td.team { text-align: left; font-weight: 650; display: flex; align-items: center; gap: 10px; }
-td.team img { width: 22px; height: 22px; object-fit: contain; }
+td.team { text-align: left; font-weight: 650; }
+td.team img { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; margin-right: 10px; }
+td.team i { display: inline-block; vertical-align: middle; margin-right: 10px; }
 tr.cut td { border-top: 1px dashed #3A4050; }
 tr.mine td { background: rgba(77,163,255,.1); }
 td.pts { font-weight: 800; }
@@ -133,3 +135,12 @@ td.pts { font-weight: 800; }
 /* toast */
 #toast { position: absolute; right: 22px; bottom: 22px; z-index: 20; background: #fff; color: #000; border-radius: 14px; padding: 12px 18px; font-weight: 700; box-shadow: 0 10px 40px rgba(0,0,0,.5); animation: rise .25s both; max-width: 380px; }
 #toast small { display: block; font-weight: 500; opacity: .7; }
+
+/* goals list in the game sheet */
+.goals { position: relative; margin: 20px 4px 0; max-height: 190px; overflow-y: auto; border-top: 1px solid var(--line); padding-top: 12px; }
+.goal { display: grid; grid-template-columns: 78px 1fr auto; gap: 10px; padding: 4px 6px; font-size: 13px; border-radius: 6px; }
+.goal:nth-child(odd) { background: rgba(255,255,255,.04); }
+.goal .t { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.goal .tm { color: var(--muted); font-weight: 700; }
+.hero.f1 { background: linear-gradient(135deg, #3A1214, #140F10); border-color: #4A1D20; }
+.hero.f1 .k { color: #FF6B5E; }

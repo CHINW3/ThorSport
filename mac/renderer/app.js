@@ -63,7 +63,7 @@
   }
   function checkGoals(lg, games) {
     for (const g of games) {
-      if (g.state !== 'in' || g.sport === 'golf') { continue; }
+      if (g.state !== 'in' || g.sport) { continue; }
       const key = g.id, now = g.away.score + '-' + g.home.score, was = state.prev[key];
       state.prev[key] = now;
       if (was === undefined || was === now) continue;
@@ -149,7 +149,7 @@
   function cardHtml(g, i) {
     const lg = g.lg || state.lg;
     const row = (s, cls) => '<div class="row ' + cls + '">' + logoHtml(s) + '<div class="nm"><b>' + esc(s.name) + '</b><small>' + esc(s.record) + '</small></div>' +
-      '<button class="star' + (isFav(lg, s.abbr) ? ' on' : '') + '" data-fav="' + esc(lg.path + '|' + s.abbr) + '" title="Follow ' + esc(s.name) + '">★</button><div class="sc">' + esc(s.score) + '</div></div>';
+      '<button class="star' + (isFav(lg, s.abbr) ? ' on' : '') + '" data-fav="' + esc(lg.path + '|' + s.abbr) + '" title="Follow ' + esc(s.name) + '">★</button><div class="sc' + (String(s.score).length > 6 ? ' long' : '') + '">' + esc(s.score) + '</div></div>';
     const cls = (a, b) => (g.state === 'post' ? (a.winner ? 'win' : b.winner ? 'lose' : '') : '');
     const odds = g.odds ? '<div class="oddsbar"><i style="width:' + g.odds[0] + '%;background:' + (g.away.color || '#4DA3FF') + '"></i><i style="width:' + g.odds[1] + '%;background:' + (g.home.color || '#FF4D5E') + '"></i></div>' : '';
     return '<article class="card ' + (g.state === 'in' ? 'live' : '') + '" data-i="' + i + '" style="--a:' + (g.away.color || 'transparent') + ';--h:' + (g.home.color || 'transparent') + ';animation-delay:' + Math.min(i, 12) * 25 + 'ms">' +
@@ -160,6 +160,7 @@
 
   function scoresHtml() {
     if (state.lg.kind === 'golf') return golfHtml();
+    if (state.lg.kind === 'f1') return f1Html();
     if (!state.games.length) {
       return '<div class="empty"><div><b>' + (state.lg.kind === 'mine' ? (state.favs.size ? 'None of your teams play ' + dateText().toLowerCase() : 'No teams yet') : 'No games ' + dateText().toLowerCase()) + '</b>' +
         (state.lg.kind === 'mine' ? 'Hover a game and click the ★ next to a team to follow it.' : 'Use ‹ › to look at another day.') + '</div></div>';
@@ -169,6 +170,22 @@
     soon.sort((a, b) => a.startMs - b.startMs);
     const sec = (t, list) => list.length ? '<div class="section">' + t + '</div><div class="grid">' + list.map((g) => cardHtml(g, g._i)).join('') + '</div>' : '';
     return sec('Live now', live) + sec('Upcoming', soon) + sec('Final', done);
+  }
+
+  function f1Html() {
+    const g = state.games[0];
+    if (!g) return '<div class="empty"><div><b>No race weekend</b>Nothing is scheduled right now.</div></div>';
+    const when = (ms) => new Date(ms).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    let h = '<div class="hero f1"><div><div class="k">FORMULA 1' + (g.round ? ' · ROUND ' + esc(g.round) : '') + '</div><h2>' + esc(g.event || 'Race weekend') + '</h2><div style="color:var(--muted)">' + esc(g.venue || '') + '</div></div></div>';
+    if (g.sessions.length) {
+      h += '<div class="section">This weekend</div><div class="grid">' + g.sessions.map((s) =>
+        '<article class="card ' + (s.state === 'in' ? 'live' : '') + '"><div class="status"><span class="' + (s.state === 'in' ? 'l' : '') + '">' + (s.state === 'in' ? '● LIVE' : s.state === 'post' ? 'DONE' : 'UPCOMING') + '</span><span>' + esc(when(s.ms)) + '</span></div><div class="row"><div class="nm"><b style="font-size:19px">' + esc(s.name) + '</b></div></div></article>').join('') + '</div>';
+    }
+    if (g.last) {
+      h += '<div class="section">Last race · ' + esc(g.last.name) + '</div><div class="stand"><table><thead><tr><th>#</th><th>DRIVER</th><th>TEAM</th><th>TIME / STATUS</th><th>PTS</th></tr></thead><tbody>' +
+        g.last.results.map((r) => '<tr><td>' + esc(r.pos) + '</td><td class="team"><i style="width:4px;height:20px;border-radius:2px;background:' + r.color + '"></i>' + esc(r.name) + '</td><td>' + esc(r.team) + '</td><td>' + esc(r.time) + '</td><td class="pts">' + esc(r.pts) + '</td></tr>').join('') + '</tbody></table></div>';
+    }
+    return h;
   }
 
   function parClass(s) { return F.parN(s) < 0 ? 'under' : ''; }
@@ -190,8 +207,9 @@
 
   function standingsHtml() {
     if (!state.standings.length) return '<div class="empty"><div><b>No standings</b>This league has no table right now.</div></div>';
-    const lg = state.lg, cols = lg.cols || ['GP', 'W', 'L', 'OTL', 'PTS', 'PCT'];
+    const lg = state.lg;
     return state.standings.map((g) => {
+      const cols = g.cols || lg.cols || ['GP', 'W', 'L', 'OTL', 'PTS', 'PCT'];
       let h = '<div class="stand">' + (g.title ? '<h3>' + esc(g.title) + '</h3>' : '') + '<table><thead><tr><th>#</th><th>TEAM</th>' + cols.map((c) => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>';
       g.rows.forEach((r, i) => {
         const cut = lg.line && i === lg.line;
@@ -207,11 +225,11 @@
     $('#lgName').textContent = lg.kind === 'mine' ? '★ My teams' : lg.label;
     const anyLive = state.games.some((g) => g.state === 'in');
     $('#live').classList.toggle('hidden', !anyLive);
-    const hasStand = lg.kind === 'espn' || lg.kind === 'ht';
+    const hasStand = lg.kind === 'espn' || lg.kind === 'ht' || lg.kind === 'f1';
     $('#tabs').style.display = hasStand ? '' : 'none';
     $('#tabs').innerHTML = hasStand ? '<button data-t="scores" class="' + (state.tab === 'scores' ? 'on' : '') + '">SCORES</button><button data-t="standings" class="' + (state.tab === 'standings' ? 'on' : '') + '">STANDINGS</button>' : '';
     $('#tabs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.t; load(); }));
-    $('#datenav').style.visibility = state.tab === 'standings' ? 'hidden' : 'visible';
+    $('#datenav').style.visibility = state.tab === 'standings' || lg.kind === 'f1' ? 'hidden' : 'visible';
     $('#dateLabel').textContent = lg.kind === 'golf' ? (state.offset === 0 ? 'This week' : (state.offset > 0 ? '+' : '') + state.offset + ' days') : dateText();
     const v = $('#view');
     if (state.loading && !state.games.length && !state.standings.length) v.innerHTML = '<div class="empty"><div>Loading…</div></div>';
@@ -237,6 +255,7 @@
       '<div class="big">' + side(g.away) + '<div class="mid"><div class="det ' + (g.state === 'in' ? 'l' : '') + '">' + (g.state === 'in' ? '● ' : '') + esc(statusText(g)) + '</div>' +
       '<div class="sc">' + (g.state === 'pre' ? 'vs' : esc(g.away.score) + '<span>–</span>' + esc(g.home.score)) + '</div></div>' + side(g.home) + '</div>' +
       (g.odds ? '<div class="oddsbig"><div class="lab"><span>' + esc(g.away.abbr) + ' ' + g.odds[0] + '%</span><span>Win chance (bookmakers)</span><span>' + g.odds[1] + '% ' + esc(g.home.abbr) + '</span></div><div class="oddsbar"><i style="width:' + g.odds[0] + '%;background:' + (g.away.color || '#4DA3FF') + '"></i><i style="width:' + g.odds[1] + '%;background:' + (g.home.color || '#FF4D5E') + '"></i></div></div>' : '') +
+      (g.goals && g.goals.length ? '<div class="goals">' + g.goals.map((o) => '<div class="goal ' + (o.home ? 'h' : 'a') + '"><span class="t">' + esc(o.time) + '</span><b>' + esc(o.who) + '</b><span class="tm">' + esc(o.team) + (o.extra ? ' · ' + esc(o.extra) : '') + '</span></div>').join('') + '</div>' : '') +
       '<div class="info">' + [g.note, g.tv, g.situation].filter(Boolean).map(esc).join('  ·  ') + '</div></div>';
     m.classList.remove('hidden');
     m.onclick = (e) => { if (e.target === m || e.target.closest('.x')) m.classList.add('hidden'); };

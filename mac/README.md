@@ -2,6 +2,7 @@
 
 The ThorSport idea as a Mac window: every league's scores and standings, the PGA Tour leaderboard, esports, live refresh, and goal alerts (a horn and a notification) for the teams you follow with the ★.
 
+- Leagues: hockey (NHL with goal scorers, AHL, PWHL, QMJHL, OHL, WHL, USHL, ECHL, NCAA), basketball, football, baseball, soccer, Formula 1 (race weekend, last result, championships), PGA Tour, cricket (all formats), and esports (League of Legends, CS2, Valorant, Dota 2, R6 Siege).
 - Left: the leagues, in folders. A red number = games live right now.
 - Keys: ← → change day, T today, R refresh, ↑ ↓ change league, Esc close a game.
 - Click a game for the big scoreboard (esports show the bookmakers' win chance).
