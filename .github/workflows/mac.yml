@@ -25,11 +25,31 @@ jobs:
           npm install
           npm run dist
 
-      - name: Upload the .zip files
+      - name: Make .dmg files (drag ThorSport onto Applications)
+        # hdiutil is flaky on the runners ("Resource busy"): retry, and if it still fails the .zip files ship alone.
+        continue-on-error: true
+        working-directory: mac/dist
+        run: |
+          for pair in "mac-arm64:arm64" "mac:x64"; do
+            dir="${pair%%:*}"; arch="${pair##*:}"
+            [ -d "$dir/ThorSport.app" ] || continue
+            rm -rf stage && mkdir stage
+            ditto "$dir/ThorSport.app" stage/ThorSport.app
+            ln -s /Applications stage/Applications
+            for i in 1 2 3 4 5; do
+              hdiutil create -volname ThorSport -srcfolder stage -ov -format UDZO "ThorSport-$arch.dmg" && break
+              echo "hdiutil failed, retry $i"; sleep 10
+            done
+          done
+          rm -rf stage
+          ls -la *.dmg || true
+
         uses: actions/upload-artifact@v4
         with:
           name: ThorSport-mac
-          path: mac/dist/*.zip
+          path: |
+            mac/dist/*.zip
+            mac/dist/*.dmg
 
       - name: Publish as a download (a separate pre-release, so the Android "latest" release is not touched)
         if: github.ref == 'refs/heads/main'
@@ -39,8 +59,10 @@ jobs:
           name: ThorSport for Mac
           body: |
             **ThorSport for Mac** — live scores for every league in a window.
-            Download the `.zip` that matches your Mac (the one with arm64 = Apple Silicon, the other = Intel), unzip it and drag ThorSport to Applications.
+            Download the `.dmg` that matches your Mac (arm64 = Apple Silicon, x64 = Intel), open it and drag ThorSport onto Applications. No .dmg? Take the `.zip`, unzip it and open ThorSport: it offers to move itself to Applications.
             The app is not signed: the first time, right-click it → Open → Open.
-          files: mac/dist/*.zip
+          files: |
+            mac/dist/*.zip
+            mac/dist/*.dmg
           prerelease: true
           make_latest: false
