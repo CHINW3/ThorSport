@@ -535,5 +535,12 @@
   window.__tsReady = true;
 })();
 
-// Intel Macs get the x64 .dmg (Apple Silicon is the default link).
-(function () { try { var gl = document.createElement("canvas").getContext("webgl"); var e = gl && gl.getExtension("WEBGL_debug_renderer_info"); var r = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ""; if (/Intel|AMD|Radeon/i.test(r) && /Mac/.test(navigator.platform)) document.querySelectorAll("a[data-mac]").forEach(function (a) { a.href = a.href.replace("arm64", "x64"); }); } catch (_) {} })();
+// Mac buttons: the newest "mac-vX.Y.Z" release (its download count adds up), the Intel .dmg on Intel Macs. Fallback: mac-latest.
+(function () { var intel = false; try { var gl = document.createElement("canvas").getContext("webgl"); var e = gl && gl.getExtension("WEBGL_debug_renderer_info"); var r = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : ""; intel = /Intel|AMD|Radeon/i.test(r) && /Mac/.test(navigator.platform); } catch (_) {}
+  var file = intel ? "ThorSport-x64.dmg" : "ThorSport-arm64.dmg";
+  var set = function (base) { document.querySelectorAll("a[data-mac]").forEach(function (a) { a.href = base + file; }); };
+  set("https://github.com/CHINW3/ThorSport/releases/download/mac-latest/");
+  fetch("https://api.github.com/repos/CHINW3/ThorSport/releases?per_page=30").then(function (r) { return r.json(); }).then(function (list) {
+    for (var i = 0; i < list.length; i++) { var t = list[i].tag_name || ""; if (/^mac-v/.test(t) && (list[i].assets || []).some(function (x) { return x.name === file; })) { set("https://github.com/CHINW3/ThorSport/releases/download/" + t + "/"); return; } }
+  }).catch(function () {});
+})();
