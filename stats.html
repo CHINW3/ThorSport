@@ -7,7 +7,7 @@
 <title>ThorSport usage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root { --bg: #06070b; --card: rgba(255,255,255,.04); --line: rgba(255,255,255,.08); --text: #F5F5F7; --muted: #8E93A0; --amber: #FFB524; --a: #34C759; --m: #0A84FF; --red: #FF453A; }
+:root { --bg: #06070b; --card: rgba(255,255,255,.04); --line: rgba(255,255,255,.08); --text: #F5F5F7; --muted: #8E93A0; --amber: #FFB524; --a: #34C759; --m: #0A84FF; --w: #FF9F0A; --red: #FF453A; }
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--bg); color: var(--text); font: 15px/1.45 Inter, -apple-system, sans-serif; padding: 36px 16px 70px; min-height: 100vh;
   background-image: radial-gradient(900px 500px at 15% -10%, rgba(255,181,36,.14), transparent 60%), radial-gradient(900px 500px at 100% 10%, rgba(10,132,255,.14), transparent 60%),
@@ -35,6 +35,7 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
 .day i { display: block; transition: height .9s cubic-bezier(.2,.9,.3,1); }
 .day .a { background: linear-gradient(var(--a), #1f7a37); border-radius: 4px 4px 0 0; box-shadow: 0 0 12px rgba(52,199,89,.45); }
 .day .m { background: linear-gradient(var(--m), #0a4fa0); box-shadow: 0 0 12px rgba(10,132,255,.45); }
+.day .w { background: linear-gradient(var(--w), #a35f00); border-radius: 4px 4px 0 0; box-shadow: 0 0 12px rgba(255,159,10,.45); }
 .day:hover i { filter: brightness(1.35); }
 .day:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -6px); white-space: nowrap; background: #fff; color: #000; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 7px; z-index: 2; }
 .axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
@@ -74,7 +75,7 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
     <h2>Users per day</h2>
     <div class="chart" id="chart"></div>
     <div class="axis" id="axis"></div>
-    <div class="legend"><span><i style="background:var(--a)"></i>Android (AYN Thor)</span><span><i style="background:var(--m)"></i>Mac</span></div>
+    <div class="legend"><span><i style="background:var(--a)"></i>Android (AYN Thor)</span><span><i style="background:var(--m)"></i>Mac</span><span><i style="background:var(--w)"></i>Windows</span></div>
   </section>
 
   <section>
@@ -107,12 +108,12 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
   fetch('stats.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
     $('status').textContent = 'Updated ' + new Date(d.updated).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' (every hour)';
     // users per day: from the first day with data (at least 7 days), the last 30 at most
-    var days = d.days.slice(-30), sums = days.map(function (x) { return x.android + x.mac; }), max = Math.max.apply(null, sums.concat([1]));
+    var days = d.days.slice(-30), sums = days.map(function (x) { return x.android + x.mac + (x.win || 0); }), max = Math.max.apply(null, sums.concat([1]));
     var first = sums.findIndex(function (n) { return n > 0; }); if (first < 0) first = days.length - 1;
     var from = Math.min(first, days.length - 7), shown = days.slice(from);
     var lab = function (s) { return new Date(s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6) + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
     $('chart').innerHTML = shown.map(function (x) {
-      return '<div class="day" data-t="' + lab(x.d) + ': ' + x.android + ' Android, ' + x.mac + ' Mac"><i class="m" style="height:0" data-h="' + (x.mac / max * 100) + '"></i><i class="a" style="height:0" data-h="' + (x.android / max * 100) + '"></i></div>';
+      return '<div class="day" data-t="' + lab(x.d) + ': ' + x.android + ' Android, ' + x.mac + ' Mac, ' + (x.win || 0) + ' Windows"><i class="w" style="height:0" data-h="' + ((x.win || 0) / max * 100) + '"></i><i class="m" style="height:0" data-h="' + (x.mac / max * 100) + '"></i><i class="a" style="height:0" data-h="' + (x.android / max * 100) + '"></i></div>';
     }).join('');
     requestAnimationFrame(function () { document.querySelectorAll('.day i').forEach(function (b) { b.style.height = b.dataset.h + '%'; }); });
     $('axis').innerHTML = '<span>' + lab(shown[0].d) + '</span><span>' + lab(shown[shown.length - 1].d) + '</span>';
@@ -131,7 +132,7 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
     var plain = function (list, label, n, color) { var m = Math.max(1, list.length ? n(list[0]) : 1);
       return list.map(function (x) { return '<div class="r"><div>' + esc(label(x)) + '<div class="bar" style="width:' + (n(x) / m * 100) + '%;--c:' + color(x) + '"></div></div><b>' + n(x) + '</b></div>'; }).join(''); };
     $('off').innerHTML = d.off.length ? plain(d.off, function (x) { return x.sport; }, function (x) { return x.n; }, function () { return '#FF453A'; }) : '<div class="empty">Nobody has turned a sport off yet.</div>';
-    $('vers').innerHTML = d.versions.length ? plain(d.versions, function (x) { return x.v; }, function (x) { return x.n; }, function (x) { return /^Mac/.test(x.v) ? '#0A84FF' : '#34C759'; }) : '<div class="empty">No data yet.</div>';
+    $('vers').innerHTML = d.versions.length ? plain(d.versions, function (x) { return x.v; }, function (x) { return x.n; }, function (x) { return /^Mac/.test(x.v) ? '#0A84FF' : /^Windows/.test(x.v) ? '#FF9F0A' : '#34C759'; }) : '<div class="empty">No data yet.</div>';
   }).catch(function () { $('status').textContent = 'Could not load the numbers. Try again in a minute.'; });
 })();
 </script>
