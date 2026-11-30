@@ -164,6 +164,7 @@
       state.error = T('Could not load this league. Check your connection.') + ' (' + (e.message || e) + ')';
     }
     state.loading = false;
+    if (quiet) state.quietRender = true;
     if (state.game) {   // keep the open game page fresh
       const g = state.games.find((x) => x.id === state.game.id);
       if (g) { state.game = g; loadDetail(true); }
@@ -172,9 +173,11 @@
   }
   async function refreshBadges() {
     const leagues = visible().filter((l) => l.kind === 'espn' || l.kind === 'ht');
-    await Promise.all(leagues.map(async (lg) => {
-      try { state.liveCount[lg.path] = (await F.scores(lg, null)).filter((g) => g.state === 'in').length; } catch (e) { /* skip */ }
-    }));
+    for (let i = 0; i < leagues.length; i += 4) {   // 4 at a time: no burst of 30 requests that makes the app stutter
+      await Promise.all(leagues.slice(i, i + 4).map(async (lg) => {
+        try { state.liveCount[lg.path] = (await F.scores(lg, null)).filter((g) => g.state === 'in').length; } catch (e) { /* skip */ }
+      }));
+    }
     renderNav();
   }
 
@@ -544,11 +547,19 @@
     $('#datenav').style.visibility = state.tab === 'standings' || lg.kind === 'f1' || lg.kind === 'settings' || state.game ? 'hidden' : 'visible';
     $('#dateLabel').textContent = lg.kind === 'golf' ? (state.offset === 0 ? T('This week') : (state.offset > 0 ? '+' : '') + state.offset + ' d') : dateText();
     const top = v.scrollTop;
-    if (lg.kind === 'settings') { v.innerHTML = settingsHtml(); bindSettings(v); renderNav(); v.scrollTop = top; return; }
-    if (state.game) v.innerHTML = gameHtml();
-    else if (state.loading && !state.games.length && !state.standings.length) v.innerHTML = '<div class="empty"><div>' + T('Loading…') + '</div></div>';
-    else if (state.error && !state.games.length && !state.standings.length) v.innerHTML = '<div class="empty"><div><b>' + T('Offline?') + '</b>' + esc(state.error) + '</div></div>';
-    else v.innerHTML = state.tab === 'standings' && hasStand ? standingsHtml() : scoresHtml();
+    if (lg.kind === 'settings') { state.lastHtml = null; v.innerHTML = settingsHtml(); bindSettings(v); renderNav(); v.scrollTop = top; return; }
+    let html;
+    if (state.game) html = gameHtml();
+    else if (state.loading && !state.games.length && !state.standings.length) html = '<div class="empty"><div>' + T('Loading…') + '</div></div>';
+    else if (state.error && !state.games.length && !state.standings.length) html = '<div class="empty"><div><b>' + T('Offline?') + '</b>' + esc(state.error) + '</div></div>';
+    else html = state.tab === 'standings' && hasStand ? standingsHtml() : scoresHtml();
+    // live refreshes every 10 s: nothing changed = leave the page alone (no flicker, no logo reloads, no lag);
+    // something changed = update it without replaying the slide-in animation
+    v.classList.toggle('quiet', !!state.quietRender);
+    state.quietRender = false;
+    if (html === state.lastHtml) { renderNav(); return; }
+    state.lastHtml = html;
+    v.innerHTML = html;
     v.scrollTop = top;
     v.querySelectorAll('[data-fav]').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation(); const [p, a] = b.dataset.fav.split('|'); toggleFav(F.byPath(p) || state.lg, a); render();
