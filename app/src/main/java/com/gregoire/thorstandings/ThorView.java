@@ -1443,7 +1443,7 @@ public class ThorView extends View {
 
         boolean ph = phone();
         float headerH = ph ? h * 0.075f : h * 0.1f;
-        float tabRowH = ph ? headerH * 1.1f : 0;   // phone: the tabs get their own full-width row under the header
+        float tabRowH = ph ? headerH * 1.3f : 0;   // phone: the tabs get their own full-width row under the header
         headerBottom = headerH + tabRowH;
         drawHeader(c, w, headerH);
 
@@ -1602,8 +1602,8 @@ public class ThorView extends View {
         r1.set(segRight - segW, cy - segH / 2, segRight, cy + segH / 2);
         float tcy = cy;
         if (phone()) {   // a phone held upright: the tabs take the whole width, on their own row under the header
-            segH = hh * 0.85f;
-            r1.set(pad, hh + hh * 0.12f, w - pad, hh + hh * 0.12f + segH);
+            segH = hh * 1.05f;
+            r1.set(pad, hh + hh * 0.14f, w - pad, hh + hh * 0.14f + segH);
             tcy = r1.centerY();
         }
         p.setColor(0xFF161920);
@@ -1627,7 +1627,7 @@ public class ThorView extends View {
                 c.drawRoundRect(a, a.height() / 2, a.height() / 2, p);
             }
             float tcx = l + segEach / 2;
-            text(c, labels[i], tcx, tcy, segH * 0.34f, tfCond, active ? 0xFF000000 : MUTED, Paint.Align.CENTER, segEach * 0.9f);
+            text(c, labels[i], tcx, tcy, segH * (phone() ? 0.4f : 0.34f), tfCond, active ? 0xFF000000 : MUTED, Paint.Align.CENTER, segEach * 0.9f);
             if (i == 0 && live > 0) {
                 p.setTextSize(segH * 0.34f);
                 p.setTypeface(tfCond);
@@ -2608,7 +2608,7 @@ public class ThorView extends View {
         p.setShader(new LinearGradient(0, 0, 0, h, 0xFF14171E, 0xFF0B0C10, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, p);
         p.setShader(null);
-        float gap = w * 0.02f, headH = h * 0.12f;
+        float gap = w * (phone() ? 0.035f : 0.02f), headH = h * (phone() ? 0.085f : 0.12f);
 
         // header: "Settings" on the home; a back button and the page's name on a page
         if (settingsPage < 0) {
@@ -2641,6 +2641,7 @@ public class ThorView extends View {
 
     /** The home: 6 big cards in 3 columns, each with its icon, its name and what is set right now. */
     private void drawSettingsHome(Canvas c, int w, int h, float gap, float headH) {
+        if (phone()) { drawSettingsHomePhone(c, w, h, gap, headH); return; }
         float top = headH + gap * 0.3f, bottom = h - gap;
         int cols = 3, rows = 2;
         float cw = (w - gap * (cols + 1)) / cols, ch = (bottom - top - gap * (rows - 1)) / rows;
@@ -2660,6 +2661,31 @@ public class ThorView extends View {
             String[] info = i < settingCards.size() ? settingCards.get(i) : new String[0];
             for (int k = 0; k < Math.min(2, info.length); k++)
                 text(c, info[k], left + ch * 0.1f, tp + ch * (0.74f + 0.13f * k), ch * 0.078f, tfMed, MUTED, Paint.Align.LEFT, cw - ch * 0.2f);
+            sectionRects.add(r);
+        }
+    }
+
+    /** Phone held upright: the 6 sections as big rows (icon, name, what is set, ›), like a phone's own Settings app. */
+    private void drawSettingsHomePhone(Canvas c, int w, int h, float gap, float headH) {
+        float top = headH + gap * 0.3f, bottom = h - gap;
+        float rowH = Math.min(w * 0.3f, (bottom - top - gap * (HOME_CARDS - 1)) / HOME_CARDS);
+        for (int i = 0; i < HOME_CARDS; i++) {
+            float tp = top + i * (rowH + gap);
+            RectF r = new RectF(gap, tp, w - gap, tp + rowH);
+            p.setColor(0xFF171A21);
+            c.drawRoundRect(r, rowH * 0.2f, rowH * 0.2f, p);
+            float icx = r.left + rowH * 0.5f, icy = r.centerY(), ic = rowH * 0.24f;
+            if (PAGE_ICON[i] >= 0) {
+                p.setColor(alpha(ACCENT, 0x2A));
+                c.drawCircle(icx, icy, ic * 1.15f, p);
+                drawSectionIcon(c, PAGE_ICON[i], icx, icy, ic * 1.2f, ACCENT);
+            }
+            float tx = r.left + rowH * 0.95f, tw = r.width() - rowH * 1.35f;
+            String[] info = i < settingCards.size() ? settingCards.get(i) : new String[0];
+            boolean sub = info.length > 0 && !info[0].isEmpty();
+            text(c, tr(PAGES[i][0], PAGES[i][1]), tx, icy - (sub ? rowH * 0.13f : 0), rowH * 0.24f, tfBlack, TEXT, Paint.Align.LEFT, tw);
+            if (sub) text(c, info[0], tx, icy + rowH * 0.17f, rowH * 0.15f, tfMed, MUTED, Paint.Align.LEFT, tw);
+            text(c, "›", r.right - rowH * 0.22f, icy, rowH * 0.32f, tfBlack, DIM, Paint.Align.RIGHT, rowH * 0.3f);
             sectionRects.add(r);
         }
     }
