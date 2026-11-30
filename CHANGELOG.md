@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.71
+- Small internal change.
+
 ## 3.70
 - **Fix: off-season games showing as today.** In the off-season ESPN answers "today" with its next game day (for MLB in November: spring training in February), so My Teams showed the Athletics playing today. A league with no game for months now shows no games today. Weekly leagues (NFL, college football) are unchanged.
 

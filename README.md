@@ -1,4 +1,4 @@
-# ThorSport 3.70
+# ThorSport 3.71
 
 **Website: [chinw3.github.io/ThorSport](https://chinw3.github.io/ThorSport/)**
 
@@ -17,6 +17,8 @@ Live sports for the **AYN Thor bottom screen** (1240×1080) and the **Retroid Po
 ## Download
 
 **[ThorSport.apk — latest release](https://github.com/CHINW3/ThorSport/releases/latest)** · copy it to the Thor and install it. If it opens on the top screen: long-press the icon → Screen Launch → Bottom Screen.
+
+**Usage count:** once a day the app adds 1 to an anonymous counter (no account, no data) so I know roughly how many people use it. Settings → App → Anonymous usage count to turn it off.
 
 **Updates:** ThorSport checks GitHub for a new version and shows a banner when one is out. Settings → App update downloads and installs it (Android asks once to allow ThorSport to install apps). What changed: [CHANGELOG.md](CHANGELOG.md).
 
