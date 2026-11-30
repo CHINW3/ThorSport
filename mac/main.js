@@ -66,12 +66,29 @@ function updateTrayMenu() {
   tray.setContextMenu(Menu.buildFromTemplate([...items, { type: 'separator' },
     { label: 'Open ThorSport', click: () => createWindow() },
     { label: 'Desktop widget', type: 'checkbox', checked: !!prefs.widget, click: (m) => setWidget(m.checked) },
+    { label: 'Quiet mode (no horn, no animation)', type: 'checkbox', checked: !!prefs.quiet, click: (m) => setQuiet(m.checked) },
     { type: 'separator' }, { label: 'Quit ThorSport', role: 'quit' }]));
 }
+function setQuiet(on) {
+  prefs.quiet = on; savePrefs(); updateTrayMenu();
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('quiet', on);
+}
+// a goal for a starred team: the menu bar score flashes for a few seconds (works even when the window is hidden)
+let flashTimer = null, lastTitle = 'ThorSport';
+ipcMain.on('goalFlash', (_e, text) => {
+  if (!tray) return;
+  clearInterval(flashTimer);
+  let n = 0;
+  flashTimer = setInterval(() => {
+    tray.setTitle(n % 2 ? ' ' + lastTitle : ' 🚨 ' + text);
+    if (++n >= 12) { clearInterval(flashTimer); flashTimer = null; if (tray) tray.setTitle(' ' + lastTitle); }
+  }, 700);
+});
 // the widget page sends { title, lines } after each refresh
 ipcMain.on('tray', (_e, d) => {
   trayGames = (d && d.lines) || [];
-  if (tray) { tray.setTitle(' ' + ((d && d.title) || 'ThorSport')); updateTrayMenu(); }
+  lastTitle = (d && d.title) || 'ThorSport';
+  if (tray) { if (!flashTimer) tray.setTitle(' ' + lastTitle); updateTrayMenu(); }
 });
 ipcMain.handle('prefs', () => prefs);
 ipcMain.handle('setPref', (_e, k, v) => {

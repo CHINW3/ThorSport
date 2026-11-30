@@ -8,6 +8,8 @@ contextBridge.exposeInMainWorld('api', {
   tray: (d) => ipcRenderer.send('tray', d),
   openMain: () => ipcRenderer.send('openMain'),
   favsChanged: () => ipcRenderer.send('favsChanged'),
+  goalFlash: (text) => ipcRenderer.send('goalFlash', text),
+  onQuiet: (f) => ipcRenderer.on('quiet', (_e, q) => f(q)),
   onPrefsChanged: (f) => ipcRenderer.on('prefsChanged', () => f()),
   installUpdate: (url) => ipcRenderer.invoke('installUpdate', url),
   onUpdateProgress: (f) => ipcRenderer.on('updateProgress', (_e, p) => f(p)),

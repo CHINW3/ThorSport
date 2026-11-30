@@ -31,6 +31,8 @@
     'Keep the widget above other windows': 'Garder le widget au-dessus des fenêtres', 'Score in the menu bar': 'Pointage dans la barre des menus',
     'The widget and the menu bar show the teams you follow (★).': 'Le widget et la barre des menus montrent les équipes que tu suis (★).',
     'Click a league to show or hide it in the sidebar.': 'Clique sur une ligue pour l’afficher ou la cacher dans la barre latérale.',
+    'When your team scores': 'Quand ton équipe marque', 'Animation + horn': 'Animation + klaxon', 'Horn only': 'Klaxon seulement', 'Menu bar flash only': 'Clignote dans la barre des menus seulement',
+    'The animation only shows while ThorSport is the window you are using, never over a call or another app. Quiet mode in the menu bar silences everything.': "L'animation s'affiche seulement quand ThorSport est la fenêtre active, jamais par-dessus un appel ou une autre app. Le mode silencieux dans la barre des menus coupe tout.",
     'Win chance (bookmakers)': 'Chances de gagner (parieurs)',
   };
   const lang = () => { try { return JSON.parse(localStorage.getItem('lang')) || ((navigator.language || 'en').startsWith('fr') ? 'fr' : 'en'); } catch (e) { return 'en'; } };

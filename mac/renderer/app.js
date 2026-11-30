@@ -19,6 +19,8 @@
     alerts: store.get('alerts', true),
     horn: store.get('horn', 'team'),          // team | classic | off
     overlay: store.get('overlay', true),
+    alertStyle: store.get('alertStyle', store.get('overlay', true) ? 'full' : 'horn'),
+    quiet: false,
     notif: store.get('notif', true),
     liveCount: {},
     prev: {},                  // game id -> last seen "away-home" score (goal alerts)
@@ -95,9 +97,16 @@
     clearTimeout(goalOverlay.t); goalOverlay.t = setTimeout(() => o.classList.add('hidden'), 6500);
   }
   $('#goal').addEventListener('click', () => $('#goal').classList.add('hidden'));
+  // full = animation + horn, horn = horn only, quiet = menu bar flash only (no sound). Quiet mode in the menu bar forces quiet.
+  // The big animation only shows when ThorSport is the window you are using: never over a call, a screen share or another app.
   function celebrate(lg, g, s) {
-    horn(lg, s.abbr); goalOverlay(lg, g, s);
-    notify(T('{n} scored!', s.name), g.away.abbr + ' ' + g.away.score + ' – ' + g.home.score + ' ' + g.home.abbr);
+    const score = g.away.abbr + ' ' + g.away.score + '–' + g.home.score + ' ' + g.home.abbr;
+    const style = state.quiet ? 'quiet' : state.alertStyle;
+    if (window.api.goalFlash) window.api.goalFlash(s.abbr + ' ' + T('GOAL!') + ' ' + score);
+    if (style === 'quiet') return;
+    horn(lg, s.abbr);
+    if (style === 'full' && document.hasFocus()) goalOverlay(lg, g, s);
+    notify(T('{n} scored!', s.name), score);
   }
   function checkGoals(lg, games) {
     for (const g of games) {
@@ -381,7 +390,10 @@
   function settingsHtml() {
     let h = '<div class="settings">';
     h += '<section><h3>' + T('Language') + '</h3><div class="opts">' + opt('lang', 'en', 'English', T.lang()) + opt('lang', 'fr', 'Français', T.lang()) + '</div></section>';
-    h += '<section><h3>' + T('Goal alerts') + '</h3>' + sw('alerts', T('Goal alerts for the teams you follow (★)'), state.alerts) + sw('overlay', T('Full-screen goal animation'), state.overlay) + sw('notif', T('Mac notifications'), state.notif) +
+    h += '<section><h3>' + T('Goal alerts') + '</h3>' + sw('alerts', T('Goal alerts for the teams you follow (★)'), state.alerts) + sw('notif', T('Mac notifications'), state.notif) +
+      '<p class="muted" style="margin:10px 0 0">' + T('When your team scores') + '</p><div class="opts">' + opt('alertStyle', 'full', T('Animation + horn'), state.alertStyle) + opt('alertStyle', 'horn', T('Horn only'), state.alertStyle) + opt('alertStyle', 'quiet', T('Menu bar flash only'), state.alertStyle) + '</div>' +
+      '<p class="muted" style="font-size:12px;margin:-4px 0 10px">' + T('The animation only shows while ThorSport is the window you are using, never over a call or another app. Quiet mode in the menu bar silences everything.') + '</p>' +
+      '<p class="muted" style="margin:0">' + T('Horn') + '</p>' +
       '<div class="opts">' + opt('horn', 'team', T('Team horn (NHL)'), state.horn) + opt('horn', 'classic', T('Classic horn'), state.horn) + opt('horn', 'off', T('No sound'), state.horn) + '</div>' +
       '<button class="btn" id="tryGoal">🚨 ' + T('Try it') + '</button></section>';
     if (window.api.setPref) {
@@ -406,6 +418,7 @@
   }
   function bindSettings(v) {
     v.querySelectorAll('input[name=lang]').forEach((i) => i.addEventListener('change', () => { store.set('lang', i.value); render(); }));
+    v.querySelectorAll('input[name=alertStyle]').forEach((i) => i.addEventListener('change', () => { state.alertStyle = i.value; store.set('alertStyle', i.value); }));
     v.querySelectorAll('input[name=horn]').forEach((i) => i.addEventListener('change', () => { state.horn = i.value; store.set('horn', i.value); horn(F.byPath('hockey/nhl'), 'mtl'); }));
     v.querySelectorAll('input[data-k]').forEach((i) => i.addEventListener('change', async () => {
       const k = i.dataset.k;
@@ -585,7 +598,8 @@
   }
   if (state.hidden.has(state.lg.path)) state.lg = visible()[0] || MINE;
   if (window.api.info) window.api.info().then((i) => { state.version = i.version; }).catch(() => {});
-  if (window.api.prefs) window.api.prefs().then((p) => { state.prefs = p; }).catch(() => {});
+  if (window.api.prefs) window.api.prefs().then((p) => { state.prefs = p; state.quiet = !!p.quiet; }).catch(() => {});
+  if (window.api.onQuiet) window.api.onQuiet((q) => { state.quiet = q; });
   renderNav(); render(); load();
   if (!store.get('setupDone', false)) welcome();
   setTimeout(tick, 15000);
