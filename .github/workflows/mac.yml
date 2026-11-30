@@ -78,6 +78,27 @@ jobs:
           prerelease: true
           make_latest: false
 
+      - name: Version number
+        id: ver
+        run: echo "v=$(node -p "require('./mac/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      # Each version also gets its own release, never re-uploaded: its download count keeps adding up
+      # (mac-latest is replaced on every build, so its counts restart). The website downloads from here.
+      - name: Publish this version as its own release (download counts that add up)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mac-v${{ steps.ver.outputs.v }}
+          name: ThorSport for Mac ${{ steps.ver.outputs.v }}
+          body: |
+            ThorSport for Mac ${{ steps.ver.outputs.v }}. Apple Silicon → `ThorSport-arm64.dmg`, Intel → `ThorSport-x64.dmg`.
+            First launch (macOS 15+): System Settings → Privacy & Security → **Open Anyway**.
+          files: |
+            mac/dist/*.dmg
+            mac/dist/*.zip
+          prerelease: true
+          make_latest: false
+
       - name: Tidy the download page (remove old files, label the rest)
         if: github.ref == 'refs/heads/main'
         env:
