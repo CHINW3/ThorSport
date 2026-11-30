@@ -49,6 +49,7 @@
     if (!state.favs.delete(k)) state.favs.add(k);
     store.set('favs', [...state.favs]);
     if (window.api.favsChanged) window.api.favsChanged();
+    sendUsage();
   }
   function synthHorn() {   // a short brass-style horn, made in the browser
     try {
@@ -65,6 +66,10 @@
   // NHL team horns: horns/<espn abbreviation>.mp3 (Utah is "uta"); everyone else gets the classic horn
   const HORNS = 'ana bos buf car cbj cgy chi col dal det edm fla la min mtl nj nsh nyi nyr ott phi pit sea sj stl tb tor uta van vgk wpg wsh'.split(' ');
   let playing = null;
+  // anonymous count (see main.js): at launch, and again when a team is starred so it counts the same day
+  function sendUsage() {
+    if (window.api.usage) window.api.usage({ favs: [...state.favs], hiddenSports: F.GROUPS.filter((g) => g.leagues.every((l) => state.hidden.has(l.path))).map((g) => g.name) });
+  }
   function horn(lg, abbr) {
     if (state.horn === 'off') return;
     const k = String(abbr || '').toLowerCase().replace(/^utah$/, 'uta');
@@ -603,7 +608,7 @@
   renderNav(); render(); load();
   if (!store.get('setupDone', false)) welcome();
   // anonymous daily count (main process decides if/when it is sent; see main.js)
-  if (window.api.usage) setTimeout(() => window.api.usage({ favs: [...state.favs], hiddenSports: F.GROUPS.filter((g) => g.leagues.every((l) => state.hidden.has(l.path))).map((g) => g.name) }), 20000);
+  setTimeout(sendUsage, 20000);
   setTimeout(tick, 15000);
   refreshBadges(); setInterval(refreshBadges, 120000);
   setTimeout(() => checkUpdate(false), 5000); setInterval(() => checkUpdate(false), 6 * 3600000);

@@ -129,19 +129,31 @@ async function offerMove(win) {
 // No account, no device id, nothing personal. Off in Settings (About) turns it off.
 const COUNT = 'https://countapi.mileshilliard.com/api/v1/hit/';
 const ckey = (s) => String(s).replace(/[^A-Za-z0-9]+/g, '_').slice(0, 60);
+// Opens + version: once a day. Favourite teams and hidden sports: each one once a day, as soon as it is starred
+// (not only at launch), so a team starred in the afternoon is counted that same day.
+let usageBusy = false;
 ipcMain.on('usage', async (_e, d) => {
-  if (!d || prefs.usageOff) return;
-  const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  if (prefs.usageDay === today) return;
-  const keys = ['thorsport_mac_opens_' + today, 'thorsport_mac_v_' + ckey(app.getVersion())]
-    .concat((d.favs || []).slice(0, 20).map((f) => 'thorsport_fav_' + ckey(f)))
-    .concat((d.hiddenSports || []).slice(0, 10).map((g) => 'thorsport_off_' + ckey(g)));
-  let ok = true;
-  for (const k of keys) {
-    try { const r = await fetch(COUNT + k, { headers: { 'User-Agent': 'ThorSport-Mac' } }); if (k.includes('_opens_') && !r.ok) ok = false; }
-    catch (e) { if (k.includes('_opens_')) ok = false; }
-  }
-  if (ok) { prefs.usageDay = today; savePrefs(); }
+  if (!d || prefs.usageOff || usageBusy) return;
+  usageBusy = true;
+  try {
+    const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    if (!prefs.usageSeen || prefs.usageSeen.day !== today) prefs.usageSeen = { day: today, keys: [] };
+    const seen = new Set(prefs.usageSeen.keys);
+    const keys = [];
+    if (prefs.usageDay !== today) keys.push('thorsport_mac_opens_' + today, 'thorsport_mac_v_' + ckey(app.getVersion()));
+    for (const f of (d.favs || []).slice(0, 100)) keys.push('thorsport_fav_' + ckey(f));
+    for (const g of (d.hiddenSports || []).slice(0, 10)) keys.push('thorsport_off_' + ckey(g));
+    for (const k of keys) {
+      if (seen.has(k)) continue;
+      try {
+        const r = await fetch(COUNT + k, { headers: { 'User-Agent': 'ThorSport-Mac' } });
+        if (!r.ok) continue;
+        if (k.includes('_opens_')) prefs.usageDay = today;
+        else if (!k.includes('_v_')) seen.add(k);
+      } catch (e) { /* offline: try again later */ }
+    }
+    prefs.usageSeen.keys = [...seen]; savePrefs();
+  } finally { usageBusy = false; }
 });
 ipcMain.handle('setUsage', (_e, on) => { prefs.usageOff = !on; savePrefs(); return !prefs.usageOff; });
 
