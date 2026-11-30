@@ -19,3 +19,8 @@
 ## Mac app (`mac/`, Electron)
 - Builds only when a commit message contains `[mac]` (or Run workflow). Publishes to the pre-release `mac-latest` (never "latest").
 - Bump `version` in `mac/package.json` for every Mac release: the in-app updater compares it with `latest.json` on the release.
+
+## Windows app (same code as the Mac app, in `mac/`)
+- Windows-only changes go behind `process.platform === 'win32'` (main.js) or `html.win` / `window.OS` (renderer). Never break the Mac build.
+- Builds only when a commit message contains `[win]` (or Run workflow): `.github/workflows/win.yml` → pre-releases `win-latest` (fixed names + latest.json) and `win-vX.Y.Z`. Never "latest".
+- Same `version` in `mac/package.json` as the Mac app. `[mac] [win]` in one message builds both.
