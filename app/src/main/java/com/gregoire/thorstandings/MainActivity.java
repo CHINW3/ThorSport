@@ -349,7 +349,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
             else main.postDelayed(() -> view.openWelcome(onboardLeagues()), 600);
         }
         main.post(refreshLoop);
-        if (usagePing) Usage.ping(Updater.currentVersion(this), prefs.getString("usageDay", ""), day -> prefs.edit().putString("usageDay", day).apply());
+        if (usagePing) Usage.ping(Updater.currentVersion(this), prefs.getString("usageDay", ""), Usage.extraKeys(favKeys, hiddenLeagues), day -> prefs.edit().putString("usageDay", day).apply());
         main.postDelayed(favWatch, 5000);
         main.post(clockTick);
         if (prefs.getBoolean("dual", false)) main.postDelayed(() -> setDual(true), 900);
