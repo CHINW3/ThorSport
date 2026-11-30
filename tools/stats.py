@@ -8,7 +8,7 @@ Run by .github/workflows/stats.yml every hour. Reads (never adds to) the counter
   thorsport_fav_<league>_<TEAM>                               favourite teams (every team of every league is tried)
 Usage: python3 tools/stats.py out.json
 """
-import json, re, sys, urllib.request, datetime
+import json, re, sys, time, urllib.request, urllib.error, datetime
 from concurrent.futures import ThreadPoolExecutor
 
 API = 'https://countapi.mileshilliard.com/api/v1/get/'
@@ -21,7 +21,8 @@ def fetch(url, timeout=20):
 
 
 def count(key):
-    for _ in range(3):
+    """The counter's value; 0 when it doesn't exist (404); None when it could not be read (refused, timeout...)."""
+    for attempt in range(6):
         try:
             return fetch(API + key).get('value', 0) or 0
         except urllib.error.HTTPError as e:
@@ -29,7 +30,8 @@ def count(key):
                 return 0
         except Exception:
             pass
-    return 0
+        time.sleep(1.5 * (attempt + 1))   # refused or slow: wait a bit longer each time
+    return None
 
 
 def key(s):
@@ -95,8 +97,26 @@ def main():
     ts = teams()
     keys = ['thorsport_opens_' + d for d in days] + ['thorsport_mac_opens_' + d for d in days] + [v[1] for v in vers]
     keys += ['thorsport_off_' + key(s) for s in SPORTS] + ['thorsport_fav_' + t['k'] for t in ts]
-    with ThreadPoolExecutor(24) as ex:
+    with ThreadPoolExecutor(8) as ex:   # gentle: too many at once and the counter service starts refusing
         val = dict(zip(keys, ex.map(count, keys)))
+    # Counters only ever go up: a counter that could not be read keeps its last known value (never shown lower).
+    prev = {}
+    try:
+        old = json.load(open(sys.argv[1]))
+        for x in old.get('days', []):
+            prev['thorsport_opens_' + x['d']] = x.get('android', 0); prev['thorsport_mac_opens_' + x['d']] = x.get('mac', 0)
+        for x in old.get('favs', []):
+            prev['fav:' + x['name'] + '|' + x['league']] = x.get('n', 0)
+    except Exception:
+        pass
+    failed = [k for k, v in val.items() if v is None]
+    for k in keys:
+        val[k] = max(val[k] or 0, prev.get(k, 0))
+    for t in ts:   # favourites are keyed by name in the old file
+        k = 'thorsport_fav_' + t['k']
+        val[k] = max(val[k], prev.get('fav:' + t['name'] + '|' + t['league'], 0))
+    if failed:
+        print('could not read', len(failed), 'counters (kept their last values):', ', '.join(failed[:10]), file=sys.stderr)
     favs = [dict(t, n=val['thorsport_fav_' + t['k']]) for t in ts if val['thorsport_fav_' + t['k']] > 0]
     favs.sort(key=lambda t: -t['n'])
     for f in favs:
