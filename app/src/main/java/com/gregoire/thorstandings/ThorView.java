@@ -18,6 +18,7 @@ import android.view.GestureDetector;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.OverScroller;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -224,8 +225,17 @@ public class ThorView extends View {
     public ThorView(Context ctx) {
         super(ctx);
         setBackgroundColor(0xFF000000);
+        scroller = new OverScroller(ctx);
         gestures = new GestureDetector(ctx, new GestureDetector.SimpleOnGestureListener() {
-            @Override public boolean onDown(MotionEvent e) { return true; }
+            @Override public boolean onDown(MotionEvent e) { if (scroller != null) scroller.forceFinished(true); return true; }
+
+            /** Phone: the scores follow the finger up and down. */
+            @Override public boolean onScroll(MotionEvent a, MotionEvent b, float dx, float dy) {
+                if (overlayOpen() || !phone() || tab != TAB_SCORES || Math.abs(dy) < Math.abs(dx)) return false;
+                phoneScroll = Math.max(0, Math.min(phoneMax, phoneScroll + dy));
+                invalidate();
+                return true;
+            }
 
             /** Every tap is instant (no waiting for a possible double-tap). */
             @Override public boolean onSingleTapUp(MotionEvent e) {
@@ -236,6 +246,11 @@ public class ThorView extends View {
 
             @Override public boolean onFling(MotionEvent a, MotionEvent b, float vx, float vy) {
                 if (overlayOpen()) return false;   // a swipe on Settings / menus must not move the screen behind them
+                if (phone() && tab == TAB_SCORES && Math.abs(vy) > Math.abs(vx)) {   // phone: keep scrolling with momentum
+                    scroller.fling(0, (int) phoneScroll, 0, (int) -vy, 0, 0, 0, (int) phoneMax);
+                    postInvalidateOnAnimation();
+                    return true;
+                }
                 if (tab == TAB_STANDINGS) {
                     if (Math.abs(vy) > Math.abs(vx)) standPage = Math.max(0, standPage + (vy < 0 ? 1 : -1));
                     else if (groups.size() > 1) { standGroup = ((standGroup + (vx < 0 ? 1 : -1)) % groups.size() + groups.size()) % groups.size(); standPage = 0; }
@@ -678,7 +693,7 @@ public class ThorView extends View {
     public void setLeague(int index, Espn.League lg) {
         if (!lg.label.equals(league)) {
             page = 0; games = Collections.emptyList(); groups = Collections.emptyList();
-            standGroup = 0; standPage = 0;
+            standGroup = 0; standPage = 0; phoneScroll = 0;
             leagueLogo = null; celebGame = null; flashUntil.clear();
         }
         leagueIndex = index;
@@ -969,7 +984,7 @@ public class ThorView extends View {
 
     public void setBattery(int pct, boolean chg) { battery = pct; charging = chg; invalidate(); }
     public void setDim(float d) { dim = d; invalidate(); }
-    public void setDateOffset(int d) { dateOffset = d; page = 0; invalidate(); }
+    public void setDateOffset(int d) { if (d != dateOffset) phoneScroll = 0; dateOffset = d; page = 0; invalidate(); }
     public void setMyTeamsOnly(boolean on) { myTeamsOnly = on; page = 0; invalidate(); }
     public void showLeaguePicker() { pickerOpen = true; pickerFolder = 0; invalidate(); }
 
@@ -1199,7 +1214,11 @@ public class ThorView extends View {
     /** A phone held upright (taller than wide, one screen): one card per row, tabs on their own row, swipe = day. */
     private boolean phone() { return getHeight() > getWidth() * 1.15f && !dual && !topMode; }
 
-    private int pageCount() { return Math.max(1, (shownGames().size() + GAMES_PER_PAGE - 1) / GAMES_PER_PAGE); }
+    // phone held upright: the scores scroll with the finger (with momentum) instead of turning pages
+    private float phoneScroll, phoneMax;
+    private OverScroller scroller;
+
+    private int pageCount() { if (phone()) return 1; return Math.max(1, (shownGames().size() + GAMES_PER_PAGE - 1) / GAMES_PER_PAGE); }
 
     // ------------------------------------------------------------------ helpers
     private float baseline(float centerY) { return centerY - (p.descent() + p.ascent()) / 2f; }
@@ -1423,14 +1442,14 @@ public class ThorView extends View {
         c.translate(dx * 2, dy * 2);
 
         boolean ph = phone();
-        float headerH = ph ? h * 0.065f : h * 0.1f;
+        float headerH = ph ? h * 0.075f : h * 0.1f;
         float tabRowH = ph ? headerH * 1.1f : 0;   // phone: the tabs get their own full-width row under the header
         headerBottom = headerH + tabRowH;
         drawHeader(c, w, headerH);
 
         float top = headerH + tabRowH + h * 0.012f;
         if (tab == TAB_SCORES) {
-            float barH = h * 0.06f;
+            float barH = ph ? h * 0.07f : h * 0.06f;   // phone: bigger ‹ TODAY › buttons
             drawDateBar(c, w, top, barH);
             float bodyTop = top + barH + h * 0.008f;
             if (shownGames().isEmpty() && "Loading…".equals(message)) drawSkeleton(c, w, h, bodyTop);
@@ -3001,6 +3020,7 @@ public class ThorView extends View {
     }
 
     private void drawScoresPage(Canvas c, int w, int h, float top, int page, int pages, boolean dots) {
+        if (phone()) { drawPhoneList(c, w, h, top); return; }
         List<Model.Game> list = shownGames();
         int from = page * GAMES_PER_PAGE;
         List<Model.Game> pg = list.subList(from, Math.min(list.size(), from + GAMES_PER_PAGE));
@@ -3038,6 +3058,32 @@ public class ThorView extends View {
                 p.setColor(i == page ? TEXT : 0x44FFFFFF);
                 c.drawCircle(start + i * spacing, dy, rr, p);
             }
+        }
+    }
+
+    /** Phone held upright: every game in one list, full-width cards, scrolled with the finger. */
+    private void drawPhoneList(Canvas c, int w, int h, float top) {
+        if (scroller.computeScrollOffset()) { phoneScroll = scroller.getCurrY(); postInvalidateOnAnimation(); }
+        List<Model.Game> list = shownGames();
+        float gap = w * 0.03f, cw = w - gap * 2, ch = w * 0.34f;
+        phoneMax = Math.max(0, list.size() * (ch + gap) + gap - (h - top));
+        phoneScroll = Math.max(0, Math.min(phoneMax, phoneScroll));
+        c.save();
+        c.clipRect(0, top, w, h);
+        for (int i = 0; i < list.size(); i++) {
+            float y = top + gap / 2 + i * (ch + gap) - phoneScroll;
+            if (y > h || y + ch < top) continue;   // off screen: skip (keeps scrolling smooth)
+            Model.Game g = list.get(i);
+            if ("golf".equals(g.sport)) drawGolfCard(c, g, gap, y, cw, ch);
+            else if ("racing".equals(g.sport)) drawRaceCard(c, g, gap, y, cw, ch);
+            else drawCard(c, g, gap, y, cw, ch);
+        }
+        c.restore();
+        if (phoneMax > 0) {   // thin scroll bar on the right
+            float trackH = h - top, barLen = Math.max(trackH * 0.08f, trackH * (trackH / (trackH + phoneMax)));
+            float by = top + (trackH - barLen) * (phoneScroll / phoneMax);
+            p.setColor(0x55FFFFFF);
+            c.drawRoundRect(new RectF(w - gap * 0.45f, by, w - gap * 0.2f, by + barLen), gap, gap, p);
         }
     }
 
