@@ -85,7 +85,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
     private final Map<String, String> lastDetail = new HashMap<>();
     private final Map<String, Integer> lastPeriod = new HashMap<>();
     private long followedFinalAt;
-    private boolean quietHours, vibrate, french, bigStandings, menuFx;
+    private boolean quietHours, vibrate, french, bigStandings, menuFx, usagePing;
     // 3.17 options
     private long muteUntil;                 // alerts muted until (Settings → Mute alerts 1 h)
     private boolean celebMine, fastLive, lowBattWarned;
@@ -296,6 +296,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
         hiddenLeagues.addAll(prefs.getStringSet("hiddenLeagues", new HashSet<>()));
         Horn.usePack = prefs.getBoolean("soundPack", true);
         Horn.teamHorns = prefs.getBoolean("teamHorns", true);
+        usagePing = prefs.getBoolean("usagePing", true);
         Horn.warm(this);                                           // load/build the sounds now so the first goal isn't late
         ThorView.fr = french;
         ThorView.setAccent(ACCENTS[accentIdx]);
@@ -348,6 +349,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
             else main.postDelayed(() -> view.openWelcome(onboardLeagues()), 600);
         }
         main.post(refreshLoop);
+        if (usagePing) Usage.ping(Updater.currentVersion(this), prefs.getString("usageDay", ""), day -> prefs.edit().putString("usageDay", day).apply());
         main.postDelayed(favWatch, 5000);
         main.post(clockTick);
         if (prefs.getBoolean("dual", false)) main.postDelayed(() -> setDual(true), 900);
@@ -1176,6 +1178,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
             t("Always, only in live games, or never", "Toujours, pendant les matchs en direct, ou jamais")));
         // 5 APP
         it.add(item(5, t("App update", "Mise à jour"), updateLabel(), ThorView.SET_UPDATE, t("Check GitHub for a new version", "Cherche une nouvelle version sur GitHub")));
+        it.add(item(5, t("Anonymous usage count", "Compte d'usage anonyme"), onOff(usagePing), ThorView.SET_USAGE_PING, t("Once a day, just a number (no account, no data)", "Une fois par jour, juste un nombre (aucun compte, aucune donnée)")));
         it.add(item(5, t("Help / tips", "Aide / astuces"), "?", ThorView.SET_HELP, t("Controls and handy tricks", "Commandes et astuces")));
         it.add(item(5, t("Field demos", "Démos de terrain"), "›", ThorView.SET_OPEN_PAGE + 8, t("Preview the baseball, football and hockey views", "Aperçu des vues baseball, football et hockey")));
         boolean armed = System.currentTimeMillis() - resetArmedAt < 4000;
@@ -1476,6 +1479,8 @@ public class MainActivity extends Activity implements ThorView.Listener {
                 ThorView.setAccent(ACCENTS[accentIdx]); break;
             case ThorView.SET_CLOCK:
                 clockMode = (clockMode + 1) % CLOCK_NAMES.length; e.putInt("clock", clockMode); break;
+            case ThorView.SET_USAGE_PING:
+                usagePing = !usagePing; e.putBoolean("usagePing", usagePing); break;
             case ThorView.SET_LANG:
                 french = !french; ThorView.fr = french; e.putBoolean("fr", french); break;
             case ThorView.SET_STAND_SIZE:
