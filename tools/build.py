@@ -50,8 +50,8 @@ js = src('main.js')
 import re, html as _html, datetime
 SITE_URL = 'https://chinw3.github.io/ThorSport/'
 REPO = 'https://github.com/CHINW3/ThorSport'
-TITLE_SITE = 'ThorSport · Live sports scores for Android, Mac and the AYN Thor'
-DESC = ('Free live sports scores for Android phones, tablets, dual-screen handhelds (AYN Thor, Retroid Pocket Duo) and Mac: 50+ leagues, goal horns, shot maps and win chances.')
+TITLE_SITE = 'ThorSport · Live sports scores for Android, Mac, Windows and the AYN Thor'
+DESC = ('Free live sports scores for Android phones, tablets, dual-screen handhelds (AYN Thor, Retroid Pocket Duo), Mac and Windows: 50+ leagues, goal horns, shot maps and win chances.')
 EARLY = ("<script>(function(d){var h=d.documentElement;if(!h.lang)h.lang='en';"
          "if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('motion');"
          "setTimeout(function(){if(!window.__tsReady)h.classList.remove('motion')},4500)}})(document)</script>")
@@ -71,16 +71,18 @@ faq = [{'@type': 'Question', 'name': text(q), 'acceptedAnswer': {'@type': 'Answe
        for q, a in re.findall(r'<details[^>]*>\s*<summary>(.*?)</summary>\s*<p>(.*?)</p>\s*</details>', body, re.S)]
 assert len(faq) >= 3, len(faq)
 LD = {'@context': 'https://schema.org', '@graph': [
-    {'@type': 'SoftwareApplication', '@id': SITE_URL + '#app', 'name': 'ThorSport', 'alternateName': 'ThorSport live scores', 'operatingSystem': 'Android 11+, macOS',
-     'featureList': ['Live scores for 50+ leagues', 'Goal alerts with real NHL team horns', 'NHL shot map', 'Win-chance graph', 'Standings and playoff brackets', 'Dual-screen mode for the AYN Thor and Retroid Pocket Duo', 'Mac desktop widget and menu bar score', 'English and French'],
+    {'@type': 'SoftwareApplication', '@id': SITE_URL + '#app', 'name': 'ThorSport', 'operatingSystem': 'Android 11+, macOS, Windows',
      'applicationCategory': 'SportsApplication', 'description': DESC, 'url': SITE_URL,
-     'downloadUrl': REPO + '/releases/latest', 'image': SITE_URL + 'og.png', 'screenshot': SITE_URL + 'og.png',
+     'downloadUrl': [REPO + '/releases/latest', SITE_URL], 'image': SITE_URL + 'og.png', 'screenshot': SITE_URL + 'og.png',
      'inLanguage': ['en', 'fr'], 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
-     'author': {'@type': 'Person', 'name': 'CHINW3', 'url': 'https://github.com/CHINW3'}, 'sameAs': [REPO]},
+     'author': {'@type': 'Person', 'name': 'CHINW3', 'url': 'https://github.com/CHINW3'}, 'sameAs': [REPO],
+     'alternateName': 'ThorSport live scores', 'softwareVersion': '3.77',
+     'featureList': ['Live scores for 50+ leagues', 'NHL, NFL, NBA, MLB, MLS, Premier League, F1, PGA Tour, CFL, college sports, junior hockey, cricket and esports', 'Goal alerts with real NHL team horns', 'NHL shot map', 'Win-chance graph (Polymarket)', 'Standings and playoff brackets', 'Dual-screen mode for the AYN Thor and Retroid Pocket Duo', 'Mac desktop widget and menu bar score', 'Windows app with a desktop widget and tray score', 'English and French'],
+     'keywords': 'live sports scores app, NHL scores, NFL scores, NBA scores, AYN Thor app, Retroid Pocket Duo, dual screen, Android sports app, Mac sports scores, Windows sports scores app, goal horn'},
     {'@type': 'WebSite', '@id': SITE_URL + '#site', 'name': 'ThorSport', 'url': SITE_URL, 'inLanguage': 'en'},
     {'@type': 'FAQPage', '@id': SITE_URL + '#faq', 'mainEntity': faq},
 ]}
-LD_TAG = '<script type="application/ld+json">' + json.dumps(LD, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+LD_TAG = '<script type="application/ld+json">' + json.dumps(LD, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>'
 
 def head(title, extra):
     return f"""<title>{title}</title>

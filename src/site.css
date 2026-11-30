@@ -374,3 +374,5 @@ kbd{display:inline-grid;place-items:center;min-width:72px;height:28px;padding:0 
 .pick .logo{width:40px;height:40px}
 .pick:hover span{opacity:.8}
 .pick input:checked+span{opacity:1;background:transparent;box-shadow:0 0 0 2px var(--c);transform:scale(1.05)}
+@media(max-width:600px){.nav__cta:not(.btn--primary){display:none}}
+@media(max-width:1180px){.nav__cta[data-win]{display:none}}

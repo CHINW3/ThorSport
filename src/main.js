@@ -546,3 +546,15 @@
     if (best) set("https://github.com/CHINW3/ThorSport/releases/download/" + best + "/");   // the highest version, not the first listed
   }).catch(function () {});
 })();
+
+// Windows buttons: the newest "win-vX.Y.Z" release (its download count adds up). Fallback: win-latest.
+(function () {
+  var file = "ThorSport-Setup-x64.exe";
+  var set = function (base) { document.querySelectorAll("a[data-win]").forEach(function (a) { a.href = base + file; }); };
+  set("https://github.com/CHINW3/ThorSport/releases/download/win-latest/");
+  fetch("https://api.github.com/repos/CHINW3/ThorSport/releases?per_page=30").then(function (r) { return r.json(); }).then(function (list) {
+    var best = null, num = function (t) { return t.replace("win-v", "").split(".").map(Number); }, newer = function (a, b) { for (var k = 0; k < 3; k++) { if ((a[k] || 0) !== (b[k] || 0)) return (a[k] || 0) > (b[k] || 0); } return false; };
+    for (var i = 0; i < list.length; i++) { var t = list[i].tag_name || ""; if (/^win-v/.test(t) && (list[i].assets || []).some(function (x) { return x.name === file; }) && (!best || newer(num(t), num(best)))) best = t; }
+    if (best) set("https://github.com/CHINW3/ThorSport/releases/download/" + best + "/");
+  }).catch(function () {});
+})();
