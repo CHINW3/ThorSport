@@ -349,7 +349,10 @@ public class MainActivity extends Activity implements ThorView.Listener {
             else main.postDelayed(() -> view.openWelcome(onboardLeagues()), 600);
         }
         main.post(refreshLoop);
-        if (usagePing) Usage.ping(Updater.currentVersion(this), prefs.getString("usageDay", ""), Usage.extraKeys(favKeys, hiddenLeagues), day -> prefs.edit().putString("usageDay", day).apply());
+        if (usagePing) {
+            Usage.ping(Updater.currentVersion(this), prefs.getString("usageDay", ""), day -> prefs.edit().putString("usageDay", day).apply());
+            Usage.teams(prefs, favKeys, hiddenLeagues);
+        }
         main.postDelayed(favWatch, 5000);
         main.post(clockTick);
         if (prefs.getBoolean("dual", false)) main.postDelayed(() -> setDual(true), 900);
@@ -687,6 +690,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
             added = true;
         }
         prefs.edit().putStringSet("favKeys", new HashSet<>(favKeys)).apply();
+        if (usagePing) Usage.teams(prefs, favKeys, hiddenLeagues);   // a team starred now counts today
         favorites = favAbbrs(leagueIdx);
         all(v -> v.setFavorites(new HashSet<>(favorites)));
         rememberColors(lastGames);
@@ -749,6 +753,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
         String key = path + "|" + abbr;
         if (!favKeys.remove(key)) favKeys.add(key);
         prefs.edit().putStringSet("favKeys", new HashSet<>(favKeys)).apply();
+        if (usagePing) Usage.teams(prefs, favKeys, hiddenLeagues);   // a team starred now counts today
         favorites = favAbbrs(leagueIdx);
         all(v -> v.setFavorites(new HashSet<>(favorites)));
         view.setFavKeys(new HashSet<>(favKeys));
