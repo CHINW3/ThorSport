@@ -107,18 +107,24 @@ ipcMain.handle('get', async (_e, url, headers) => {
   return await res.text();
 });
 
-// First launch from Downloads: offer to move ThorSport into Applications (it relaunches from there).
-function offerMove() {
-  if (process.platform !== 'darwin' || !app.isPackaged || app.isInApplicationsFolder()) return false;
-  const r = dialog.showMessageBoxSync({
+// First launch from Downloads or the .dmg: offer to move ThorSport into Applications (it relaunches from there).
+// Asked as a sheet on the main window AFTER it is shown: a dialog before any window could hide behind Finder
+// and leave the app bouncing in the Dock, waiting for an answer nobody could see.
+async function offerMove(win) {
+  if (process.platform !== 'darwin' || !app.isPackaged || app.isInApplicationsFolder()) return;
+  app.focus({ steal: true });
+  const { response } = await dialog.showMessageBox(win, {
     type: 'question', buttons: ['Move to Applications', 'Not now'], defaultId: 0, cancelId: 1,
     message: 'Move ThorSport to your Applications folder?',
     detail: 'That way it stays put and shows up in Launchpad and Spotlight.',
   });
-  if (r !== 0) return false;
-  try { return app.moveToApplicationsFolder(); }
-  catch (e) { dialog.showErrorBox('Could not move ThorSport', String(e.message || e)); return false; }
+  if (response !== 0) return;
+  try { app.moveToApplicationsFolder(); }
+  catch (e) { dialog.showMessageBox(win, { type: 'warning', message: 'Could not move ThorSport', detail: String(e.message || e) }); }
 }
+
+// a startup error must show up, never leave the app silently stuck
+process.on('uncaughtException', (e) => { try { dialog.showErrorBox('ThorSport hit a problem', String((e && e.stack) || e)); } catch (x) { /* */ } });
 
 // Updates: each build publishes latest.json ({ version }) on the mac-latest release; a higher version than ours = an update.
 const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -174,11 +180,11 @@ app.whenReady().then(() => {
     { label: 'View', submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }] },
     { role: 'windowMenu' },
   ]));
-  if (offerMove()) return;
   loadPrefs();
   createWindow();
-  createWidget();
-  if (prefs.menubar) setMenubar(true);
+  mainWin.once('ready-to-show', () => { mainWin.show(); offerMove(mainWin).catch(() => {}); });
+  try { createWidget(); } catch (e) { /* the widget is optional */ }
+  try { if (prefs.menubar) setMenubar(true); } catch (e) { /* the menu bar item is optional */ }
   app.on('activate', () => { if (!mainWin) createWindow(); });
 });
 app.on('before-quit', () => { app.quitting = true; });
