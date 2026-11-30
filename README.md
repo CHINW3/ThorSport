@@ -1,4 +1,4 @@
-# ThorSport 3.76
+# ThorSport 3.77
 
 **Website: [chinw3.github.io/ThorSport](https://chinw3.github.io/ThorSport/)**
 

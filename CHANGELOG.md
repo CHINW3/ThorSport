@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.77
+- **Phones held upright:** the Scores / Board / Standings / Playoffs buttons are bigger with bigger text, and Settings opens as one big row per section (icon, name, what is set, ›) instead of a squashed grid. The AYN Thor and tablets held sideways are unchanged.
+
 ## 3.76
 - **Phones held upright:** the games are one list that scrolls with your finger (with momentum, like any phone app) instead of pages, and the header, tabs and ‹ TODAY › buttons are bigger and easier to tap. Swipe ← → still changes the day. The AYN Thor and tablets held sideways are unchanged.
 
