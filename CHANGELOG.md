@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.74
+- **Usage count:** always one count a day per install, even when the screen is rebuilt several times (two screens, rotation, reopening) or the app is updated during the day. Nothing changes on screen.
+
 ## 3.73
 - **Usage count:** a team you star is counted that same day (each team once a day), not only the next time the app starts. Nothing changes on screen.
 
