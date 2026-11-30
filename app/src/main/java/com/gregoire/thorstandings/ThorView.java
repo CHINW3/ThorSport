@@ -249,6 +249,11 @@ public class ThorView extends View {
                 }
                 if (tab != TAB_SCORES) return false;
                 int pages = pageCount();
+                boolean lastWay = vx < 0 ? page >= pages - 1 : page <= 0;
+                if (phone() && (pages < 2 || lastWay)) {   // phone: swipe ← → changes the day (after the last page of games)
+                    listener.onDateShift(vx < 0 ? 1 : -1);
+                    return true;
+                }
                 if (pages < 2) return false;
                 goPage((page + (vx < 0 ? 1 : pages - 1)) % pages, vx < 0 ? 1 : -1);
                 removeCallbacks(autoPage);
@@ -483,7 +488,7 @@ public class ThorView extends View {
             selPicker = clamp(selPicker + (dx != 0 ? dx * rows : dy), n);
         } else if (tab == TAB_SCORES) {
             int m = cardRects.size();
-            int cols = dualBottom() ? 3 : m <= 2 ? 1 : 2;   // LIVE tiles are 3 per row (with 2, ↓ went diagonal)
+            int cols = dualBottom() ? 3 : phone() || m <= 2 ? 1 : 2;   // LIVE tiles are 3 per row (with 2, ↓ went diagonal)
             int next = selCard + dx + dy * cols;
             if (next >= m && (dx > 0 || dy > 0)) { nextPage(1); selCard = 0; }
             else if (next < 0 && (dx < 0 || dy < 0)) { nextPage(-1); selCard = 99; }
@@ -1191,6 +1196,9 @@ public class ThorView extends View {
         bgShader = new LinearGradient(0, 0, 0, h, 0xFF0B0D12, 0xFF000000, Shader.TileMode.CLAMP);
     }
 
+    /** A phone held upright (taller than wide, one screen): one card per row, tabs on their own row, swipe = day. */
+    private boolean phone() { return getHeight() > getWidth() * 1.15f && !dual && !topMode; }
+
     private int pageCount() { return Math.max(1, (shownGames().size() + GAMES_PER_PAGE - 1) / GAMES_PER_PAGE); }
 
     // ------------------------------------------------------------------ helpers
@@ -1414,11 +1422,13 @@ public class ThorView extends View {
         c.save();
         c.translate(dx * 2, dy * 2);
 
-        float headerH = h * 0.1f;
-        headerBottom = headerH;
+        boolean ph = phone();
+        float headerH = ph ? h * 0.065f : h * 0.1f;
+        float tabRowH = ph ? headerH * 1.1f : 0;   // phone: the tabs get their own full-width row under the header
+        headerBottom = headerH + tabRowH;
         drawHeader(c, w, headerH);
 
-        float top = headerH + h * 0.012f;
+        float top = headerH + tabRowH + h * 0.012f;
         if (tab == TAB_SCORES) {
             float barH = h * 0.06f;
             drawDateBar(c, w, top, barH);
@@ -1506,7 +1516,7 @@ public class ThorView extends View {
         String leagueShown = leagueName(league);
         float ls = hh * (leagueShown.length() > 7 ? 0.32f : 0.42f);
         p.setTextSize(ls);
-        float lw = Math.min(p.measureText(leagueShown), w * 0.16f);
+        float lw = Math.min(p.measureText(leagueShown), w * (phone() ? 0.3f : 0.16f));
         float chipH = hh * 0.66f;
         String chipLogo = leagueLogo != null ? leagueLogo : leagueIndex >= 0 && leagueIndex < leagueLogos.length ? leagueLogos[leagueIndex] : null;
         if (chipLogo != null && chipLogo.startsWith("mine")) chipLogo = null;
@@ -1516,7 +1526,7 @@ public class ThorView extends View {
         p.setColor(0xFF161920);
         c.drawRoundRect(leagueRect, chipH / 2, chipH / 2, p);
         if (chipLogo != null) logo(c, chipLogo, "", 0x00000000, leagueRect.left + chipH * 0.3f + logoW / 2, cy, chipH * 0.66f);
-        text(c, leagueShown, leagueRect.left + chipH * 0.4f + logoW, cy, ls, tfBlack, TEXT, Paint.Align.LEFT, w * 0.16f);
+        text(c, leagueShown, leagueRect.left + chipH * 0.4f + logoW, cy, ls, tfBlack, TEXT, Paint.Align.LEFT, w * (phone() ? 0.3f : 0.16f));
         float chx = leagueRect.right - chipH * 0.42f, s = chipH * 0.12f;
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(hh * 0.035f);
@@ -1527,7 +1537,7 @@ public class ThorView extends View {
         p.setStyle(Paint.Style.FILL);
 
         // Clock + date + battery
-        float clockW = w * 0.14f;
+        float clockW = w * (phone() ? 0.24f : 0.14f);
         clockRect.set(w - pad - clockW, 0, w, hh);
         String clock = fmtTime(System.currentTimeMillis());
         text(c, clock, w - pad, cy - hh * 0.12f, hh * 0.34f, tfMed, TEXT, Paint.Align.RIGHT, clockW);
@@ -1571,6 +1581,12 @@ public class ThorView extends View {
         float segRight = dualRect.left - hh * 0.15f;
         float segW = Math.min(w * (tabCount(leagueInfo) >= 4 ? 0.54f : 0.42f), segRight - leagueRect.right - hh * 0.15f);   // never under the league name
         r1.set(segRight - segW, cy - segH / 2, segRight, cy + segH / 2);
+        float tcy = cy;
+        if (phone()) {   // a phone held upright: the tabs take the whole width, on their own row under the header
+            segH = hh * 0.85f;
+            r1.set(pad, hh + hh * 0.12f, w - pad, hh + hh * 0.12f + segH);
+            tcy = r1.centerY();
+        }
         p.setColor(0xFF161920);
         c.drawRoundRect(r1, segH / 2, segH / 2, p);
         String[] labels = dualBottom()
@@ -1592,15 +1608,15 @@ public class ThorView extends View {
                 c.drawRoundRect(a, a.height() / 2, a.height() / 2, p);
             }
             float tcx = l + segEach / 2;
-            text(c, labels[i], tcx, cy, segH * 0.34f, tfCond, active ? 0xFF000000 : MUTED, Paint.Align.CENTER, segEach * 0.9f);
+            text(c, labels[i], tcx, tcy, segH * 0.34f, tfCond, active ? 0xFF000000 : MUTED, Paint.Align.CENTER, segEach * 0.9f);
             if (i == 0 && live > 0) {
                 p.setTextSize(segH * 0.34f);
                 p.setTypeface(tfCond);
                 float tw = p.measureText(labels[0]);
                 float bx = tcx + tw / 2 + segH * 0.22f, br = segH * 0.17f;
                 p.setColor(LIVE);
-                c.drawCircle(bx, cy - segH * 0.18f, br, p);
-                text(c, String.valueOf(live), bx, cy - segH * 0.18f, br * 1.3f, tfCond, TEXT, Paint.Align.CENTER, br * 2);
+                c.drawCircle(bx, tcy - segH * 0.18f, br, p);
+                text(c, String.valueOf(live), bx, tcy - segH * 0.18f, br * 1.3f, tfCond, TEXT, Paint.Align.CENTER, br * 2);
             }
         }
 
@@ -2994,9 +3010,10 @@ public class ThorView extends View {
         float dotsH = pages > 1 ? h * 0.035f : 0;
         float bodyH = h - top - dotsH - gap;
 
-        int cols = m <= 2 ? 1 : 2;
-        int rows = pages > 1 ? GAMES_PER_PAGE / 2 : (m + cols - 1) / cols;
-        int slots = Math.max(rows, 2);
+        boolean ph = phone();
+        int cols = ph || m <= 2 ? 1 : 2;   // phone held upright: one full-width card per row, nothing cut off
+        int rows = pages > 1 ? GAMES_PER_PAGE / cols : (m + cols - 1) / cols;
+        int slots = Math.max(rows, ph ? 5 : 2);
         float cw = (w - gap * (cols + 1)) / cols;
         float ch = (bodyH - gap * (slots - 1)) / slots;
         float blockH = rows * ch + (rows - 1) * gap;
