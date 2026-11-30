@@ -50,9 +50,8 @@ js = src('main.js')
 import re, html as _html, datetime
 SITE_URL = 'https://chinw3.github.io/ThorSport/'
 REPO = 'https://github.com/CHINW3/ThorSport'
-TITLE_SITE = 'ThorSport · Live scores for AYN Thor &amp; Retroid Pocket Duo'
-DESC = ('Live sports scores on the bottom screen of the AYN Thor and Retroid Pocket Duo: '
-        '50+ leagues, NHL goal horns, stick lights, Polymarket odds and controller support.')
+TITLE_SITE = 'ThorSport · Live sports scores for Android, Mac and the AYN Thor'
+DESC = ('Free live sports scores for Android phones, tablets, dual-screen handhelds (AYN Thor, Retroid Pocket Duo) and Mac: 50+ leagues, goal horns, shot maps and win chances.')
 EARLY = ("<script>(function(d){var h=d.documentElement;if(!h.lang)h.lang='en';"
          "if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('motion');"
          "setTimeout(function(){if(!window.__tsReady)h.classList.remove('motion')},4500)}})(document)</script>")
