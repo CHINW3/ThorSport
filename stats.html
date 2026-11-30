@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ThorSport usage</title>
+<style>
+:root { color-scheme: light dark; --bg: #F5F5F7; --card: #fff; --text: #1D1D1F; --muted: #6E6E73; --line: rgba(0,0,0,.08); --a: #34C759; --m: #0A84FF; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111113; --card: #1E1E20; --text: #F5F5F7; --muted: #A1A1A6; --line: rgba(255,255,255,.09); } }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 32px 16px 60px; }
+main { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 30px; letter-spacing: -.02em; } .sub { color: var(--muted); margin: 4px 0 22px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.kpi, section { background: var(--card); border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.kpi small { color: var(--muted); font-size: 12px; font-weight: 600; } .kpi b { display: block; font-size: 30px; letter-spacing: -.02em; }
+section { margin-bottom: 18px; } h2 { font-size: 16px; margin-bottom: 12px; }
+.chart { display: flex; align-items: flex-end; gap: 3px; height: 160px; border-bottom: 1px solid var(--line); }
+.day { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; }
+.day i { display: block; } .day .a { background: var(--a); border-radius: 3px 3px 0 0; } .day .m { background: var(--m); }
+.day:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--text); color: var(--bg); font-size: 12px; padding: 3px 7px; border-radius: 6px; }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 8px; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.rows .r { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.rows .r:first-child { border-top: 0; } .rows img { width: 26px; height: 26px; object-fit: contain; }
+.rows .bar { height: 6px; border-radius: 3px; background: var(--m); margin-top: 4px; }
+.rows b { font-variant-numeric: tabular-nums; } .rows small { color: var(--muted); }
+.note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+#status { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ThorSport usage</h1>
+  <p class="sub">Anonymous counts from the apps (once a day per user, nothing personal). <span id="status">Loading…</span></p>
+
+  <div class="kpis">
+    <div class="kpi"><small>USERS TODAY</small><b id="k-today">–</b></div>
+    <div class="kpi"><small>AVG USERS / DAY (7 DAYS)</small><b id="k-7">–</b></div>
+    <div class="kpi"><small>AVG USERS / DAY (30 DAYS)</small><b id="k-30">–</b></div>
+    <div class="kpi"><small>BEST DAY (30 DAYS)</small><b id="k-best">–</b></div>
+  </div>
+
+  <section>
+    <h2>Users per day, last 30 days</h2>
+    <div class="chart" id="chart"></div>
+    <div class="legend"><span><i style="background:var(--a)"></i>Android (AYN Thor)</span><span><i style="background:var(--m)"></i>Mac</span></div>
+  </section>
+
+  <section>
+    <h2>Favourite teams</h2>
+    <div class="rows" id="favs"></div>
+    <p class="note">Each user who follows a team adds 1 per day they open the app, so a bigger number = more people and/or more often. Use it to rank teams, not as an exact head count.</p>
+  </section>
+
+  <section>
+    <h2>Sports turned off</h2>
+    <div class="rows" id="off"></div>
+  </section>
+
+  <section>
+    <h2>Versions in use</h2>
+    <div class="rows" id="vers"></div>
+  </section>
+</main>
+<script>
+(function () {
+  var API = 'https://countapi.mileshilliard.com/api/v1/get/';
+  var key = function (s) { return String(s).replace(/[^A-Za-z0-9]+/g, '_').slice(0, 60); };
+  // a few at a time, so the free counter service is not flooded
+  var queue = [], active = 0, done = 0, total = 0;
+  function get(k) {
+    total++;
+    return new Promise(function (res) {
+      queue.push(function () {
+        fetch(API + k).then(function (r) { return r.json(); }).then(function (j) { res(typeof j.value === 'number' ? j.value : 0); })
+          .catch(function () { res(0); }).then(function () { active--; done++; status(); pump(); });
+      });
+      pump();
+    });
+  }
+  function pump() { while (active < 6 && queue.length) { active++; queue.shift()(); } }
+  function status() { document.getElementById('status').textContent = done < total ? 'Loading… ' + done + ' / ' + total : 'Updated ' + new Date().toLocaleTimeString(); }
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  // ---- users per day
+  var days = [];
+  for (var i = 29; i >= 0; i--) { var d = new Date(Date.now() - i * 86400000); days.push(d.toISOString().slice(0, 10).replace(/-/g, '')); }
+  Promise.all(days.map(function (d) { return Promise.all([get('thorsport_opens_' + d), get('thorsport_mac_opens_' + d)]); })).then(function (v) {
+    var sums = v.map(function (x) { return x[0] + x[1]; }), max = Math.max.apply(null, sums.concat([1]));
+    $('chart').innerHTML = v.map(function (x, i) {
+      var d = days[i], label = d.slice(4, 6) + '/' + d.slice(6) + ': ' + x[0] + ' Android, ' + x[1] + ' Mac';
+      return '<div class="day" data-t="' + label + '"><i class="m" style="height:' + (x[1] / max * 100) + '%"></i><i class="a" style="height:' + (x[0] / max * 100) + '%"></i></div>';
+    }).join('');
+    var avg = function (n) { var s = sums.slice(-n); return (s.reduce(function (a, b) { return a + b; }, 0) / n).toFixed(1); };
+    $('k-today').textContent = sums[sums.length - 1]; $('k-7').textContent = avg(7); $('k-30').textContent = avg(30); $('k-best').textContent = Math.max.apply(null, sums);
+  });
+
+  // ---- sports turned off
+  var SPORTS = ['Hockey', 'Basketball', 'Football', 'Baseball', 'Soccer', 'Racing & golf', 'Cricket', 'Esports'];
+  Promise.all(SPORTS.map(function (s) { return get('thorsport_off_' + key(s)); })).then(function (v) {
+    var rows = SPORTS.map(function (s, i) { return [s, v[i]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var max = Math.max(1, rows[0][1]);
+    $('off').innerHTML = rows.map(function (r) { return '<div class="r"><span></span><div>' + esc(r[0]) + '<div class="bar" style="width:' + (r[1] / max * 100) + '%;background:#FF453A"></div></div><b>' + r[1] + '</b></div>'; }).join('');
+  });
+
+  // ---- versions (Android 3.71+, Mac 1.9+)
+  var vers = [];
+  for (var a = 71; a <= 99; a++) vers.push(['Android 3.' + a, 'thorsport_v_3_' + a]);
+  for (var b = 0; b <= 3; b++) for (var c = 0; c <= 9; c++) vers.push(['Mac 1.' + (9 + b) + '.' + c, 'thorsport_mac_v_1_' + (9 + b) + '_' + c]);
+  Promise.all(vers.map(function (x) { return get(x[1]); })).then(function (v) {
+    var rows = vers.map(function (x, i) { return [x[0], v[i]]; }).filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
+    var max = Math.max(1, rows.length ? rows[0][1] : 1);
+    $('vers').innerHTML = rows.length ? rows.map(function (r) { return '<div class="r"><span></span><div>' + esc(r[0]) + '<div class="bar" style="width:' + (r[1] / max * 100) + '%"></div></div><b>' + r[1] + '</b></div>'; }).join('') : '<small>No data yet.</small>';
+  });
+
+  // ---- favourite teams: every team of the main leagues (team lists from ESPN), then their counters
+  var LEAGUES = [['hockey/nhl', 'NHL'], ['football/nfl', 'NFL'], ['basketball/nba', 'NBA'], ['baseball/mlb', 'MLB'], ['basketball/wnba', 'WNBA'],
+    ['soccer/usa.1', 'MLS'], ['football/cfl', 'CFL'], ['soccer/eng.1', 'Premier League'], ['soccer/esp.1', 'La Liga'], ['soccer/fra.1', 'Ligue 1'],
+    ['soccer/ger.1', 'Bundesliga'], ['soccer/ita.1', 'Serie A'], ['soccer/uefa.champions', 'Champions League']];
+  Promise.all(LEAGUES.map(function (l) {
+    return fetch('https://site.api.espn.com/apis/site/v2/sports/' + l[0] + '/teams?limit=500').then(function (r) { return r.json(); }).then(function (j) {
+      var ts = ((((j.sports || [])[0] || {}).leagues || [])[0] || {}).teams || [];
+      return Promise.all(ts.map(function (w) {
+        var t = w.team; return get('thorsport_fav_' + key(l[0] + '|' + t.abbreviation)).then(function (n) { return { n: n, name: t.displayName, league: l[1], logo: ((t.logos || [])[0] || {}).href || '' }; });
+      }));
+    }).catch(function () { return []; });
+  })).then(function (all) {
+    var rows = [].concat.apply([], all).filter(function (r) { return r.n > 0; }).sort(function (a, b) { return b.n - a.n; });
+    var max = Math.max(1, rows.length ? rows[0].n : 1);
+    $('favs').innerHTML = rows.length ? rows.slice(0, 50).map(function (r) {
+      return '<div class="r">' + (r.logo ? '<img src="' + esc(r.logo) + '" alt="">' : '<span></span>') + '<div>' + esc(r.name) + ' <small>' + esc(r.league) + '</small><div class="bar" style="width:' + (r.n / max * 100) + '%"></div></div><b>' + r.n + '</b></div>';
+    }).join('') : '<small>No favourite teams counted yet (the apps start counting them from Android 3.72 and Mac 1.10).</small>';
+  });
+})();
+</script>
+</body>
+</html>
