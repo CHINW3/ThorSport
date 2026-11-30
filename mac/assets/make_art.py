@@ -74,7 +74,7 @@ def dmg_bg(k):
         w = d.textlength(text, font=font); d.text(((W - w) / 2, y * k), text, font=font, fill=fill)
     center(44, 'ThorSport', f1, (255, 255, 255))
     center(86, 'Drag ThorSport onto Applications', f2, (255, 196, 70))
-    center(380, 'First time: right-click ThorSport in Applications, then Open', f3, (150, 160, 180))
+    center(380, 'First launch: System Settings > Privacy & Security > Open Anyway', f3, (150, 160, 180))
     im.convert('RGB').save(os.path.join(HERE, 'dmg-bg' + ('@2x' if k == 2 else '') + '.png'))
 
 app_icon(); dmg_bg(1); dmg_bg(2)

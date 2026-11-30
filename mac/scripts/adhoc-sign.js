@@ -1,5 +1,5 @@
 // Ad-hoc signs the app after packing. With no signature at all, Apple Silicon Macs say
-// "ThorSport is damaged and can't be opened". Ad-hoc signed, right-click → Open works.
+// "ThorSport is damaged and can't be opened". Ad-hoc signed, it opens after System Settings → Privacy & Security → Open Anyway (macOS 15+).
 const { execFileSync } = require('child_process');
 const path = require('path');
 exports.default = async (ctx) => {
