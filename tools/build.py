@@ -66,12 +66,13 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel
 LIBS = '\n'.join(f'<script src="{u}"></script>' for u in LIB_URLS)
 
 # FAQ structured data comes straight from the visible FAQ markup, so the two always match
-def text(x): return _html.unescape(re.sub(r'<[^>]+>', '', x)).strip()
+def text(x): return re.sub(r'\s+', ' ', _html.unescape(re.sub(r'<[^>]+>', '', x))).strip()
 faq = [{'@type': 'Question', 'name': text(q), 'acceptedAnswer': {'@type': 'Answer', 'text': text(a)}}
        for q, a in re.findall(r'<details[^>]*>\s*<summary>(.*?)</summary>\s*<p>(.*?)</p>\s*</details>', body, re.S)]
 assert len(faq) >= 3, len(faq)
 LD = {'@context': 'https://schema.org', '@graph': [
-    {'@type': 'SoftwareApplication', '@id': SITE_URL + '#app', 'name': 'ThorSport', 'operatingSystem': 'Android',
+    {'@type': 'SoftwareApplication', '@id': SITE_URL + '#app', 'name': 'ThorSport', 'alternateName': 'ThorSport live scores', 'operatingSystem': 'Android 11+, macOS',
+     'featureList': ['Live scores for 50+ leagues', 'Goal alerts with real NHL team horns', 'NHL shot map', 'Win-chance graph', 'Standings and playoff brackets', 'Dual-screen mode for the AYN Thor and Retroid Pocket Duo', 'Mac desktop widget and menu bar score', 'English and French'],
      'applicationCategory': 'SportsApplication', 'description': DESC, 'url': SITE_URL,
      'downloadUrl': REPO + '/releases/latest', 'image': SITE_URL + 'og.png', 'screenshot': SITE_URL + 'og.png',
      'inLanguage': ['en', 'fr'], 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
