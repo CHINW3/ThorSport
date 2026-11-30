@@ -172,7 +172,7 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
     var pod = rows.slice(0, 3), order = [1, 0, 2];
     $('podium').innerHTML = pod.length ? order.filter(function (i) { return pod[i]; }).map(function (i) { var r = pod[i];
       return '<div class="pod' + (i === 0 ? ' first' : '') + '" style="--c:' + r.color + '"><span class="rank" style="background:' + medal[i] + '">' + (i + 1) + '</span>' + (r.logo ? '<img src="' + esc(r.logo) + '" alt="">' : '') + '<b>' + esc(r.name) + '</b><small>' + esc(r.league) + '</small><span class="n">' + r.n + '</span></div>'; }).join('') : '';
-    $('favs').innerHTML = rows.length > 3 ? rows.slice(3, 50).map(function (r, i) {
+    $('favs').innerHTML = rows.length > 3 ? rows.slice(3).map(function (r, i) {
       return '<div class="r"><span class="pos">' + (i + 4) + '</span>' + (r.logo ? '<img src="' + esc(r.logo) + '" alt="">' : '<span></span>') + '<div>' + esc(r.name) + ' <small>' + esc(r.league) + '</small><div class="bar" style="width:' + (r.n / max * 100) + '%;--c:' + r.color + '"></div></div><b>' + r.n + '</b></div>';
     }).join('') : (rows.length ? '' : '<div class="empty">No favourite teams counted yet: they start coming in as people update (Android 3.72, Mac 1.10).</div>');
   });
