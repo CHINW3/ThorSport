@@ -1,0 +1,103 @@
+name: Build Windows app
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# one Windows build at a time, in order: an older build finishing late must never overwrite a newer one on win-latest
+concurrency:
+  group: win-release
+  cancel-in-progress: false
+
+jobs:
+  win:
+    # Builds only when asked: a commit whose message contains [win], or "Run workflow" on GitHub.
+    # Same code as the Mac app (the mac/ folder), built for Windows.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[win]')
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build the installers (one for Intel/AMD PCs, one for ARM PCs)
+        working-directory: mac
+        run: |
+          echo "{\"built\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > build.json
+          npm install
+          npx electron-builder --win nsis --x64 --publish never
+          npx electron-builder --win nsis --arm64 --publish never -c.directories.output=dist-arm64
+          mkdir -p out
+          cp dist/ThorSport-Setup-x64.exe dist-arm64/ThorSport-Setup-arm64.exe out/
+          node -e "console.log(JSON.stringify({ version: require('./package.json').version }))" > out/latest.json
+          ls -la out
+
+      - name: Upload the installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThorSport-windows
+          path: mac/out/*.exe
+
+      - name: Publish as a download (a separate pre-release, so the Android "latest" release is not touched)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: win-latest
+          name: ThorSport for Windows
+          body: |
+            ## ⬇ Download ThorSport for Windows
+            - **Most PCs (Intel / AMD)** → `ThorSport-Setup-x64.exe`
+            - **ARM PCs (Snapdragon, Surface Pro X…)** → `ThorSport-Setup-arm64.exe`
+
+            Open it: ThorSport installs itself and opens (no admin needed). Windows 10 and 11.
+            First launch: Windows may say **"Windows protected your PC"** (the app is not signed). Click **More info → Run anyway**.
+            After that, ThorSport updates itself (Settings → Updates).
+
+            *(`latest.json` is used by the app's auto-update: you don't need it.)*
+          files: |
+            mac/out/*.exe
+            mac/out/latest.json
+          prerelease: true
+          make_latest: false
+
+      - name: Version number
+        id: ver
+        run: echo "v=$(node -p "require('./mac/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      # Each version also gets its own release, never re-uploaded: its download count keeps adding up
+      # (win-latest is replaced on every build, so its counts restart). The website downloads from here.
+      - name: Publish this version as its own release (download counts that add up)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: win-v${{ steps.ver.outputs.v }}
+          name: ThorSport for Windows ${{ steps.ver.outputs.v }}
+          body: |
+            ThorSport for Windows ${{ steps.ver.outputs.v }}. Most PCs → `ThorSport-Setup-x64.exe`, ARM PCs → `ThorSport-Setup-arm64.exe`.
+            First launch: "Windows protected your PC" → **More info → Run anyway**.
+          files: mac/out/*.exe
+          prerelease: true
+          make_latest: false
+
+      - name: Tidy the download page (remove old files, label the rest)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R=repos/${{ github.repository }}
+          gh api $R/releases/tags/win-latest --jq '.assets[] | "\(.id) \(.name)"' | while read id name; do
+            case "$name" in
+              ThorSport-Setup-x64.exe)   gh api -X PATCH $R/releases/assets/$id -f label="⬇ ThorSport for Windows — most PCs (Intel, AMD).exe" >/dev/null ;;
+              ThorSport-Setup-arm64.exe) gh api -X PATCH $R/releases/assets/$id -f label="⬇ ThorSport for Windows — ARM PCs.exe" >/dev/null ;;
+              latest.json)               gh api -X PATCH $R/releases/assets/$id -f label="auto-update version.json" >/dev/null ;;
+              *) echo "removing old $name"; gh api -X DELETE $R/releases/assets/$id ;;
+            esac
+          done

@@ -307,3 +307,20 @@ td .star { opacity: .3; } tr:hover td .star, td .star.on { opacity: 1; }
 
 /* live refreshes: no slide-in replay */
 #view.quiet .card, #view.quiet .panel, #view.quiet .ghero { animation: none; }
+
+/* ---------------------------------------------------------------- Windows (html.win, set by i18n.js)
+   No vibrancy on Windows: solid sidebar, Segoe UI, and room on the right of the top bar for the
+   minimize / maximize / close buttons Windows draws over it (titleBarOverlay, 52px high, in main.js). */
+html.win { --side: #F3F3F5; }
+@media (prefers-color-scheme: dark) { html.win { --side: #202022; } }
+html.win, html.win body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; letter-spacing: 0; }
+html.win .title, html.win .brand { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+html.win #top { padding-right: 160px; }
+html.win #welcome { padding-top: 52px; }
+html.win ::-webkit-scrollbar { width: 12px; height: 12px; }
+html.win ::-webkit-scrollbar-thumb { background: var(--fill2); border-radius: 6px; border: 3px solid transparent; background-clip: padding-box; }
+html.win ::-webkit-scrollbar-thumb:hover { background-color: var(--dim); }
+html.win ::-webkit-scrollbar-track, html.win ::-webkit-scrollbar-corner { background: transparent; }
+/* no traffic lights on Windows: the logo moves up into the title bar row (and you can drag the window by it) */
+html.win #side > .drag { height: 0; }
+html.win .brand { height: 52px; padding: 0 20px; margin-bottom: 4px; -webkit-app-region: drag; }

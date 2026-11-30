@@ -35,8 +35,24 @@
     'The animation only shows while ThorSport is the window you are using, never over a call or another app. Quiet mode in the menu bar silences everything.': "L'animation s'affiche seulement quand ThorSport est la fenêtre active, jamais par-dessus un appel ou une autre app. Le mode silencieux dans la barre des menus coupe tout.",
     'Anonymous usage count (once a day, nothing personal)': "Compte d'usage anonyme (une fois par jour, rien de personnel)",
     'Win chance (bookmakers)': 'Chances de gagner (parieurs)',
+    // Windows wording (see OS below)
+    'Windows notifications': 'Notifications Windows', 'Taskbar flash only': 'Clignote dans la barre des tâches seulement',
+    'The animation only shows while ThorSport is the window you are using, never over a call or another app. Quiet mode in the tray menu silences everything.': "L'animation s'affiche seulement quand ThorSport est la fenêtre active, jamais par-dessus un appel ou une autre app. Le mode silencieux dans le menu de la zone de notification coupe tout.",
+    'Widget & tray': 'Widget et zone de notification', 'Score in the system tray': 'Pointage dans la zone de notification (près de l’horloge)',
+    'The widget and the tray show the teams you follow (★).': 'Le widget et la zone de notification montrent les équipes que tu suis (★).',
   };
   const lang = () => { try { return JSON.parse(localStorage.getItem('lang')) || ((navigator.language || 'en').startsWith('fr') ? 'fr' : 'en'); } catch (e) { return 'en'; } };
   window.T = (k, n) => { const s = (lang() === 'fr' && FR[k]) || k; return n === undefined ? s : s.replace('{n}', n); };
   window.T.lang = lang;
+  // Mac or Windows: the html gets a "win" class on Windows (fonts, title bar), and OS() swaps the Mac words for Windows ones
+  const WIN = !!(window.api && window.api.platform === 'win32');
+  if (WIN) document.documentElement.classList.add('win');
+  const WINTXT = {
+    'Mac notifications': 'Windows notifications', 'Menu bar flash only': 'Taskbar flash only',
+    'The animation only shows while ThorSport is the window you are using, never over a call or another app. Quiet mode in the menu bar silences everything.': 'The animation only shows while ThorSport is the window you are using, never over a call or another app. Quiet mode in the tray menu silences everything.',
+    'Widget & menu bar': 'Widget & tray', 'Score in the menu bar': 'Score in the system tray',
+    'The widget and the menu bar show the teams you follow (★).': 'The widget and the tray show the teams you follow (★).',
+  };
+  window.OS = (k) => (WIN && WINTXT[k]) || k;
+  window.OS.win = WIN;
 })();

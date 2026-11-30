@@ -1,5 +1,5 @@
 (function () {
-  const F = window.Feeds, T = window.T;
+  const F = window.Feeds, T = window.T, OS = window.OS, WIN = window.OS.win;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const store = {
@@ -398,16 +398,16 @@
   function settingsHtml() {
     let h = '<div class="settings">';
     h += '<section><h3>' + T('Language') + '</h3><div class="opts">' + opt('lang', 'en', 'English', T.lang()) + opt('lang', 'fr', 'Français', T.lang()) + '</div></section>';
-    h += '<section><h3>' + T('Goal alerts') + '</h3>' + sw('alerts', T('Goal alerts for the teams you follow (★)'), state.alerts) + sw('notif', T('Mac notifications'), state.notif) +
-      '<p class="muted" style="margin:10px 0 0">' + T('When your team scores') + '</p><div class="opts">' + opt('alertStyle', 'full', T('Animation + horn'), state.alertStyle) + opt('alertStyle', 'horn', T('Horn only'), state.alertStyle) + opt('alertStyle', 'quiet', T('Menu bar flash only'), state.alertStyle) + '</div>' +
-      '<p class="muted" style="font-size:12px;margin:-4px 0 10px">' + T('The animation only shows while ThorSport is the window you are using, never over a call or another app. Quiet mode in the menu bar silences everything.') + '</p>' +
+    h += '<section><h3>' + T('Goal alerts') + '</h3>' + sw('alerts', T('Goal alerts for the teams you follow (★)'), state.alerts) + sw('notif', T(OS('Mac notifications')), state.notif) +
+      '<p class="muted" style="margin:10px 0 0">' + T('When your team scores') + '</p><div class="opts">' + opt('alertStyle', 'full', T('Animation + horn'), state.alertStyle) + opt('alertStyle', 'horn', T('Horn only'), state.alertStyle) + opt('alertStyle', 'quiet', T(OS('Menu bar flash only')), state.alertStyle) + '</div>' +
+      '<p class="muted" style="font-size:12px;margin:-4px 0 10px">' + T(OS('The animation only shows while ThorSport is the window you are using, never over a call or another app. Quiet mode in the menu bar silences everything.')) + '</p>' +
       '<p class="muted" style="margin:0">' + T('Horn') + '</p>' +
       '<div class="opts">' + opt('horn', 'team', T('Team horn (NHL)'), state.horn) + opt('horn', 'classic', T('Classic horn'), state.horn) + opt('horn', 'off', T('No sound'), state.horn) + '</div>' +
       '<button class="btn" id="tryGoal">🚨 ' + T('Try it') + '</button></section>';
     if (window.api.setPref) {
       const p = state.prefs || {};
-      h += '<section><h3>' + T('Widget & menu bar') + '</h3>' + sw('p:widget', T('Desktop widget with your teams'), p.widget) + sw('p:widgetTop', T('Keep the widget above other windows'), p.widgetTop) +
-        sw('p:menubar', T('Score in the menu bar'), p.menubar) + '<p class="muted" style="margin-top:8px">' + T('The widget and the menu bar show the teams you follow (★).') + '</p></section>';
+      h += '<section><h3>' + T(OS('Widget & menu bar')) + '</h3>' + sw('p:widget', T('Desktop widget with your teams'), p.widget) + sw('p:widgetTop', T('Keep the widget above other windows'), p.widgetTop) +
+        sw('p:menubar', T(OS('Score in the menu bar')), p.menubar) + '<p class="muted" style="margin-top:8px">' + T(OS('The widget and the menu bar show the teams you follow (★).')) + '</p></section>';
     }
     h += '<section><h3>' + T('Leagues') + '</h3><p class="muted">' + T('Click a league to show or hide it in the sidebar.') + '</p>';
     for (const g of F.GROUPS) {
@@ -421,7 +421,7 @@
     const u = state.update;
     h += '<section><h3>' + T('Updates') + '</h3><p class="muted" id="updMsg">' + (u === 'checking' ? T('Checking…') : u && u.url ? T('A new version of ThorSport is out.') : u && u.error ? T('Could not check (offline?).') : u ? T('You have the latest version.') : '') + '</p>' +
       (u && u.url ? '<button class="btn primary" id="getUpd">' + T('Update now') + '</button> ' : '') + '<button class="btn" id="chkUpd">' + T('Check now') + '</button></section>';
-    h += '<section><h3>' + T('About') + '</h3><p class="muted">ThorSport for Mac ' + esc(state.version || '') + '</p><button class="btn" id="rewelcome">' + T('Run the welcome setup again') + '</button></section>';
+    h += '<section><h3>' + T('About') + '</h3><p class="muted">ThorSport for ' + (WIN ? 'Windows ' : 'Mac ') + esc(state.version || '') + '</p><button class="btn" id="rewelcome">' + T('Run the welcome setup again') + '</button></section>';
     return h + '</div>';
   }
   function bindSettings(v) {
