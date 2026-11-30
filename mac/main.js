@@ -123,6 +123,28 @@ async function offerMove(win) {
   catch (e) { dialog.showMessageBox(win, { type: 'warning', message: 'Could not move ThorSport', detail: String(e.message || e) }); }
 }
 
+// ---------------------------------------------------------------- anonymous daily usage count
+// Same free, no-signup counter as the Android app (countapi.mileshilliard.com: a GET adds 1 to a named number).
+// Once a day: +1 "Mac opened today", +1 for this version, +1 for each favourite team and each fully hidden sport.
+// No account, no device id, nothing personal. Off in Settings (About) turns it off.
+const COUNT = 'https://countapi.mileshilliard.com/api/v1/hit/';
+const ckey = (s) => String(s).replace(/[^A-Za-z0-9]+/g, '_').slice(0, 60);
+ipcMain.on('usage', async (_e, d) => {
+  if (!d || prefs.usageOff) return;
+  const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  if (prefs.usageDay === today) return;
+  const keys = ['thorsport_mac_opens_' + today, 'thorsport_mac_v_' + ckey(app.getVersion())]
+    .concat((d.favs || []).slice(0, 20).map((f) => 'thorsport_fav_' + ckey(f)))
+    .concat((d.hiddenSports || []).slice(0, 10).map((g) => 'thorsport_off_' + ckey(g)));
+  let ok = true;
+  for (const k of keys) {
+    try { const r = await fetch(COUNT + k, { headers: { 'User-Agent': 'ThorSport-Mac' } }); if (k.includes('_opens_') && !r.ok) ok = false; }
+    catch (e) { if (k.includes('_opens_')) ok = false; }
+  }
+  if (ok) { prefs.usageDay = today; savePrefs(); }
+});
+ipcMain.handle('setUsage', (_e, on) => { prefs.usageOff = !on; savePrefs(); return !prefs.usageOff; });
+
 // a startup error must show up, never leave the app silently stuck
 process.on('uncaughtException', (e) => { try { dialog.showErrorBox('ThorSport hit a problem', String((e && e.stack) || e)); } catch (x) { /* */ } });
 

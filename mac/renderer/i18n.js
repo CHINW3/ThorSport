@@ -33,6 +33,7 @@
     'Click a league to show or hide it in the sidebar.': 'Clique sur une ligue pour l’afficher ou la cacher dans la barre latérale.',
     'When your team scores': 'Quand ton équipe marque', 'Animation + horn': 'Animation + klaxon', 'Horn only': 'Klaxon seulement', 'Menu bar flash only': 'Clignote dans la barre des menus seulement',
     'The animation only shows while ThorSport is the window you are using, never over a call or another app. Quiet mode in the menu bar silences everything.': "L'animation s'affiche seulement quand ThorSport est la fenêtre active, jamais par-dessus un appel ou une autre app. Le mode silencieux dans la barre des menus coupe tout.",
+    'Anonymous usage count (once a day, nothing personal)': "Compte d'usage anonyme (une fois par jour, rien de personnel)",
     'Win chance (bookmakers)': 'Chances de gagner (parieurs)',
   };
   const lang = () => { try { return JSON.parse(localStorage.getItem('lang')) || ((navigator.language || 'en').startsWith('fr') ? 'fr' : 'en'); } catch (e) { return 'en'; } };
