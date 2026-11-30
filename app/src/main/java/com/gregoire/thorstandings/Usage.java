@@ -34,6 +34,25 @@ final class Usage {
     }
 
     /**
+     * Opens + version, at most once a day per install, safe against the screen being rebuilt several times
+     * (two screens, rotation, reopening): the day is marked as counted BEFORE anything is sent, inside a lock,
+     * so a second call the same day does nothing. If the network fails, the mark is removed to try again later.
+     * The mark lives in the app's prefs, which survive app updates: an update the same day never counts twice.
+     */
+    static void pingOnce(android.content.SharedPreferences prefs, String version) {
+        final String today = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new java.util.Date());
+        synchronized (Usage.class) {
+            if (today.equals(prefs.getString("usageDay", ""))) return;
+            prefs.edit().putString("usageDay", today).commit();   // claimed now (commit = written before we go on)
+        }
+        new Thread(() -> {
+            boolean ok = hit("thorsport_opens_" + today);
+            if (ok) hit("thorsport_v_" + version.replace('.', '_'));
+            else synchronized (Usage.class) { if (today.equals(prefs.getString("usageDay", ""))) prefs.edit().putString("usageDay", "").apply(); }
+        }).start();
+    }
+
+    /**
      * Favourite teams and switched-off sports: each counter +1 once a day, as soon as the team is starred (not only at
      * start), so a team starred in the afternoon still counts that day. The counters sent today are remembered in prefs.
      */
