@@ -42,6 +42,7 @@ jobs:
           # release notes = this version's section of CHANGELOG.md + install tip
           awk -v v="## $V" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
           printf '\n**Install:** copy ThorSport.apk to your AYN Thor and open it. If it opens on the top screen: long-press the icon → Screen Launch → Bottom Screen. From 3.6 on, update from Settings → App update.\n' >> notes.md
+          printf '\n**ThorSport** — free live sports scores for Android phones, tablets, the AYN Thor, the Retroid Pocket Duo and Mac. Website and Mac app: https://chinw3.github.io/ThorSport/\n' >> notes.md
 
       - name: Latest release
         if: github.ref == 'refs/heads/main'

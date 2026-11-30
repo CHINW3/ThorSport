@@ -4,7 +4,7 @@
 
 **Mac app:** the same idea as a Mac window, see [mac/](mac/README.md) (download: the "ThorSport for Mac" pre-release).
 
-Live sports for the **AYN Thor bottom screen** (1240×1080) and the **Retroid Pocket Duo** (1280×960). Everything is drawn to fill the screen exactly.
+Free live sports scores for **Android phones and tablets**, dual-screen handhelds like the **AYN Thor** (bottom screen 1240×1080) and the **Retroid Pocket Duo** (1280×960), and **Mac**: 50+ leagues (NHL, NFL, NBA, MLB, MLS, Premier League, F1, PGA Tour, CFL, college, junior hockey, esports), goal alerts with real NHL team horns, shot maps and win chances. On the handhelds everything is drawn to fill the bottom screen exactly.
 
 | Two screens next to the TV | Two screens: Board on top, GAME tab below |
 |---|---|
