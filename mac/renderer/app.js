@@ -413,7 +413,7 @@
     const u = state.update;
     h += '<section><h3>' + T('Updates') + '</h3><p class="muted" id="updMsg">' + (u === 'checking' ? T('Checking…') : u && u.url ? T('A new version of ThorSport is out.') : u && u.error ? T('Could not check (offline?).') : u ? T('You have the latest version.') : '') + '</p>' +
       (u && u.url ? '<button class="btn primary" id="getUpd">' + T('Update now') + '</button> ' : '') + '<button class="btn" id="chkUpd">' + T('Check now') + '</button></section>';
-    h += '<section><h3>' + T('About') + '</h3><p class="muted">ThorSport for Mac ' + esc(state.version || '') + '</p>' + (window.api.setUsage ? sw('p:usage', T('Anonymous usage count (once a day, nothing personal)'), !(state.prefs || {}).usageOff) : '') + '<button class="btn" id="rewelcome" style="margin-top:10px">' + T('Run the welcome setup again') + '</button></section>';
+    h += '<section><h3>' + T('About') + '</h3><p class="muted">ThorSport for Mac ' + esc(state.version || '') + '</p><button class="btn" id="rewelcome">' + T('Run the welcome setup again') + '</button></section>';
     return h + '</div>';
   }
   function bindSettings(v) {
@@ -422,7 +422,6 @@
     v.querySelectorAll('input[name=horn]').forEach((i) => i.addEventListener('change', () => { state.horn = i.value; store.set('horn', i.value); horn(F.byPath('hockey/nhl'), 'mtl'); }));
     v.querySelectorAll('input[data-k]').forEach((i) => i.addEventListener('change', async () => {
       const k = i.dataset.k;
-      if (k === 'p:usage') { const on = await window.api.setUsage(i.checked); state.prefs = Object.assign({}, state.prefs, { usageOff: !on }); return; }
       if (k.startsWith('p:')) { state.prefs = await window.api.setPref(k.slice(2), i.checked); return; }
       state[k] = i.checked; store.set(k, i.checked); renderNav();
     }));
