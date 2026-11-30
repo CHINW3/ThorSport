@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.73
+- **Usage count:** a team you star is counted that same day (each team once a day), not only the next time the app starts. Nothing changes on screen.
+
 ## 3.72
 - **Usage count:** the anonymous daily count now also adds 1 for each favourite team and each sport switched off completely, so the most followed teams can be seen. Still no name, no account, no device ID; off in Settings → App → Anonymous usage count.
 
