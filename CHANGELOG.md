@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.76
+- **Phones held upright:** the games are one list that scrolls with your finger (with momentum, like any phone app) instead of pages, and the header, tabs and ‹ TODAY › buttons are bigger and easier to tap. Swipe ← → still changes the day. The AYN Thor and tablets held sideways are unchanged.
+
 ## 3.75
 - **Phones held upright:** one full-width card per game (no more cut-off times and names), the tabs (Scores, Board, Standings, Playoffs) on their own full-width row, and swipe ← → on the scores to change the day. The AYN Thor, the Retroid Pocket Duo and tablets held sideways look the same as before.
 - **Fresh install = fresh setup:** Android no longer restores old app data from a backup, so installing again always shows the welcome and the team picker.
