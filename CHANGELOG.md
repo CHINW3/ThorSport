@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.72
+- **Usage count:** the anonymous daily count now also adds 1 for each favourite team and each sport switched off completely, so the most followed teams can be seen. Still no name, no account, no device ID; off in Settings → App → Anonymous usage count.
+
 ## 3.71
 - Small internal change.
 
