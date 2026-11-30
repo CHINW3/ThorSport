@@ -24,7 +24,7 @@ h1 span { color: var(--amber); text-shadow: 0 0 18px rgba(255,181,36,.6); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .kpi { position: relative; overflow: hidden; border-radius: 16px; padding: 18px 20px 16px; background: linear-gradient(180deg, #121318, #0b0c10); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); animation: rise .5s both; }
 .kpi:nth-child(2) { animation-delay: .08s } .kpi:nth-child(3) { animation-delay: .16s } .kpi:nth-child(4) { animation-delay: .24s }
-.kpi small { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 1.4px; }
+.kpi small { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 1.4px; white-space: nowrap; }
 .kpi b { display: block; margin-top: 6px; font: 900 44px/1 Orbitron, monospace; color: var(--amber); text-shadow: 0 0 22px rgba(255,181,36,.55); font-variant-numeric: tabular-nums; }
 .kpi::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 2px, transparent 2px 4px); pointer-events: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
@@ -37,6 +37,7 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
 .day .m { background: linear-gradient(var(--m), #0a4fa0); box-shadow: 0 0 12px rgba(10,132,255,.45); }
 .day:hover i { filter: brightness(1.35); }
 .day:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -6px); white-space: nowrap; background: #fff; color: #000; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 7px; z-index: 2; }
+.axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
 .legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin-top: 10px; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 12px; align-items: end; margin-bottom: 18px; }
 .pod { text-align: center; border-radius: 16px; padding: 16px 10px 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 35%, transparent), rgba(255,255,255,.02)); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); position: relative; }
@@ -46,7 +47,8 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
 .pod b { display: block; margin-top: 6px; font-size: 15px; } .pod small { color: var(--muted); font-size: 12px; }
 .pod .n { display: block; font: 900 26px Orbitron, monospace; color: var(--amber); margin-top: 4px; text-shadow: 0 0 14px rgba(255,181,36,.5); }
 .rows .r { display: grid; grid-template-columns: 28px 30px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
-.rows .r:first-child { border-top: 0; } .rows img { width: 28px; height: 28px; object-fit: contain; }
+.rows .r:first-child { border-top: 0; }
+.rows.plain .r { grid-template-columns: 1fr auto; } .rows img { width: 28px; height: 28px; object-fit: contain; }
 .rows .pos { color: var(--muted); font-weight: 800; font-size: 13px; text-align: right; }
 .rows .bar { height: 6px; border-radius: 3px; margin-top: 5px; background: var(--c, var(--m)); box-shadow: 0 0 10px color-mix(in srgb, var(--c, var(--m)) 60%, transparent); transition: width 1s cubic-bezier(.2,.9,.3,1); }
 .rows b { font: 800 16px Orbitron, monospace; font-variant-numeric: tabular-nums; } .rows small { color: var(--muted); }
@@ -62,15 +64,16 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
   <p class="sub">Anonymous counts from the apps (once a day per user, nothing personal). <span id="status">Loading…</span></p>
 
   <div class="kpis">
-    <div class="kpi"><small>USERS TODAY</small><b id="k-today">–</b></div>
-    <div class="kpi"><small>AVG USERS / DAY (7 DAYS)</small><b id="k-7">–</b></div>
-    <div class="kpi"><small>AVG USERS / DAY (30 DAYS)</small><b id="k-30">–</b></div>
-    <div class="kpi"><small>BEST DAY (30 DAYS)</small><b id="k-best">–</b></div>
+    <div class="kpi"><small>TODAY</small><b id="k-today">–</b></div>
+    <div class="kpi"><small>7-DAY AVERAGE</small><b id="k-7">–</b></div>
+    <div class="kpi"><small>30-DAY AVERAGE</small><b id="k-30">–</b></div>
+    <div class="kpi"><small>BEST DAY</small><b id="k-best">–</b></div>
   </div>
 
   <section>
-    <h2>Users per day, last 30 days</h2>
+    <h2>Users per day</h2>
     <div class="chart" id="chart"></div>
+    <div class="axis" id="axis"></div>
     <div class="legend"><span><i style="background:var(--a)"></i>Android (AYN Thor)</span><span><i style="background:var(--m)"></i>Mac</span></div>
   </section>
 
@@ -84,11 +87,11 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
   <div class="grid2">
   <section>
     <h2>Sports turned off</h2>
-    <div class="rows" id="off"></div>
+    <div class="rows plain" id="off"></div>
   </section>
   <section>
     <h2>Versions in use</h2>
-    <div class="rows" id="vers"></div>
+    <div class="rows plain" id="vers"></div>
   </section>
   </div>
 </main>
@@ -108,7 +111,7 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
       pump();
     });
   }
-  function pump() { while (active < 6 && queue.length) { active++; queue.shift()(); } }
+  function pump() { while (active < 16 && queue.length) { active++; queue.shift()(); } }
   function status() { document.getElementById('status').textContent = done < total ? 'Loading… ' + done + ' / ' + total : 'Updated ' + new Date().toLocaleTimeString(); }
   var $ = function (id) { return document.getElementById(id); };
   function count(id, to, dec) {   // the scoreboard numbers roll up
@@ -122,11 +125,15 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
   for (var i = 29; i >= 0; i--) { var d = new Date(Date.now() - i * 86400000); days.push(d.toISOString().slice(0, 10).replace(/-/g, '')); }
   Promise.all(days.map(function (d) { return Promise.all([get('thorsport_opens_' + d), get('thorsport_mac_opens_' + d)]); })).then(function (v) {
     var sums = v.map(function (x) { return x[0] + x[1]; }), max = Math.max.apply(null, sums.concat([1]));
-    $('chart').innerHTML = v.map(function (x, i) {
+    var first = sums.findIndex(function (n) { return n > 0; }); if (first < 0) first = 29;
+    var from = Math.min(first, 23);   // never fewer than 7 days, no long empty stretch before the first user
+    $('chart').innerHTML = v.slice(from).map(function (x, j) { var i = j + from;
       var d = days[i], label = d.slice(4, 6) + '/' + d.slice(6) + ': ' + x[0] + ' Android, ' + x[1] + ' Mac';
       return '<div class="day" data-t="' + label + '"><i class="m" style="height:0" data-h="' + (x[1] / max * 100) + '"></i><i class="a" style="height:0" data-h="' + (x[0] / max * 100) + '"></i></div>';
     }).join('');
     requestAnimationFrame(function () { document.querySelectorAll('.day i').forEach(function (b) { b.style.height = b.dataset.h + '%'; }); });
+    var shown = days.slice(from), lab = function (d) { return new Date(d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6) + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
+    $('axis').innerHTML = '<span>' + lab(shown[0]) + '</span><span>' + lab(shown[shown.length - 1]) + '</span>';
     var avg = function (n) { var s = sums.slice(-n); return (s.reduce(function (a, b) { return a + b; }, 0) / n).toFixed(1); };
     count('k-today', sums[sums.length - 1], 0); count('k-7', +avg(7), 1); count('k-30', +avg(30), 1); count('k-best', Math.max.apply(null, sums), 0);
   });
@@ -137,7 +144,7 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
     var rows = SPORTS.map(function (s, i) { return [s, v[i]]; }).filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
     var max = Math.max(1, rows.length ? rows[0][1] : 1);
     if (!rows.length) { $('off').innerHTML = '<div class="empty">Nobody has turned a sport off yet.</div>'; return; }
-    $('off').innerHTML = rows.map(function (r) { return '<div class="r"><span></span><span></span><div>' + esc(r[0]) + '<div class="bar" style="width:' + (r[1] / max * 100) + '%;--c:#FF453A"></div></div><b>' + r[1] + '</b></div>'; }).join('');
+    $('off').innerHTML = rows.map(function (r) { return '<div class="r"><div>' + esc(r[0]) + '<div class="bar" style="width:' + (r[1] / max * 100) + '%;--c:#FF453A"></div></div><b>' + r[1] + '</b></div>'; }).join('');
   });
 
   // ---- versions (Android 3.71+, Mac 1.9+)
@@ -147,7 +154,7 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
   Promise.all(vers.map(function (x) { return get(x[1]); })).then(function (v) {
     var rows = vers.map(function (x, i) { return [x[0], v[i]]; }).filter(function (r) { return r[1] > 0; }).sort(function (a, b) { return b[1] - a[1]; });
     var max = Math.max(1, rows.length ? rows[0][1] : 1);
-    $('vers').innerHTML = rows.length ? rows.map(function (r) { return '<div class="r"><span></span><span></span><div>' + esc(r[0]) + '<div class="bar" style="width:' + (r[1] / max * 100) + '%;--c:' + (/^Mac/.test(r[0]) ? '#0A84FF' : '#34C759') + '"></div></div><b>' + r[1] + '</b></div>'; }).join('') : '<div class="empty">No data yet.</div>';
+    $('vers').innerHTML = rows.length ? rows.map(function (r) { return '<div class="r"><div>' + esc(r[0]) + '<div class="bar" style="width:' + (r[1] / max * 100) + '%;--c:' + (/^Mac/.test(r[0]) ? '#0A84FF' : '#34C759') + '"></div></div><b>' + r[1] + '</b></div>'; }).join('') : '<div class="empty">No data yet.</div>';
   });
 
   // ---- favourite teams: every team of the main leagues (team lists from ESPN), then their counters
