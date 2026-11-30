@@ -7,6 +7,11 @@ on:
 permissions:
   contents: write
 
+# one Mac build at a time, in order: an older build finishing late must never overwrite a newer one on mac-latest
+concurrency:
+  group: mac-release
+  cancel-in-progress: false
+
 jobs:
   mac:
     # Builds only when asked: a commit whose message contains [mac], or "Run workflow" on GitHub.
