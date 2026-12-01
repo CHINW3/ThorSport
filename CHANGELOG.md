@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.79
+- **Fix (phones held upright):** the Scores / Board / Standings / Playoffs buttons now fill their whole row with readable labels (they were squeezed into a tiny corner).
+
 ## 3.78
 - **"Watching on TV? Tap to sync":** when a game of your teams is live and nothing is synced, a bar at the bottom offers Sync with TV in one tap (✕ hides it). Once per game, no more digging in Settings.
 - **No more jump scare:** the goal horn now starts at MED volume (unless you picked one), and the first horn shows where to make it quieter or turn it off.
