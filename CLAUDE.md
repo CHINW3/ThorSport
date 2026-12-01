@@ -24,3 +24,6 @@
 - Windows-only changes go behind `process.platform === 'win32'` (main.js) or `html.win` / `window.OS` (renderer). Never break the Mac build.
 - Builds only when a commit message contains `[win]` (or Run workflow): `.github/workflows/win.yml` → pre-releases `win-latest` (fixed names + latest.json) and `win-vX.Y.Z`. Never "latest".
 - Same `version` in `mac/package.json` as the Mac app. `[mac] [win]` in one message builds both.
+
+## Stats page
+- When the user asks to update the stats ("update stat website" etc.): run `gh workflow run stats.yml`, wait for it, summarize the numbers, and **always give the link**: https://chinw3.github.io/ThorSport/stats.html
