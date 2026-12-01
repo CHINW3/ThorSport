@@ -1651,6 +1651,7 @@ public class ThorView extends View {
             segH = hh * 1.05f;
             r1.set(pad, hh + hh * 0.14f, w - pad, hh + hh * 0.14f + segH);
             tcy = r1.centerY();
+            segW = r1.width();   // the tabs share the whole row (they were still squeezed into the old width)
         }
         p.setColor(0xFF161920);
         c.drawRoundRect(r1, segH / 2, segH / 2, p);
