@@ -248,7 +248,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
         prefs.edit().putInt("delay", 0).apply();
         ledsOn = prefs.getBoolean("leds", true);
         autoBoard = prefs.getBoolean("autoBoard", true);
-        hornVol = Math.max(0, Math.min(HORN_VOLS.length - 1, prefs.getInt("hornVol", 2)));   // HIGH unless you chose otherwise
+        hornVol = Math.max(0, Math.min(HORN_VOLS.length - 1, prefs.getInt("hornVol", 1)));   // MED unless you chose otherwise (HIGH out of nowhere made people jump)
         Horn.boost = hornVol == 3;
         ledBri = prefs.getInt("ledBri", 1);
         celebrations = prefs.getBoolean("celebrations", true);
@@ -1050,6 +1050,26 @@ public class MainActivity extends Activity implements ThorView.Listener {
     private void horn(float volume, boolean batCrack, int event, String teamAbbr) {
         if (quietNow()) return;
         Horn.play(this, sound, volume, batCrack, event, teamAbbr);
+        if (sound && !prefs.getBoolean("hornTipShown", false)) {   // the very first horn: say how to make it quieter
+            prefs.edit().putBoolean("hornTipShown", true).apply();
+            all(v -> v.banner(t("Goal horn! Quieter or off: Settings → Sound", "Klaxon de but! Moins fort ou coupé : Réglages → Son"), 0xFF34C759));
+        }
+    }
+
+    // ---- "Watching on TV? Tap to sync": once per live game of your teams, when nothing is synced
+    private final java.util.Set<String> syncPrompted = new java.util.HashSet<>();
+    private void maybeSyncPrompt(List<Model.Game> games) {
+        if (delaySec > 0 || syncState != 0 || favorites.isEmpty()) return;
+        for (Model.Game g : games) {
+            if (!g.isLive() || !g.involves(favorites) || !syncPrompted.add(g.id)) continue;
+            final String txt = t("Watching ", "Tu regardes ") + g.away.abbr + "–" + g.home.abbr + t(" on TV? Tap to sync", " à la télé? Touche pour synchroniser");
+            view.showSyncPrompt(txt);
+            return;
+        }
+    }
+
+    @Override public void onSyncPrompt(boolean accept) {
+        if (accept) onDelayAction(2, 0);   // straight to Sync with TV: tap when the TV shows the score
     }
 
     /** Which sound goes with this celebration word (Settings → Sound). */
@@ -1990,6 +2010,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
             all(v -> v.setLeagueLogo(sbx.leagueLogo));
             if (due.day == 0) checkEvents(games.games, lg);
             lastGames = games.games;
+            maybeSyncPrompt(games.games);
             syncClocks(games.games);
             rememberColors(games.games);
             all(v -> v.setGames(sbx.games));

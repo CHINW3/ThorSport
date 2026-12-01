@@ -60,6 +60,7 @@ public class ThorView extends View {
         void onWelcomeDone(boolean[] groupOff);            // first-run welcome: sports switched off (see WELCOME_GROUPS), then the team picker
         void onViewMode(int mode);
         void onCursorGame(String gameId);                   // two screens: the top shows the game under the cursor
+        void onSyncPrompt(boolean accept);                  // "Watching on TV? Tap to sync" bar: accept = start Sync with TV
         void onSyncPick(int row);                           // Sync with TV: the moment your TV shows (row 0 = newest)                          // 0 one screen, 1 two screens classic, 2 two screens + game info
     }
 
@@ -231,6 +232,11 @@ public class ThorView extends View {
 
             /** Phone: the scores follow the finger up and down. */
             @Override public boolean onScroll(MotionEvent a, MotionEvent b, float dx, float dy) {
+                if (settingsOpen && settingsMax > 0 && Math.abs(dy) >= Math.abs(dx)) {   // a long Settings page follows the finger
+                    settingsScroll = Math.max(0, Math.min(settingsMax, settingsScroll + dy));
+                    invalidate();
+                    return true;
+                }
                 if (overlayOpen() || !phone() || tab != TAB_SCORES || Math.abs(dy) < Math.abs(dx)) return false;
                 phoneScroll = Math.max(0, Math.min(phoneMax, phoneScroll + dy));
                 invalidate();
@@ -286,8 +292,45 @@ public class ThorView extends View {
 
 
     /** A tap at (x, y): from the touchscreen, or the controller's A button on the highlighted item. */
+    // "Watching on TV? Tap to sync": shown when a game of your teams is live and nothing is synced yet
+    private String syncPromptText;
+    private long syncPromptAt;
+    private final RectF syncPromptRect = new RectF();
+    private static final long SYNC_PROMPT_MS = 25_000;
+    public void showSyncPrompt(String text) { syncPromptText = text; syncPromptAt = System.currentTimeMillis(); invalidate(); }
+    public void hideSyncPrompt() { syncPromptText = null; invalidate(); }
+
+    private void drawSyncPrompt(Canvas c, int w, int h) {
+        if (syncPromptText == null || overlayOpen()) return;
+        long age = System.currentTimeMillis() - syncPromptAt;
+        if (age > SYNC_PROMPT_MS) { syncPromptText = null; return; }
+        float bh = Math.max(h * 0.085f, w * 0.06f), bw = Math.min(w * 0.9f, bh * 9);
+        float k = Math.min(1f, age / 250f);   // slides up
+        float y = h - bh * 1.25f + (1 - k) * bh * 1.5f;
+        syncPromptRect.set((w - bw) / 2, y, (w + bw) / 2, y + bh);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xF0222631);
+        c.drawRoundRect(syncPromptRect, bh / 2, bh / 2, p);
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(2f, bh * 0.04f)); p.setColor(ACCENT);
+        c.drawRoundRect(syncPromptRect, bh / 2, bh / 2, p);
+        p.setStyle(Paint.Style.FILL);
+        text(c, syncPromptText, syncPromptRect.left + bh * 0.5f, syncPromptRect.centerY(), bh * 0.34f, tfCond, TEXT, Paint.Align.LEFT, bw - bh * 1.6f);
+        float cx = syncPromptRect.right - bh * 0.5f;   // ✕
+        p.setColor(0xFF2E3340);
+        c.drawCircle(cx, syncPromptRect.centerY(), bh * 0.3f, p);
+        text(c, "✕", cx, syncPromptRect.centerY(), bh * 0.3f, tfMed, MUTED, Paint.Align.CENTER, bh * 0.5f);
+        if (k < 1) postInvalidateOnAnimation(); else postInvalidateDelayed(1000);
+    }
+
     private boolean handleTap(float x, float y) {
         if (listener == null) return false;
+        if (syncPromptText != null && !overlayOpen() && syncPromptRect.contains(x, y)) {
+            boolean close = x > syncPromptRect.right - syncPromptRect.height();
+            syncPromptText = null;
+            listener.onSyncPrompt(!close);
+            invalidate();
+            return true;
+        }
         if (modeMenuOpen) {
             for (int i = 0; i < modeRects.size(); i++)
                 if (modeRects.get(i).contains(x, y)) { modeMenuOpen = false; listener.onViewMode(i == 0 ? 0 : 2); invalidate(); return true; }
@@ -1214,6 +1257,8 @@ public class ThorView extends View {
     /** A phone held upright (taller than wide, one screen): one card per row, tabs on their own row, swipe = day. */
     private boolean phone() { return getHeight() > getWidth() * 1.15f && !dual && !topMode; }
 
+    private float settingsScroll, settingsMax;   // a long Settings page scrolls
+
     // phone held upright: the scores scroll with the finger (with momentum) instead of turning pages
     private float phoneScroll, phoneMax;
     private OverScroller scroller;
@@ -1494,6 +1539,7 @@ public class ThorView extends View {
         }
 
         drawBanner(c, w, h, top);
+        drawSyncPrompt(c, w, h);
         drawNotes(c, w, h);
         if (pickerOpen) drawPicker(c, w, h);
         if (settingsOpen) drawSettings(c, w, h);
@@ -2695,16 +2741,36 @@ public class ThorView extends View {
         List<String[]> vis = visibleSettings();
         float top = headH + gap * 0.4f, bottom = h - gap;
         float cardW = Math.min(w - gap * 2, h * 1.5f), x0 = (w - cardW) / 2f, x1 = x0 + cardW;
-        float rowH = Math.min(h * 0.105f, (bottom - top) / Math.max(1, vis.size()));
-        boolean showDesc = rowH >= h * 0.072f;   // a second line only fits when the list is short enough
-        RectF card = new RectF(x0, top, x1, top + rowH * vis.size());
+        // big rows (easy to read and tap on the Thor's bottom screen and on phones); a long page scrolls
+        float rowH = Math.max(h * 0.13f, Math.min(h * 0.16f, (bottom - top) / Math.max(1, vis.size())));
+        if (phone()) rowH = Math.max(rowH, w * 0.17f);
+        boolean showDesc = true;
+        float total = rowH * vis.size();
+        settingsMax = Math.max(0, total - (bottom - top));
+        if (cursorOn && selSetting >= 0 && selSetting < vis.size()) {   // controller: keep the selected row on screen
+            float sTop = selSetting * rowH, sBot = sTop + rowH;
+            if (sTop < settingsScroll) settingsScroll = sTop;
+            if (sBot > settingsScroll + (bottom - top)) settingsScroll = sBot - (bottom - top);
+        }
+        settingsScroll = Math.max(0, Math.min(settingsMax, settingsScroll));
+        RectF card = new RectF(x0, top - settingsScroll, x1, top - settingsScroll + total);
+        c.save();
+        c.clipRect(0, top, w, bottom + gap);
         p.setColor(0xFF171A21);
         c.drawRoundRect(card, rowH * 0.3f, rowH * 0.3f, p);
         for (int i = 0; i < vis.size(); i++) {
             String[] it = vis.get(i);
             RectF cell = new RectF(x0, card.top + i * rowH, x1, card.top + (i + 1) * rowH);
+            if (cell.bottom < top || cell.top > bottom) { settingCells.add(new RectF()); continue; }   // off screen: not tappable
             settingCells.add(cell);
             settingCell(c, cell, rowH, it[0], it[1], Integer.parseInt(it[2]), i < vis.size() - 1, showDesc && it.length > 5 ? it[5] : "");
+        }
+        c.restore();
+        if (settingsMax > 0) {   // scroll bar
+            float trackH = bottom - top, barLen = Math.max(trackH * 0.1f, trackH * trackH / total);
+            float by = top + (trackH - barLen) * (settingsScroll / settingsMax);
+            p.setColor(0x55FFFFFF);
+            c.drawRoundRect(new RectF(x1 + gap * 0.25f, by, x1 + gap * 0.5f, by + barLen), gap, gap, p);
         }
     }
 
