@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.78
+- **"Watching on TV? Tap to sync":** when a game of your teams is live and nothing is synced, a bar at the bottom offers Sync with TV in one tap (✕ hides it). Once per game, no more digging in Settings.
+- **No more jump scare:** the goal horn now starts at MED volume (unless you picked one), and the first horn shows where to make it quieter or turn it off.
+- **Bigger Settings:** taller rows with bigger text on the Thor's bottom screen and on phones; long pages scroll with your finger (or follow the controller).
+
 ## 3.77
 - **Phones held upright:** the Scores / Board / Standings / Playoffs buttons are bigger with bigger text, and Settings opens as one big row per section (icon, name, what is set, ›) instead of a squashed grid. The AYN Thor and tablets held sideways are unchanged.
 
