@@ -143,6 +143,16 @@ public final class Espn {
         // Canadian Football League (ESPN scores; ESPN publishes no CFL standings table)
         new League("CFL", "football/cfl",
             new String[]{"W", "L", "T", "PTS"}, new String[]{"wins", "losses", "ties", "points"}, "points", "wins").zones(3, 0, 0),
+        // RUGBY folder (ESPN rugby feeds: numeric league ids; rugby league = NRL)
+        new League("SIX NATIONS", "rugby/180659", new String[]{"GP", "W", "D", "L", "PD", "BP", "PTS"}, new String[]{"gamesPlayed", "gamesWon", "gamesDrawn", "gamesLost", "pointsDifference", "bonusPoints", "points"}, "points", "pointsDifference"),
+        new League("RUGBY CHAMP", "rugby/244293", new String[]{"GP", "W", "D", "L", "PD", "BP", "PTS"}, new String[]{"gamesPlayed", "gamesWon", "gamesDrawn", "gamesLost", "pointsDifference", "bonusPoints", "points"}, "points", "pointsDifference"),
+        new League("RUGBY WORLD CUP", "rugby/164205", new String[]{"GP", "W", "D", "L", "PD", "BP", "PTS"}, new String[]{"gamesPlayed", "gamesWon", "gamesDrawn", "gamesLost", "pointsDifference", "bonusPoints", "points"}, "points", "pointsDifference").zones(2, 0, 0),
+        new League("PREMIERSHIP", "rugby/267979", new String[]{"GP", "W", "D", "L", "PD", "BP", "PTS"}, new String[]{"gamesPlayed", "gamesWon", "gamesDrawn", "gamesLost", "pointsDifference", "bonusPoints", "points"}, "points", "pointsDifference").zones(4, 0, 0),
+        new League("TOP 14", "rugby/270559", new String[]{"GP", "W", "D", "L", "PD", "BP", "PTS"}, new String[]{"gamesPlayed", "gamesWon", "gamesDrawn", "gamesLost", "pointsDifference", "bonusPoints", "points"}, "points", "pointsDifference").zones(6, 0, 0),
+        new League("URC", "rugby/270557", new String[]{"GP", "W", "D", "L", "PD", "BP", "PTS"}, new String[]{"gamesPlayed", "gamesWon", "gamesDrawn", "gamesLost", "pointsDifference", "bonusPoints", "points"}, "points", "pointsDifference").zones(8, 0, 0),
+        new League("SUPER RUGBY", "rugby/242041", new String[]{"GP", "W", "D", "L", "PD", "BP", "PTS"}, new String[]{"gamesPlayed", "gamesWon", "gamesDrawn", "gamesLost", "pointsDifference", "bonusPoints", "points"}, "points", "pointsDifference").zones(6, 0, 0),
+        new League("RUGBY TESTS", "rugby/289234", new String[0], new String[0], "", ""),
+        new League("NRL", "rugby-league/3", new String[]{"GP", "W", "D", "L", "PD", "BP", "PTS"}, new String[]{"gamesPlayed", "gamesWon", "gamesDrawn", "gamesLost", "pointsDifference", "bonusPoints", "points"}, "points", "pointsDifference").zones(8, 0, 0),
     };
 
     /** Olympic hockey (IIHF 3-2-1-0 points). ESPN gives no "wins": standings() works it out. */
@@ -160,7 +170,7 @@ public final class Espn {
     public static final int[] ORDER = buildOrder();
 
     /** 0 = the main menu, 1 = SOCCER folder, 2 = COLLEGE folder, 3 = INTL folder, 4 = CRICKET folder, 5 = ESPORTS folder, 6 = MORE HOCKEY folder. */
-    public static int folderOf(League l) { return isJuniorHockey(l.path) ? 6 : l.path.startsWith("esports") ? 5 : l.path.startsWith("cricket") ? 4 : l.college() ? 2 : l.intl ? 3 : l.soccer() ? 1 : 0; }
+    public static int folderOf(League l) { return l.path.startsWith("rugby") ? 7 : isJuniorHockey(l.path) ? 6 : l.path.startsWith("esports") ? 5 : l.path.startsWith("cricket") ? 4 : l.college() ? 2 : l.intl ? 3 : l.soccer() ? 1 : 0; }
 
     /** The MORE HOCKEY folder: the junior leagues and the ECHL. */
     static boolean isJuniorHockey(String p) { return p.endsWith("/qmjhl") || p.endsWith("/ohl") || p.endsWith("/whl") || p.endsWith("/echl") || p.endsWith("/ushl"); }
@@ -170,7 +180,7 @@ public final class Espn {
             "baseball/mlb", "racing/f1", "golf/pga"};
         List<Integer> out = new ArrayList<>();
         for (String p : first) for (int i = 0; i < LEAGUES.length; i++) if (LEAGUES[i].path.equals(p)) out.add(i);
-        for (int g : new int[]{0, 6, 5, 1, 4, 2, 3})   // then the rest of the main menu, and each folder (SOCCER, CRICKET, COLLEGE, INTL), in the order of LEAGUES
+        for (int g : new int[]{0, 6, 5, 1, 7, 4, 2, 3})   // then the rest of the main menu, and each folder (SOCCER, CRICKET, COLLEGE, INTL), in the order of LEAGUES
             for (int i = 0; i < LEAGUES.length; i++) if (folderOf(LEAGUES[i]) == g && !out.contains(i)) out.add(i);
         int[] a = new int[out.size()];
         for (int i = 0; i < a.length; i++) a[i] = out.get(i);

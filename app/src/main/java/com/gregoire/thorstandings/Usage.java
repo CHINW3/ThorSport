@@ -83,7 +83,7 @@ final class Usage {
         int n = 0;
         for (String f : favKeys) { if (n++ >= 100) break; out.add("thorsport_fav_" + key(f)); }
         String[][] sports = {{"Hockey", "hockey/"}, {"Basketball", "basketball/"}, {"Football", "football/"}, {"Baseball", "baseball/"},
-            {"Soccer", "soccer/"}, {"Racing & golf", "racing/", "golf/"}, {"Cricket", "cricket/"}, {"Esports", "esports/"}};
+            {"Soccer", "soccer/"}, {"Racing & golf", "racing/", "golf/"}, {"Cricket", "cricket/"}, {"Esports", "esports/"}, {"Rugby", "rugby"}};
         for (String[] sp : sports) {
             boolean any = false, allOff = true;
             for (Espn.League l : Espn.LEAGUES) {
