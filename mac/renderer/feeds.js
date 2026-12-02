@@ -16,6 +16,8 @@
   const ESPN_BASKET = { cols: ['W', 'L', 'GB', 'PCT'], stats: ['wins', 'losses', 'gamesBehind', 'winPercent'], sort: 'winPercent', line: 6 };
   const COLLEGE = { cols: ['W', 'L', 'PCT'], stats: ['wins', 'losses', 'winPercent'], sort: 'winPercent' };
   const HT_COLS = { cols: ['GP', 'W', 'L', 'OTL', 'PTS', 'PCT'] };
+  // rugby (ESPN, numeric league ids): played, won, drawn, lost, points difference, bonus points, points
+  const rugby = (label, path, line) => L(label, path, 'espn', { cols: ['GP', 'W', 'D', 'L', 'PD', 'BP', 'PTS'], stats: ['gamesPlayed', 'gamesWon', 'gamesDrawn', 'gamesLost', 'pointsDifference', 'bonusPoints', 'points'], sort: 'points', line: line || undefined });
   const soccer = (label, path, line) => L(label, path, 'espn', { cols: SOC_COLS, stats: SOC_STATS, sort: 'points', line });
 
   const GROUPS = [
@@ -48,6 +50,11 @@
       soccer('La Liga', 'soccer/esp.1', 4), soccer('Bundesliga', 'soccer/ger.1', 4), soccer('Serie A', 'soccer/ita.1', 4), soccer('Ligue 1', 'soccer/fra.1', 4),
       soccer('Liga MX', 'soccer/mex.1', 10), soccer('NWSL', 'soccer/usa.nwsl', 8), soccer('Eredivisie', 'soccer/ned.1', 2), soccer('Liga Portugal', 'soccer/por.1', 2),
       soccer('Championship', 'soccer/eng.2', 2), soccer('World Cup', 'soccer/fifa.world', 2), soccer('Nations League', 'soccer/uefa.nations', 1),
+    ] },
+    { name: 'Rugby', icon: '🏉', leagues: [
+      rugby('Six Nations', 'rugby/180659', 0), rugby('Rugby Championship', 'rugby/244293', 0), rugby('Rugby World Cup', 'rugby/164205', 2),
+      rugby('Premiership', 'rugby/267979', 4), rugby('Top 14', 'rugby/270559', 6), rugby('URC', 'rugby/270557', 8),
+      rugby('Super Rugby', 'rugby/242041', 6), rugby('Rugby Tests', 'rugby/289234', 0), rugby('NRL', 'rugby-league/3', 8),
     ] },
     { name: 'Racing & golf', icon: '🏁', leagues: [ L('Formula 1', 'racing/f1', 'f1'), L('PGA Tour', 'golf/pga', 'golf') ] },
     { name: 'Cricket', icon: '🏏', leagues: [

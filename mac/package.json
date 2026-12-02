@@ -1,7 +1,7 @@
 {
   "name": "thorsport-mac",
   "productName": "ThorSport",
-  "version": "1.10.3",
+  "version": "1.11.0",
   "description": "Live scores for every league, as a Mac app",
   "main": "main.js",
   "scripts": {
