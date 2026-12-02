@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.80
+- **🏉 Rugby!** A new RUGBY folder in the league menu (after Soccer): Six Nations, The Rugby Championship, Rugby World Cup, Premiership, Top 14, United Rugby Championship, Super Rugby Pacific, test matches and the NRL. Live scores, standings (played, won, drawn, lost, points difference, bonus points, points) and favourite teams. Hide the leagues you don't want in Settings → Games → Leagues → Rugby.
+
 ## 3.79
 - **Fix (phones held upright):** the Scores / Board / Standings / Playoffs buttons now fill their whole row with readable labels (they were squeezed into a tiny corner).
 
