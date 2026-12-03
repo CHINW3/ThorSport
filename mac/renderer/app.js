@@ -419,9 +419,9 @@
     }
     h += '</section>';
     const u = state.update;
-    h += '<section><h3>' + T('Updates') + '</h3><p class="muted" id="updMsg">' + (u === 'checking' ? T('Checking…') : u && u.url ? T('A new version of ThorSport is out.') : u && u.error ? T('Could not check (offline?).') : u ? T('You have the latest version.') : '') + '</p>' +
+    if (!window.api.store) h += '<section><h3>' + T('Updates') + '</h3><p class="muted" id="updMsg">' + (u === 'checking' ? T('Checking…') : u && u.url ? T('A new version of ThorSport is out.') : u && u.error ? T('Could not check (offline?).') : u ? T('You have the latest version.') : '') + '</p>' +
       (u && u.url ? '<button class="btn primary" id="getUpd">' + T('Update now') + '</button> ' : '') + '<button class="btn" id="chkUpd">' + T('Check now') + '</button></section>';
-    h += '<section><h3>' + T('About') + '</h3><p class="muted">ThorSport for ' + (WIN ? 'Windows ' : 'Mac ') + esc(state.version || '') + '</p><button class="btn" id="rewelcome">' + T('Run the welcome setup again') + '</button></section>';
+    h += '<section><h3>' + T('About') + '</h3><p class="muted">ThorSport for ' + (window.api.store ? 'Windows (Microsoft Store) ' : WIN ? 'Windows ' : 'Mac ') + esc(state.version || '') + '</p><button class="btn" id="rewelcome">' + T('Run the welcome setup again') + '</button></section>';
     return h + '</div>';
   }
   function bindSettings(v) {
@@ -501,7 +501,7 @@
 
   // ------------------------------------------------------------ updates
   async function checkUpdate(manual) {
-    if (!window.api.checkUpdate) return;
+    if (!window.api.checkUpdate || window.api.store) return;   // Store build: the Store does the updates
     if (manual) { state.update = 'checking'; render(); }
     try { state.update = (await window.api.checkUpdate()) || {}; } catch (e) { state.update = { error: true }; }
     const u = state.update, b = $('#updbar');

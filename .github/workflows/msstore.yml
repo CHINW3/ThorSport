@@ -1,0 +1,55 @@
+name: Build Microsoft Store package
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: msstore
+  cancel-in-progress: false
+
+jobs:
+  store:
+    # Builds only when asked: a commit whose message contains [store], or "Run workflow" on GitHub.
+    # Same code as the Windows app (mac/ folder), packaged as AppX for the Microsoft Store.
+    # No public release: the packages are a workflow artifact, uploaded by hand in Partner Center
+    # (Microsoft signs them, so no certificate here). The regular Windows build (win.yml) is not touched.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[store]')
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check the Store identity is filled in
+        working-directory: mac
+        run: |
+          if grep -q 'TODO-from-Partner-Center' package.json; then
+            echo "::error::Fill build.appx identityName / publisher / publisherDisplayName in mac/package.json (Partner Center → Product identity)"
+            exit 1
+          fi
+
+      - name: Build the Store packages (x64 + arm64)
+        working-directory: mac
+        run: |
+          echo "{\"built\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > build.json
+          echo '{"store": true}' > store.json
+          npm install
+          npx electron-builder --win appx --x64 --arm64 --publish never -c.directories.buildResources=appx-assets
+          mkdir -p out
+          cp dist/*.appx out/
+          ls -la out
+
+      - name: Upload the packages (download them from this run's page)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThorSport-msstore-${{ github.run_number }}
+          path: mac/out/*.appx

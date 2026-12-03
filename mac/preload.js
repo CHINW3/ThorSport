@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('api', {
   platform: process.platform,
+  store: process.argv.includes('--thorsport-store'),   // Microsoft Store build: no self-updater
   get: (url, headers) => ipcRenderer.invoke('get', url, headers),
   checkUpdate: () => ipcRenderer.invoke('checkUpdate'),
   info: () => ipcRenderer.invoke('info'),

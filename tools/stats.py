@@ -2,8 +2,8 @@
 """Collects the apps' anonymous counters into one file (stats.json) for the website's stats page.
 
 Run by .github/workflows/stats.yml every hour. Reads (never adds to) the counters at countapi.mileshilliard.com:
-  thorsport_opens_<yyyymmdd>, thorsport_mac_opens_<yyyymmdd>, thorsport_win_opens_<yyyymmdd>   users per day (Android, Mac, Windows)
-  thorsport_v_<x_y>, thorsport_mac_v_<x_y_z>, thorsport_win_v_<x_y_z>                            versions
+  thorsport_opens_<yyyymmdd>, thorsport_mac_opens_<yyyymmdd>, thorsport_win_opens_<yyyymmdd>, thorsport_store_opens_<yyyymmdd>   users per day (Android, Mac, Windows, Microsoft Store)
+  thorsport_v_<x_y>, thorsport_mac_v_<x_y_z>, thorsport_win_v_<x_y_z>, thorsport_store_v_<x_y_z>                            versions
   thorsport_off_<Sport>                                       sports switched off completely
   thorsport_fav_<league>_<TEAM>                               favourite teams (every team of every league is tried)
 Usage: python3 tools/stats.py out.json
@@ -99,8 +99,10 @@ def main():
     vers += [('Mac 2.%d.%d' % (b, c), 'thorsport_mac_v_2_%d_%d' % (b, c)) for b in range(10) for c in range(10)]
     vers += [('Windows 1.%d.%d' % (b, c), 'thorsport_win_v_1_%d_%d' % (b, c)) for b in range(10, 20) for c in range(10)]
     vers += [('Windows 2.%d.%d' % (b, c), 'thorsport_win_v_2_%d_%d' % (b, c)) for b in range(10) for c in range(10)]
+    vers += [('Store 1.%d.%d' % (b, c), 'thorsport_store_v_1_%d_%d' % (b, c)) for b in range(11, 20) for c in range(10)]
+    vers += [('Store 2.%d.%d' % (b, c), 'thorsport_store_v_2_%d_%d' % (b, c)) for b in range(10) for c in range(10)]
     ts = teams()
-    keys = ['thorsport_opens_' + d for d in days] + ['thorsport_mac_opens_' + d for d in days] + ['thorsport_win_opens_' + d for d in days] + [v[1] for v in vers]
+    keys = ['thorsport_opens_' + d for d in days] + ['thorsport_mac_opens_' + d for d in days] + ['thorsport_win_opens_' + d for d in days] + ['thorsport_store_opens_' + d for d in days] + [v[1] for v in vers]
     keys += ['thorsport_off_' + key(s) for s in SPORTS] + ['thorsport_fav_' + t['k'] for t in ts]
     with ThreadPoolExecutor(8) as ex:   # gentle: too many at once and the counter service starts refusing
         val = dict(zip(keys, ex.map(count, keys)))
@@ -110,7 +112,7 @@ def main():
         old = json.load(open(sys.argv[1]))
         for x in old.get('days', []):
             prev['thorsport_opens_' + x['d']] = x.get('android', 0); prev['thorsport_mac_opens_' + x['d']] = x.get('mac', 0)
-            prev['thorsport_win_opens_' + x['d']] = x.get('win', 0)
+            prev['thorsport_win_opens_' + x['d']] = x.get('win', 0); prev['thorsport_store_opens_' + x['d']] = x.get('store', 0)
         for x in old.get('favs', []):
             prev['fav:' + x['name'] + '|' + x['league']] = x.get('n', 0)
     except Exception:
@@ -129,7 +131,7 @@ def main():
         del f['k']
     out = {
         'updated': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),
-        'days': [{'d': d, 'android': val['thorsport_opens_' + d], 'mac': val['thorsport_mac_opens_' + d], 'win': val['thorsport_win_opens_' + d]} for d in days],
+        'days': [{'d': d, 'android': val['thorsport_opens_' + d], 'mac': val['thorsport_mac_opens_' + d], 'win': val['thorsport_win_opens_' + d], 'store': val['thorsport_store_opens_' + d]} for d in days],
         'versions': sorted([{'v': v[0], 'n': val[v[1]]} for v in vers if val[v[1]] > 0], key=lambda x: -x['n']),
         'off': sorted([{'sport': s, 'n': val['thorsport_off_' + key(s)]} for s in SPORTS if val['thorsport_off_' + key(s)] > 0], key=lambda x: -x['n']),
         'favs': favs,

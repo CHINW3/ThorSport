@@ -16,13 +16,24 @@
   "build": {
     "appId": "com.gregoire.thorsport.mac",
     "productName": "ThorSport",
-    "files": ["main.js", "preload.js", "build.json", "renderer/**/*"],
+    "files": ["main.js", "preload.js", "build.json", "store.json", "renderer/**/*"],
     "electronLanguages": ["en", "fr"],
     "compression": "maximum",
     "afterPack": "scripts/adhoc-sign.js",
     "artifactName": "ThorSport-${arch}.${ext}",
     "mac": { "icon": "assets/icon.png", "category": "public.app-category.sports", "target": [{ "target": "zip", "arch": ["arm64", "x64"] }], "identity": null },
     "win": { "icon": "assets/icon.png", "target": ["nsis"] },
+    "appx": {
+      "identityName": "TODO-from-Partner-Center",
+      "publisher": "CN=TODO-from-Partner-Center",
+      "publisherDisplayName": "TODO-from-Partner-Center",
+      "applicationId": "ThorSport",
+      "displayName": "ThorSport",
+      "backgroundColor": "#0B0C10",
+      "showNameOnTiles": true,
+      "languages": ["en-US", "fr-FR"],
+      "artifactName": "ThorSport-Store-${arch}.${ext}"
+    },
     "nsis": { "oneClick": true, "perMachine": false, "shortcutName": "ThorSport", "artifactName": "ThorSport-Setup-${arch}.${ext}" }
   }
 }

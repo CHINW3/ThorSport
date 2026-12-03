@@ -2,9 +2,13 @@
 const { app, BrowserWindow, ipcMain, shell, Menu, dialog, Tray, nativeImage, screen, nativeTheme } = require('electron');
 const path = require('path');
 const WIN = process.platform === 'win32';
-const UA = WIN ? 'ThorSport-Win' : 'ThorSport-Mac';
+// Microsoft Store build: store.json {"store": true} is written by the msstore workflow only (process.windowsStore = running as an MSIX/AppX package).
+// The Store updates the app itself, so the self-updater is off there, and the usage count uses thorsport_store_* keys.
+const STORE = WIN && (!!process.windowsStore || (() => { try { return !!require('./store.json').store; } catch (e) { return false; } })());
+const UA = STORE ? 'ThorSport-Store' : WIN ? 'ThorSport-Win' : 'ThorSport-Mac';
 if (WIN) {
-  app.setAppUserModelId('com.gregoire.thorsport.mac');   // = build.appId: Windows notifications need it to match the Start menu shortcut
+  // = build.appId: Windows notifications need it to match the Start menu shortcut (a Store package gets its id from the package instead)
+  if (!process.windowsStore) app.setAppUserModelId('com.gregoire.thorsport.mac');
   // a second launch (Start menu, taskbar) just brings the open window back
   if (!app.requestSingleInstanceLock()) app.exit(0);
   else app.on('second-instance', () => createWindow());
@@ -22,7 +26,7 @@ function createWindow() {
     : { transparent: false, backgroundColor: '#00000000', vibrancy: 'sidebar', visualEffectState: 'followWindow', titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 18 } };
   const win = mainWin = new BrowserWindow({
     width: 1360, height: 860, minWidth: 980, minHeight: 620, ...look,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, additionalArguments: STORE ? ['--thorsport-store'] : [] },
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
@@ -51,7 +55,7 @@ function createWidget() {
     ...b, minWidth: 260, minHeight: 160, frame: false, transparent: true, resizable: true, hasShadow: true,
     ...(WIN ? { backgroundColor: '#00000000' } : { vibrancy: 'hud', visualEffectState: 'active' }), roundedCorners: true, show: false, skipTaskbar: true, fullscreenable: false,
     minimizable: false, maximizable: false, title: 'ThorSport widget',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, additionalArguments: STORE ? ['--thorsport-store'] : [] },
   });
   widget.setVisibleOnAllWorkspaces(true);
   widget.loadFile(path.join(__dirname, 'renderer', 'widget.html'));
@@ -118,7 +122,7 @@ ipcMain.on('tray', (_e, d) => {
   if (tray) { if (!flashTimer) setTrayText(lastTitle); updateTrayMenu(); }
 });
 ipcMain.handle('prefs', () => prefs);
-ipcMain.handle('info', () => ({ version: app.getVersion(), platform: process.platform }));
+ipcMain.handle('info', () => ({ version: app.getVersion(), platform: process.platform, store: STORE }));
 ipcMain.handle('setPref', (_e, k, v) => {
   if (k === 'widget') setWidget(!!v);
   else if (k === 'widgetTop') { prefs.widgetTop = !!v; savePrefs(); applyWidget(); }
@@ -168,7 +172,7 @@ ipcMain.on('usage', async (_e, d) => {
     if (!prefs.usageSeen || prefs.usageSeen.day !== today) prefs.usageSeen = { day: today, keys: [] };
     const seen = new Set(prefs.usageSeen.keys);
     const keys = [];
-    const os = WIN ? 'win' : 'mac';
+    const os = STORE ? 'store' : WIN ? 'win' : 'mac';
     if (prefs.usageDay !== today) keys.push('thorsport_' + os + '_opens_' + today, 'thorsport_' + os + '_v_' + ckey(app.getVersion()));
     for (const f of (d.favs || []).slice(0, 100)) keys.push('thorsport_fav_' + ckey(f));
     for (const g of (d.hiddenSports || []).slice(0, 10)) keys.push('thorsport_off_' + ckey(g));
@@ -192,6 +196,7 @@ process.on('uncaughtException', (e) => { try { dialog.showErrorBox('ThorSport hi
 // Updates: each build publishes latest.json ({ version }) on the mac-latest / win-latest release; a higher version than ours = an update.
 const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 ipcMain.handle('checkUpdate', async () => {
+  if (STORE) return { latest: true };   // Store policy: updates come from the Microsoft Store
   const res = await fetch('https://api.github.com/repos/CHINW3/ThorSport/releases/tags/' + (WIN ? 'win' : 'mac') + '-latest', { headers: { 'User-Agent': UA, Accept: 'application/vnd.github+json' } });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const rel = await res.json(), arch = process.arch === 'arm64' ? 'arm64' : 'x64', assets = rel.assets || [];
@@ -209,6 +214,7 @@ ipcMain.handle('checkUpdate', async () => {
 
 // Update in place: download the .zip, unpack it next to the app, swap the two once this app has quit, open the new one.
 ipcMain.handle('installUpdate', async (e, zipUrl) => {
+  if (STORE) throw new Error('updates come from the Microsoft Store');
   if (WIN) return installWin(e, zipUrl);
   const fs = require('fs'), os = require('os'), { execFileSync, spawn } = require('child_process');
   const bundle = path.resolve(app.getPath('exe'), '../../..');            // .../ThorSport.app
