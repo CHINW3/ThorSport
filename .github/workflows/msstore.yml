@@ -3,6 +3,11 @@ name: Build Microsoft Store package
 on:
   push:
   workflow_dispatch:
+    inputs:
+      test:
+        description: 'Test build with a dummy identity (cannot be uploaded to the Store)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,6 +35,7 @@ jobs:
           node-version: '22'
 
       - name: Check the Store identity is filled in
+        if: ${{ !inputs.test }}
         working-directory: mac
         run: |
           if grep -q 'TODO-from-Partner-Center' package.json; then
@@ -43,7 +49,9 @@ jobs:
           echo "{\"built\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > build.json
           echo '{"store": true}' > store.json
           npm install
-          npx electron-builder --win appx --x64 --arm64 --publish never -c.directories.buildResources=appx-assets
+          EXTRA=""
+          if [ "${{ inputs.test }}" = "true" ]; then EXTRA="-c.appx.identityName=ThorSport.Test -c.appx.publisher=CN=ThorSportTest -c.appx.publisherDisplayName=ThorSportTest"; fi
+          npx electron-builder --win appx --x64 --arm64 --publish never -c.directories.buildResources=appx-assets $EXTRA
           mkdir -p out
           cp dist/*.appx out/
           ls -la out
