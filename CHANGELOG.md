@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.81
+- **Off-season:** a league that's on break now says so, with its next game day (e.g. "MLB · off-season · next games Fri, Feb 19") instead of "No games".
+- **My teams, next games:** on a day your teams don't play, My teams shows when they play next (e.g. "Next: EDM @ MTL · Tue 7:30 PM").
+- **Rugby in the first-run setup:** pick or skip rugby with the other sports (the sports grid is now 6 wide).
+- **What's new:** after an update, a short line says what changed.
+- **Data sources:** Settings → App lists where the scores come from (not affiliated with any league or team).
+
 ## 3.80
 - **🏉 Rugby!** A new RUGBY folder in the league menu (after Soccer): Six Nations, The Rugby Championship, Rugby World Cup, Premiership, Top 14, United Rugby Championship, Super Rugby Pacific, test matches and the NRL. Live scores, standings (played, won, drawn, lost, points difference, bonus points, points) and favourite teams. Hide the leagues you don't want in Settings → Games → Leagues → Rugby.
 
