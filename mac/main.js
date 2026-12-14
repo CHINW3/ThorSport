@@ -77,13 +77,13 @@ function setMenubar(on) {
   prefs.menubar = on; savePrefs();
   if (on && !tray) {
     const img = nativeImage.createFromPath(path.join(__dirname, 'renderer', 'icon.png')).resize({ width: 16, height: 16 });
-    tray = new Tray(img); tray.setToolTip('ThorSport'); setTrayText('ThorSport');
+    tray = new Tray(img); tray.setToolTip('ThorSport'); setTrayText(lastTitle);
     if (WIN) tray.on('click', () => createWindow());   // Windows: left click opens, right click shows the menu
     updateTrayMenu();
   } else if (!on && tray) { tray.destroy(); tray = null; }
 }
 // macOS shows text next to the menu bar icon; a Windows tray icon has no text, so the score goes in its tooltip (and the menu)
-function setTrayText(t) { if (!tray) return; if (WIN) tray.setToolTip(t.slice(0, 127)); else tray.setTitle(' ' + t); }
+function setTrayText(t) { if (!tray) return; if (WIN) tray.setToolTip((t || 'ThorSport').slice(0, 127)); else tray.setTitle(t ? ' ' + t : ''); }   // mac: no game = just the icon
 function updateTrayMenu() {
   if (!tray) return;
   const items = trayGames.length ? trayGames.map((g) => ({ label: g, enabled: false })) : [{ label: 'No games for your teams today', enabled: false }];
@@ -99,7 +99,7 @@ function setQuiet(on) {
   if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('quiet', on);
 }
 // a goal for a starred team: the menu bar score flashes for a few seconds (works even when the window is hidden)
-let flashTimer = null, lastTitle = 'ThorSport';
+let flashTimer = null, lastTitle = '';
 ipcMain.on('goalFlash', (_e, text) => {
   if (WIN) {
     // Windows: the taskbar button flashes orange, and the tray shows a balloon (a Windows notification) when it is on
@@ -118,7 +118,7 @@ ipcMain.on('goalFlash', (_e, text) => {
 // the widget page sends { title, lines } after each refresh
 ipcMain.on('tray', (_e, d) => {
   trayGames = (d && d.lines) || [];
-  lastTitle = (d && d.title) || 'ThorSport';
+  lastTitle = (d && typeof d.title === 'string') ? d.title : '';
   if (tray) { if (!flashTimer) setTrayText(lastTitle); updateTrayMenu(); }
 });
 ipcMain.handle('prefs', () => prefs);

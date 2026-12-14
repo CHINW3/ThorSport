@@ -107,7 +107,7 @@
   function celebrate(lg, g, s) {
     const score = g.away.abbr + ' ' + g.away.score + '–' + g.home.score + ' ' + g.home.abbr;
     const style = state.quiet ? 'quiet' : state.alertStyle;
-    if (window.api.goalFlash) window.api.goalFlash(s.abbr + ' ' + T('GOAL!') + ' ' + score);
+    if (window.api.goalFlash) window.api.goalFlash(s.abbr + ' ' + T('GOAL!'));   // short: the menu bar has little room
     if (style === 'quiet') return;
     horn(lg, s.abbr);
     if (style === 'full' && document.hasFocus()) goalOverlay(lg, g, s);

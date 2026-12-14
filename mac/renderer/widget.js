@@ -31,7 +31,10 @@
     if (!window.api.tray) return;
     const g = games[0];
     const icon = (lg) => ({ Hockey: '🏒', Basketball: '🏀', Football: '🏈', Baseball: '⚾', Soccer: '⚽', Cricket: '🏏', Esports: '🎮' }[lg.group] || '');
-    window.api.tray({ title: g ? icon(g.lg) + ' ' + line(g) : 'ThorSport', lines: games.map((x) => icon(x.lg) + ' ' + line(x)) });
+    // menu bar: as short as possible, or macOS hides it when the bar is full (next to the notch). The menu keeps the full lines.
+    const t = (ms) => new Date(ms).toLocaleTimeString(T.lang(), { hour: 'numeric', minute: '2-digit' });
+    const short = !g ? '' : g.state === 'pre' ? (g.mine ? g.mine.abbr : g.home.abbr) + ' ' + t(g.startMs) : g.away.abbr + ' ' + g.away.score + '–' + g.home.score + ' ' + g.home.abbr;
+    window.api.tray({ title: short, lines: games.map((x) => icon(x.lg) + ' ' + line(x)) });
   }
   function logo(s) { return s.logo ? '<img src="' + esc(s.logo) + '" alt="" referrerpolicy="no-referrer">' : '<i>' + esc(String(s.abbr).slice(0, 3)) + '</i>'; }
   function draw() {
