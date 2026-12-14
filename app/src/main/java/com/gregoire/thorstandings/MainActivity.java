@@ -344,6 +344,11 @@ public class MainActivity extends Activity implements ThorView.Listener {
         loadFromCache();
         view.setFavKeys(new HashSet<>(favKeys));
         view.setCompanion(companion);
+        String ver = Updater.currentVersion(this);   // first start of a new version: one line about what changed
+        if (prefs.getBoolean("onboarded", false) && !ver.equals(prefs.getString("seenVersion", ""))) {
+            main.postDelayed(() -> view.banner(t("Updated to ", "Mise à jour ") + ver + t(" · off-season dates, your teams' next games, rugby in setup", " · dates hors saison, prochains matchs de tes équipes, rugby dans l'accueil"), 0xFF34C759), 2500);
+        }
+        prefs.edit().putString("seenVersion", ver).apply();
         if (!prefs.getBoolean("onboarded", false)) {
             if (!favKeys.isEmpty()) prefs.edit().putBoolean("onboarded", true).apply();   // already has teams (older version)
             else main.postDelayed(() -> view.openWelcome(onboardLeagues()), 600);
@@ -774,6 +779,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
             case 4: return 7;
             case 5: return 6;
             case 6: return 0;
+            case 7: return 10;   // RUGBY
             default: break;
         }
         if (l.path.startsWith("racing") || l.path.startsWith("golf")) return 5;
@@ -1205,6 +1211,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
         it.add(item(5, t("App update", "Mise à jour"), updateLabel(), ThorView.SET_UPDATE, t("Check GitHub for a new version", "Cherche une nouvelle version sur GitHub")));
         it.add(item(5, t("Anonymous usage count", "Compte d'usage anonyme"), onOff(usagePing), ThorView.SET_USAGE_PING, t("Once a day, just a number (no account, no data)", "Une fois par jour, juste un nombre (aucun compte, aucune donnée)")));
         it.add(item(5, t("Help / tips", "Aide / astuces"), "?", ThorView.SET_HELP, t("Controls and handy tricks", "Commandes et astuces")));
+        it.add(item(5, t("Data sources", "Sources des données"), "", -1, t("Scores: ESPN, NHL, MLB, HockeyTech, bo3.gg, LoL Esports, Jolpica F1, OpenDota, Polymarket. Not affiliated with any league or team.", "Scores : ESPN, LNH, MLB, HockeyTech, bo3.gg, LoL Esports, Jolpica F1, OpenDota, Polymarket. Aucun lien avec les ligues ou les équipes.")));
         it.add(item(5, t("Field demos", "Démos de terrain"), "›", ThorView.SET_OPEN_PAGE + 8, t("Preview the baseball, football and hockey views", "Aperçu des vues baseball, football et hockey")));
         boolean armed = System.currentTimeMillis() - resetArmedAt < 4000;
         it.add(item(5, t("Clear MY TEAMS", "Vider MES ÉQUIPES") + " (" + favKeys.size() + ")", armed ? t("TAP AGAIN", "TOUCHEZ ENCORE") : t("CLEAR", "VIDER"), ThorView.SET_RESET,
@@ -1832,6 +1839,30 @@ public class MainActivity extends Activity implements ThorView.Listener {
 
     // ------------------------------------------------------------------ data
     /** One league's scores, plus goal scorers and Polymarket odds. MY TEAMS = every league with a favorite. */
+    // ---- My teams on a day without games: "Next: EDM @ MTL · Mon 7:30 PM   ·   NE @ BUF · Sun 1:00 PM"
+    private String nextNote; private long nextNoteAt;
+    private String nextGamesNote() {
+        if (nextNote != null && System.currentTimeMillis() - nextNoteAt < 30 * 60_000L) return nextNote;
+        List<String> found = new ArrayList<>();
+        int asked = 0;
+        for (String k : favKeys) {
+            if (asked >= 6) break;
+            int bar = k.indexOf('|');
+            if (bar < 0) continue;
+            Espn.League l = null;
+            for (Espn.League x : Espn.LEAGUES) if (x.path.equals(k.substring(0, bar))) l = x;
+            if (l == null || Pwhl.is(l) || Esports.is(l) || LoL.is(l) || Cricket.is(l) || l.path.startsWith("racing") || l.path.startsWith("golf")) continue;
+            asked++;
+            String n = Espn.nextGame(l, k.substring(bar + 1));
+            if (n != null && !found.contains(n)) found.add(n);   // two of your teams in the same game: once
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int q = 0; q < Math.min(3, found.size()); q++) sb.append(q == 0 ? "" : "   ·   ").append(found.get(q));
+        nextNote = found.isEmpty() ? null : t("Next: ", "Prochain : ") + sb;
+        nextNoteAt = System.currentTimeMillis();
+        return nextNote;
+    }
+
     private Model.Scoreboard fetchScores(Espn.League lg, String date, boolean fromCache) throws Exception {
         if (LoL.is(lg)) {
             Model.Scoreboard sb = LoL.scores(date, fromCache);
@@ -1870,6 +1901,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
             int ra = Espn.rank(a), rb = Espn.rank(b);
             return ra != rb ? ra - rb : Long.compare(a.startMs, b.startMs);
         });
+        if (all.games.isEmpty() && date == null && !fromCache) all.note = nextGamesNote();   // no game today: when your teams play next
         return all;
     }
 
@@ -2016,7 +2048,8 @@ public class MainActivity extends Activity implements ThorView.Listener {
             all(v -> v.setGames(sbx.games));
             final long dueAt = due.at;
             all(v -> v.setUpdatedAt(dueAt));
-            all(v -> v.setMessage(null));
+            final String note = games.games.isEmpty() ? games.note : null;
+            all(v -> v.setMessage(note));   // off-season / your teams' next games instead of a bare "No games"
             updateLeds();
             if (ledsAvailable && ledsOn) Leds.reassert();   // in case the Thor put its own colors back
             applyKeepScreen();

@@ -490,10 +490,13 @@ public class ThorView extends View {
 
     /** D-pad / stick. */
     public boolean controllerMove(int dx, int dy) {
-        if (welcomeOpen) {   // language (2), sports (10, 5 per row), then NEXT
-            int n = WELCOME_GROUPS.length + 3;
-            selWelcome = Math.max(0, Math.min(n - 1, dx != 0 ? selWelcome + dx : dy > 0 ? (selWelcome < 2 ? 2 + selWelcome : selWelcome + 5 >= n - 1 ? n - 1 : selWelcome + 5)
-                : selWelcome == n - 1 ? n - 2 : selWelcome >= 7 ? selWelcome - 5 : selWelcome >= 2 ? selWelcome - 2 : selWelcome));
+        if (welcomeOpen) {   // language (2), sports (WELCOME_COLS per row), then NEXT
+            int n = WELCOME_GROUPS.length + 3, C = WELCOME_COLS, last = n - 1;
+            int s = selWelcome;
+            if (dx != 0) s += dx;
+            else if (dy > 0) s = s < 2 ? 2 + s : s == last ? last : (s + C >= last ? last : s + C);
+            else if (dy < 0) s = s == last ? last - 1 : s >= 2 + C ? s - C : s >= 2 ? Math.min(1, s - 2) : s;
+            selWelcome = Math.max(0, Math.min(last, s));
             invalidate();
             return true;
         }
@@ -2337,8 +2340,9 @@ public class ThorView extends View {
     public boolean onboardingOpen() { return onboardOpen || welcomeOpen; }
 
     // ---- first start: step 1 (language + sports you follow), then the team picker
+    static final int WELCOME_COLS = 6;   // 11 sports: 6 + 5
     static final String[][] WELCOME_GROUPS = {{"HOCKEY", "HOCKEY"}, {"BASKETBALL", "BASKET"}, {"FOOTBALL", "FOOTBALL"}, {"BASEBALL", "BASEBALL"},
-        {"SOCCER", "SOCCER"}, {"RACING · GOLF", "COURSE · GOLF"}, {"ESPORTS", "ESPORTS"}, {"CRICKET", "CRICKET"}, {"COLLEGE", "UNIVERSITAIRE"}, {"INTERNATIONAL", "INTERNATIONAL"}};
+        {"SOCCER", "SOCCER"}, {"RACING · GOLF", "COURSE · GOLF"}, {"ESPORTS", "ESPORTS"}, {"CRICKET", "CRICKET"}, {"COLLEGE", "UNIVERSITAIRE"}, {"INTERNATIONAL", "INTERNATIONAL"}, {"RUGBY", "RUGBY"}};
     private boolean welcomeOpen;
     private int selWelcome;
     private final boolean[] welcomeOff = new boolean[WELCOME_GROUPS.length];
@@ -2385,7 +2389,7 @@ public class ThorView extends View {
         }
         // sports
         text(c, tr("SPORTS  (tap to switch off the ones you don't follow)", "SPORTS  (touche pour cacher ceux que tu ne suis pas)"), gap, h * 0.46f, h * 0.028f, tfBlack, MUTED, Paint.Align.LEFT, w - gap * 2);
-        int cols = 5, n = WELCOME_GROUPS.length;
+        int cols = WELCOME_COLS, n = WELCOME_GROUPS.length;
         float cw = (w - gap * 2 - gap * 0.4f * (cols - 1)) / cols, ch = h * 0.115f, sy = h * 0.5f;
         for (int i = 0; i < n; i++) {
             int col = i % cols, row = i / cols;

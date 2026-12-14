@@ -390,6 +390,40 @@ public final class Espn {
         } catch (Exception e) { return false; }
     }
 
+    /** "MLB · off-season · next games Thu, Feb 19" from the day ESPN jumped to. */
+    static String offSeasonNote(League lg, JSONObject root) {
+        try {
+            String d = root.optJSONObject("day").optString("date", "");
+            SimpleDateFormat in = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            in.setTimeZone(TimeZone.getTimeZone("UTC"));
+            Date when = in.parse(d.substring(0, 10));
+            boolean fr = ThorView.fr;
+            String day = new SimpleDateFormat(fr ? "EEE d MMM" : "EEE, MMM d", fr ? Locale.FRENCH : Locale.US).format(when);
+            return lg.label + (fr ? " · hors saison · prochains matchs " : " · off-season · next games ") + day;
+        } catch (Exception e) { return null; }
+    }
+
+    /** Next game of one team (ESPN team schedule), e.g. "EDM @ MTL · Mon 7:30 PM"; null if none / not an ESPN league. */
+    static String nextGame(League lg, String abbr) {
+        try {
+            JSONObject root = new JSONObject(get("https://site.api.espn.com/apis/site/v2/sports/" + lg.path + "/teams/" + abbr + "/schedule"));
+            JSONArray ev = root.optJSONArray("events");
+            SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'", Locale.US);
+            iso.setTimeZone(TimeZone.getTimeZone("UTC"));
+            long now = System.currentTimeMillis();
+            for (int i = 0; ev != null && i < ev.length(); i++) {
+                JSONObject e = ev.optJSONObject(i);
+                if (e == null) continue;
+                long t = iso.parse(e.optString("date")).getTime();
+                if (t < now - 3 * 3600_000L) continue;
+                boolean fr = ThorView.fr;
+                String when = new SimpleDateFormat(fr ? "EEE d MMM HH:mm" : "EEE, MMM d h:mm a", fr ? Locale.FRENCH : Locale.US).format(new Date(t));
+                return e.optString("shortName", abbr) + " · " + when;
+            }
+        } catch (Exception ignored) { }
+        return null;
+    }
+
     /** date = "yyyyMMdd" or null for today. */
     public static Model.Scoreboard scores(League lg, String date, boolean fromCache) throws Exception {
         if (Pwhl.is(lg)) return Pwhl.scores(lg, date, fromCache);
@@ -406,7 +440,7 @@ public final class Espn {
 
         JSONArray events = root.optJSONArray("events");
         if (events == null) return sb;
-        if (date == null && farDay(root)) return sb;   // off-season: asked for today, ESPN jumps to its next game day (MLB in November -> spring training in February)
+        if (date == null && farDay(root)) { sb.note = offSeasonNote(lg, root); return sb; }   // off-season: asked for today, ESPN jumps to its next game day (MLB in November -> spring training in February)
         String sport = lg.path.split("/")[0];
         if ("racing".equals(sport)) { racing(events, sb); for (Model.Game g : sb.games) g.league = lg.path; return sb; }
 

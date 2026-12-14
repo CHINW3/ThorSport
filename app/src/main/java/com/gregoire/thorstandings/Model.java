@@ -111,5 +111,6 @@ public final class Model {
     public static class Scoreboard {
         public final List<Game> games = new ArrayList<>();
         public String leagueLogo;
+        public String note;   // shown when there are no games: off-season / your teams' next games
     }
 }
