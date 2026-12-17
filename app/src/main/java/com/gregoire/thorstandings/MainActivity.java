@@ -346,7 +346,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
         view.setCompanion(companion);
         String ver = Updater.currentVersion(this);   // first start of a new version: one line about what changed
         if (prefs.getBoolean("onboarded", false) && !ver.equals(prefs.getString("seenVersion", ""))) {
-            main.postDelayed(() -> view.banner(t("Updated to ", "Mise à jour ") + ver + t(" · off-season dates, your teams' next games, rugby in setup", " · dates hors saison, prochains matchs de tes équipes, rugby dans l'accueil"), 0xFF34C759), 2500);
+            main.postDelayed(() -> view.banner(t("Updated to ", "Mise à jour ") + ver + t(" · rugby tries, lead alerts, game day, last results", " · essais au rugby, alertes de devance, jour de match, derniers résultats"), 0xFF34C759), 2500);
         }
         prefs.edit().putString("seenVersion", ver).apply();
         if (!prefs.getBoolean("onboarded", false)) {
@@ -785,7 +785,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
         if (l.path.startsWith("racing") || l.path.startsWith("golf")) return 5;
         if (l.path.startsWith("hockey/")) return 0;
         if (l.path.startsWith("basketball/")) return 1;
-        if (l.path.startsWith("football/")) return 2;
+        if (l.path.startsWith("football/") || l.path.startsWith("australian-football")) return 2;
         if (l.path.startsWith("baseball/")) return 3;
         return -1;
     }
@@ -1070,6 +1070,19 @@ public class MainActivity extends Activity implements ThorView.Listener {
             if (!g.isLive() || !g.involves(favorites) || !syncPrompted.add(g.id)) continue;
             final String txt = t("Watching ", "Tu regardes ") + g.away.abbr + "–" + g.home.abbr + t(" on TV? Tap to sync", " à la télé? Touche pour synchroniser");
             view.showSyncPrompt(txt);
+            return;
+        }
+    }
+
+    // ---- Game day: the first time the app shows today's games, one line if your teams play today
+    private void maybeGameDay(List<Model.Game> games) {
+        String today = new java.text.SimpleDateFormat("yyyyMMdd", Locale.US).format(new java.util.Date());
+        if (today.equals(prefs.getString("gameDayShown", "")) || favorites.isEmpty()) return;
+        for (Model.Game g : games) {
+            if (!g.involves(favorites) || !"pre".equals(g.state) || g.startMs <= 0 || !android.text.format.DateUtils.isToday(g.startMs)) continue;
+            prefs.edit().putString("gameDayShown", today).apply();
+            String when = android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(g.startMs));
+            all(v -> v.banner(t("GAME DAY! ", "JOUR DE MATCH! ") + g.away.abbr + " @ " + g.home.abbr + " · " + when, 0xFF34C759));
             return;
         }
     }
@@ -1858,7 +1871,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
         }
         StringBuilder sb = new StringBuilder();
         for (int q = 0; q < Math.min(3, found.size()); q++) sb.append(q == 0 ? "" : "   ·   ").append(found.get(q));
-        nextNote = found.isEmpty() ? null : t("Next: ", "Prochain : ") + sb;
+        nextNote = found.isEmpty() ? null : sb.toString();
         nextNoteAt = System.currentTimeMillis();
         return nextNote;
     }
@@ -2043,6 +2056,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
             if (due.day == 0) checkEvents(games.games, lg);
             lastGames = games.games;
             maybeSyncPrompt(games.games);
+            if (due.day == 0) maybeGameDay(games.games);
             syncClocks(games.games);
             rememberColors(games.games);
             all(v -> v.setGames(sbx.games));
@@ -2206,6 +2220,11 @@ public class MainActivity extends Activity implements ThorView.Listener {
                         boolean comeback = wdf != null && wdf[won == g.away ? 0 : 1] >= 2 && !"basketball".equals(g.sport);
                         goalAlert(g, won, comeback ? t("COMEBACK WIN!", "VICTOIRE DE REMONTÉE!") : shutout ? t("SHUTOUT!", "BLANCHISSAGE!") : t("VICTORY!", "VICTOIRE!"), 0xFFFFC400);   // gold lights
                         if (g.series != null && !g.series.isEmpty()) all(v -> v.banner(t("SERIES · ", "SÉRIE · ") + g.series.toUpperCase(Locale.US), 0xFFFFC400));
+                    } else if (won != null && mine && !g.solo()) {   // your team lost: a calm line with the final score
+                        Model.Side lost = won == g.away ? g.home : g.away;
+                        if (favorites.contains(lost.abbr))
+                            all(v -> v.banner(t("FINAL · ", "FINAL · ") + g.away.abbr + " " + g.away.score + " – " + g.home.score + " " + g.home.abbr
+                                + t(" · " + lost.abbr + " lost", " · défaite de " + lost.abbr), 0xFF8A8F99));
                     } else if (extraAlerts) {   // a final that isn't your team's win: only with Extra alerts
                         all(v -> v.banner(t("FINAL · ", "FINAL · ") + g.away.abbr + " " + g.away.score + " – " + g.home.score + " " + g.home.abbr
                             + (shutout ? t(" · SHUTOUT", " · BLANCHISSAGE") : "") + starOfGame(g), 0xFFFFB524));
@@ -2303,8 +2322,17 @@ public class MainActivity extends Activity implements ThorView.Listener {
             }
             return;
         }
-        String word = scoreWord(celebrateGame, celebrateDelta);
-        if (word == null) return;
+        String word0 = scoreWord(celebrateGame, celebrateDelta);
+        if (word0 == null) return;
+        String lead = null;
+        if (("hockey".equals(celebrateGame.sport) || "soccer".equals(celebrateGame.sport)) && favorites.contains(celebrateSide.abbr)
+                && !word0.startsWith("OT") && !word0.contains("PROLONGATION")) {
+            Model.Side opp = celebrateSide == celebrateGame.away ? celebrateGame.home : celebrateGame.away;
+            int now = celebrateSide.scoreInt(), before = now - celebrateDelta, them = opp.scoreInt();
+            if (before <= them && now > them) lead = celebrateSide.abbr + t(" TAKES THE LEAD!", " PREND LES DEVANTS!");   // your team goes ahead
+            else if (before < them && now == them) lead = celebrateSide.abbr + t(" TIES IT!", " ÉGALISE!");                // your team comes back level
+        }
+        final String word = lead != null ? lead : word0;
 
         // Who gets the party (horn, goal screen, lights):
         //  · game without your teams: both teams' goals
@@ -2540,6 +2568,19 @@ public class MainActivity extends Activity implements ThorView.Listener {
                 if (ThorView.isHomeRunPlay(g.lastPlay)) return ThorView.homeRunWord(delta);
                 return delta == 1 ? ThorView.tr("RUN!", "POINT!") : delta + ThorView.tr(" RUNS!", " POINTS!");
             case "esports": return ThorView.tr("GAME WON!", "PARTIE GAGNÉE!");
+            case "rugby":   // union: try 5, converted try 7, conversion 2, penalty or drop goal 3
+                if (delta >= 7) return ThorView.tr("CONVERTED TRY!", "ESSAI TRANSFORMÉ!");
+                if (delta >= 5) return ThorView.tr("TRY!", "ESSAI!");
+                if (delta == 3) return ThorView.tr("PENALTY!", "PÉNALITÉ!");
+                if (delta == 2) return ThorView.tr("CONVERSION!", "TRANSFORMATION!");
+                return null;
+            case "australian-football":   // AFL: a goal is 6, a behind (1) happens too often to celebrate
+                return delta >= 6 ? ThorView.tr("GOAL!", "BUT!") : null;
+            case "rugby-league":   // league (NRL): try 4, goal 2, field goal 1
+                if (delta >= 6) return ThorView.tr("CONVERTED TRY!", "ESSAI TRANSFORMÉ!");
+                if (delta >= 4) return ThorView.tr("TRY!", "ESSAI!");
+                if (delta == 2) return ThorView.tr("GOAL!", "BUT!");
+                return ThorView.tr("FIELD GOAL!", "DROP!");
             default: return null;
         }
     }

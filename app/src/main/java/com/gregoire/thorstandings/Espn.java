@@ -153,6 +153,9 @@ public final class Espn {
         new League("SUPER RUGBY", "rugby/242041", new String[]{"GP", "W", "D", "L", "PD", "BP", "PTS"}, new String[]{"gamesPlayed", "gamesWon", "gamesDrawn", "gamesLost", "pointsDifference", "bonusPoints", "points"}, "points", "pointsDifference").zones(6, 0, 0),
         new League("RUGBY TESTS", "rugby/289234", new String[0], new String[0], "", ""),
         new League("NRL", "rugby-league/3", new String[]{"GP", "W", "D", "L", "PD", "BP", "PTS"}, new String[]{"gamesPlayed", "gamesWon", "gamesDrawn", "gamesLost", "pointsDifference", "bonusPoints", "points"}, "points", "pointsDifference").zones(8, 0, 0),
+        // AFL (Australian rules football): the ladder is sorted by points, then percentage
+        new League("AFL", "australian-football/afl",
+            new String[]{"P", "W", "L", "D", "%", "PTS"}, new String[]{"gamesPlayed", "wins", "losses", "ties", "percentage", "points"}, "points", "percentage").zones(8, 0, 0),
     };
 
     /** Olympic hockey (IIHF 3-2-1-0 points). ESPN gives no "wins": standings() works it out. */
@@ -403,7 +406,7 @@ public final class Espn {
         } catch (Exception e) { return null; }
     }
 
-    /** Next game of one team (ESPN team schedule), e.g. "EDM @ MTL · Mon 7:30 PM"; null if none / not an ESPN league. */
+    /** One team's last result and next game (ESPN team schedule), e.g. "MTL: W 4–2 vs EDM · next BOS @ MTL Sat 7:00 PM (in 5 h)". */
     static String nextGame(League lg, String abbr) {
         try {
             JSONObject root = new JSONObject(get("https://site.api.espn.com/apis/site/v2/sports/" + lg.path + "/teams/" + abbr + "/schedule"));
@@ -411,17 +414,46 @@ public final class Espn {
             SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'", Locale.US);
             iso.setTimeZone(TimeZone.getTimeZone("UTC"));
             long now = System.currentTimeMillis();
+            boolean fr = ThorView.fr;
+            String last = null, next = null;
             for (int i = 0; ev != null && i < ev.length(); i++) {
                 JSONObject e = ev.optJSONObject(i);
                 if (e == null) continue;
                 long t = iso.parse(e.optString("date")).getTime();
-                if (t < now - 3 * 3600_000L) continue;
-                boolean fr = ThorView.fr;
-                String when = new SimpleDateFormat(fr ? "EEE d MMM HH:mm" : "EEE, MMM d h:mm a", fr ? Locale.FRENCH : Locale.US).format(new Date(t));
-                return e.optString("shortName", abbr) + " · " + when;
+                JSONObject comp = e.optJSONArray("competitions") == null ? null : e.optJSONArray("competitions").optJSONObject(0);
+                JSONObject st = comp == null ? null : comp.optJSONObject("status");
+                boolean done = st != null && st.optJSONObject("type") != null && st.optJSONObject("type").optBoolean("completed", false);
+                if (done && comp != null) {   // keep the most recent result
+                    JSONArray cs = comp.optJSONArray("competitors");
+                    JSONObject me = null, them = null;
+                    for (int k = 0; cs != null && k < cs.length(); k++) {
+                        JSONObject c = cs.optJSONObject(k);
+                        JSONObject tm = c == null ? null : c.optJSONObject("team");
+                        if (tm != null && abbr.equalsIgnoreCase(tm.optString("abbreviation"))) me = c; else them = c;
+                    }
+                    if (me != null && them != null) {
+                        String ms = score(me), ts = score(them);
+                        boolean win = me.optBoolean("winner", false), tie = !win && !them.optBoolean("winner", false);
+                        last = abbr + ": " + (win ? (fr ? "V " : "W ") : tie ? (fr ? "N " : "T ") : (fr ? "D " : "L ")) + ms + "–" + ts
+                            + (fr ? " contre " : " vs ") + them.optJSONObject("team").optString("abbreviation", "");
+                    }
+                } else if (next == null && t > now - 3 * 3600_000L) {
+                    String when = new SimpleDateFormat(fr ? "EEE d MMM HH:mm" : "EEE, MMM d h:mm a", fr ? Locale.FRENCH : Locale.US).format(new Date(t));
+                    long in = t - now;
+                    String cd = in > 0 && in < 24 * 3600_000L ? (fr ? " (dans " : " (in ") + (in >= 3600_000L ? in / 3600_000L + " h" : Math.max(1, in / 60_000L) + " min") + ")" : "";
+                    next = e.optString("shortName", abbr) + " · " + when + cd;
+                }
             }
+            if (last == null && next == null) return null;
+            return (last != null ? last : abbr) + (next != null ? (fr ? " · prochain " : " · next ") + next : "");
         } catch (Exception ignored) { }
         return null;
+    }
+
+    private static String score(JSONObject competitor) {
+        Object s = competitor.opt("score");
+        if (s instanceof JSONObject) return ((JSONObject) s).optString("displayValue", "");
+        return s == null ? "" : String.valueOf(s);
     }
 
     /** date = "yyyyMMdd" or null for today. */
