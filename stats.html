@@ -13,37 +13,51 @@ body { background: var(--bg); color: var(--text); font: 15px/1.45 Inter, -apple-
   background-image: radial-gradient(900px 500px at 15% -10%, rgba(255,181,36,.14), transparent 60%), radial-gradient(900px 500px at 100% 10%, rgba(10,132,255,.14), transparent 60%),
   linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
   background-size: auto, auto, 40px 40px, 40px 40px; }
-main { max-width: 960px; margin: 0 auto; }
+main { max-width: 1040px; margin: 0 auto; }
 header { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; flex-wrap: wrap; }
 h1 { font: 900 34px/1.1 Orbitron, Inter, sans-serif; letter-spacing: 1px; }
 h1 span { color: var(--amber); text-shadow: 0 0 18px rgba(255,181,36,.6); }
-.live { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 99px; background: rgba(255,69,58,.14); border: 1px solid rgba(255,69,58,.4); color: var(--red); font-weight: 800; font-size: 12px; letter-spacing: 1.5px; }
-.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); animation: pulse 1.4s infinite; }
-@keyframes pulse { 50% { opacity: .3; transform: scale(.7); } }
-.sub { color: var(--muted); margin: 6px 0 26px; font-size: 14px; } #status { color: var(--amber); }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
-.kpi { position: relative; overflow: hidden; border-radius: 16px; padding: 18px 20px 16px; background: linear-gradient(180deg, #121318, #0b0c10); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); animation: rise .5s both; }
-.kpi:nth-child(2) { animation-delay: .08s } .kpi:nth-child(3) { animation-delay: .16s } .kpi:nth-child(4) { animation-delay: .24s }
+.sub { color: var(--muted); margin: 6px 0 22px; font-size: 14px; } #status { color: var(--amber); }
+nav.jump { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+nav.jump a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: 1.2px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; }
+nav.jump a:hover { color: var(--text); border-color: rgba(255,255,255,.25); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.kpi { position: relative; overflow: hidden; border-radius: 16px; padding: 16px 20px 14px; background: linear-gradient(180deg, #121318, #0b0c10); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); animation: rise .5s both; }
 .kpi small { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 1.4px; white-space: nowrap; }
-.kpi b { display: block; margin-top: 6px; font: 900 44px/1 Orbitron, monospace; color: var(--amber); text-shadow: 0 0 22px rgba(255,181,36,.55); font-variant-numeric: tabular-nums; }
+.kpi b { display: block; margin-top: 6px; font: 900 40px/1 Orbitron, monospace; color: var(--amber); text-shadow: 0 0 22px rgba(255,181,36,.55); font-variant-numeric: tabular-nums; }
+.kpi em { display: block; font-style: normal; color: var(--muted); font-size: 12px; margin-top: 6px; min-height: 17px; }
+.kpi em .up { color: var(--a); font-weight: 800; } .kpi em .down { color: var(--red); font-weight: 800; }
+.kpi.dl b { color: #7fd0ff; text-shadow: 0 0 22px rgba(10,132,255,.55); }
 .kpi::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 2px, transparent 2px 4px); pointer-events: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
-section { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; margin-bottom: 18px; backdrop-filter: blur(10px); animation: rise .5s .2s both; }
-h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
-.chart { display: flex; align-items: flex-end; gap: 4px; height: 190px; padding-top: 10px; border-bottom: 1px solid var(--line); }
-.day { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; cursor: default; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; margin-bottom: 18px; backdrop-filter: blur(10px); animation: rise .5s .2s both; scroll-margin-top: 16px; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); }
+.head h2 { margin: 0; } section > h2 { margin-bottom: 16px; }
+.tabs { display: inline-flex; background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 99px; padding: 3px; }
+.tabs button { background: none; border: 0; color: var(--muted); font: 800 12px Inter, sans-serif; letter-spacing: 1px; padding: 6px 12px; border-radius: 99px; cursor: pointer; }
+.tabs button.on { background: var(--amber); color: #000; }
+.chartbox { position: relative; }
+.chart { display: flex; align-items: flex-end; gap: 3px; height: 200px; padding-top: 10px; border-bottom: 1px solid var(--line); }
+.day { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; cursor: default; min-width: 0; }
 .day i { display: block; transition: height .9s cubic-bezier(.2,.9,.3,1); }
-.day .a { background: linear-gradient(var(--a), #1f7a37); border-radius: 4px 4px 0 0; box-shadow: 0 0 12px rgba(52,199,89,.45); }
-.day .m { background: linear-gradient(var(--m), #0a4fa0); box-shadow: 0 0 12px rgba(10,132,255,.45); }
-.day .s { background: linear-gradient(var(--s), #6e2a96); border-radius: 4px 4px 0 0; box-shadow: 0 0 12px rgba(191,90,242,.45); }
-.day .w { background: linear-gradient(var(--w), #a35f00); border-radius: 4px 4px 0 0; box-shadow: 0 0 12px rgba(255,159,10,.45); }
+.day i:last-child { border-radius: 3px 3px 0 0; }
+.day .a { background: linear-gradient(var(--a), #1f7a37); box-shadow: 0 0 10px rgba(52,199,89,.4); }
+.day .m { background: linear-gradient(var(--m), #0a4fa0); box-shadow: 0 0 10px rgba(10,132,255,.4); }
+.day .s { background: linear-gradient(var(--s), #6e2a96); box-shadow: 0 0 10px rgba(191,90,242,.4); }
+.day .w { background: linear-gradient(var(--w), #a35f00); box-shadow: 0 0 10px rgba(255,159,10,.4); }
+.day.est i { opacity: .45; box-shadow: none; }
+
 .day:hover i { filter: brightness(1.35); }
-.day:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -6px); white-space: nowrap; background: #fff; color: #000; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 7px; z-index: 2; }
+.tip { position: absolute; z-index: 5; pointer-events: none; background: #fff; color: #000; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -100%); display: none; line-height: 1.4; }
+.tip b { font-weight: 900; }
+svg.avg { position: absolute; left: 0; right: 0; top: 10px; height: 190px; width: 100%; pointer-events: none; overflow: visible; }
 .axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
-.legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin-top: 10px; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 10px; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.legend .line { width: 16px; height: 0; border-top: 2px dashed var(--amber); border-radius: 0; vertical-align: 3px; }
 .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 12px; align-items: end; margin-bottom: 18px; }
 .pod { text-align: center; border-radius: 16px; padding: 16px 10px 14px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 35%, transparent), rgba(255,255,255,.02)); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); position: relative; }
-.pod img { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+.pod img { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); margin: 0 auto; }
 .pod.first { padding-top: 24px; } .pod.first img { width: 84px; height: 84px; }
 .pod .rank { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 13px; color: #000; }
 .pod b { display: block; margin-top: 6px; font-size: 15px; } .pod small { color: var(--muted); font-size: 12px; }
@@ -54,87 +68,307 @@ h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: u
 .rows .pos { color: var(--muted); font-weight: 800; font-size: 13px; text-align: right; }
 .rows .bar { height: 6px; border-radius: 3px; margin-top: 5px; background: var(--c, var(--m)); box-shadow: 0 0 10px color-mix(in srgb, var(--c, var(--m)) 60%, transparent); transition: width 1s cubic-bezier(.2,.9,.3,1); }
 .rows b { font: 800 16px Orbitron, monospace; font-variant-numeric: tabular-nums; } .rows small { color: var(--muted); }
+.rows .gain { color: var(--a); }
+.more { background: none; border: 1px solid var(--line); color: var(--muted); font: 800 12px Inter, sans-serif; letter-spacing: 1px; padding: 8px 14px; border-radius: 99px; cursor: pointer; margin-top: 12px; }
+.more:hover { color: var(--text); }
 .note { color: var(--muted); font-size: 13px; margin-top: 12px; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .grid2 section { margin-bottom: 0; }
-@media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } .podium { gap: 8px; } .pod { padding: 14px 4px 10px; } .pod img { width: 40px; height: 40px; } .pod.first img { width: 52px; height: 52px; } .pod b { font-size: 12px; } .pod small { font-size: 10px; } .pod .n { font-size: 18px; } .kpis { grid-template-columns: 1fr 1fr; } .kpi b { font-size: 32px; } h1 { font-size: 26px; } }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; } .grid2 section { margin-bottom: 0; }
+.wk7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 150px; }
+.wk7 div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 6px; }
+.wk7 i { display: block; width: 100%; border-radius: 6px 6px 0 0; background: linear-gradient(var(--amber), #9a6a10); box-shadow: 0 0 12px rgba(255,181,36,.35); transition: height .9s cubic-bezier(.2,.9,.3,1); }
+.wk7 i.top { background: linear-gradient(#ffe08a, var(--amber)); }
+.wk7 span { font-size: 12px; color: var(--muted); font-weight: 800; } .wk7 b { font: 800 13px Orbitron, monospace; }
+.split { display: flex; height: 18px; border-radius: 9px; overflow: hidden; margin: 6px 0 14px; background: rgba(255,255,255,.05); }
+.split i { display: block; height: 100%; transition: width 1s cubic-bezier(.2,.9,.3,1); }
+.facts { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; font-size: 14px; }
+.facts span { color: var(--muted); } .facts b { font: 800 15px Orbitron, monospace; text-align: right; font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; padding: 0 8px 8px; }
+td { padding: 7px 8px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+td.n, th.n { text-align: right; } td.n { font: 800 14px Orbitron, monospace; }
+td .bar { height: 5px; border-radius: 3px; background: var(--c); margin-top: 4px; box-shadow: 0 0 8px color-mix(in srgb, var(--c) 60%, transparent); }
+.tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 99px; margin-left: 6px; background: rgba(52,199,89,.15); color: var(--a); }
+.tablewrap { max-height: 420px; overflow: auto; }
+@media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } .podium { gap: 8px; } .pod { padding: 14px 4px 10px; } .pod img { width: 40px; height: 40px; } .pod.first img { width: 52px; height: 52px; } .pod b { font-size: 12px; } .pod small { font-size: 10px; } .pod .n { font-size: 18px; } .kpis { grid-template-columns: 1fr 1fr; } .kpi b { font-size: 30px; } h1 { font-size: 26px; } .chart { gap: 1px; } }
 .empty { color: var(--muted); font-size: 14px; padding: 10px 0; }
 </style>
 </head>
 <body>
 <main>
   <header><h1>THOR<span>SPORT</span> STATS</h1></header>
-  <p class="sub">Anonymous counts from the apps (once a day per user, nothing personal). <span id="status">Loading…</span></p>
+  <p class="sub">Anonymous counts from the apps (once a day per user, nothing personal) and GitHub downloads. <span id="status">Loading…</span></p>
+  <nav class="jump"><a href="#users">USERS</a><a href="#downloads">DOWNLOADS</a><a href="#teams">TEAMS</a><a href="#versions">VERSIONS</a></nav>
 
   <div class="kpis">
-    <div class="kpi"><small>TODAY</small><b id="k-today">–</b></div>
-    <div class="kpi"><small>7-DAY AVERAGE</small><b id="k-7">–</b></div>
-    <div class="kpi"><small>30-DAY AVERAGE</small><b id="k-30">–</b></div>
-    <div class="kpi"><small>BEST DAY</small><b id="k-best">–</b></div>
+    <div class="kpi"><small>YESTERDAY</small><b id="k-yday">–</b><em id="e-yday"></em></div>
+    <div class="kpi"><small>TODAY SO FAR</small><b id="k-today">–</b><em id="e-today"></em></div>
+    <div class="kpi"><small>7-DAY AVERAGE</small><b id="k-7">–</b><em id="e-7"></em></div>
+    <div class="kpi"><small>BEST DAY</small><b id="k-best">–</b><em id="e-best"></em></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi dl"><small>TOTAL DOWNLOADS</small><b id="k-dl">–</b><em id="e-dl"></em></div>
+    <div class="kpi dl"><small>ANDROID APK</small><b id="k-dla">–</b><em id="e-dla"></em></div>
+    <div class="kpi dl"><small>MAC</small><b id="k-dlm">–</b><em id="e-dlm"></em></div>
+    <div class="kpi dl"><small>WINDOWS</small><b id="k-dlw">–</b><em id="e-dlw"></em></div>
   </div>
 
-  <section>
-    <h2>Users per day</h2>
-    <div class="chart" id="chart"></div>
+  <section id="users">
+    <div class="head"><h2>Users per day</h2><div class="tabs" data-for="users"><button data-r="7">7D</button><button data-r="30" class="on">30D</button><button data-r="90">90D</button><button data-r="0">ALL</button></div></div>
+    <div class="chartbox"><div class="chart" id="chart"></div><svg class="avg" id="avg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div class="tip" id="tip"></div></div>
     <div class="axis" id="axis"></div>
-    <div class="legend"><span><i style="background:var(--a)"></i>Android (AYN Thor)</span><span><i style="background:var(--m)"></i>Mac</span><span><i style="background:var(--w)"></i>Windows</span><span><i style="background:var(--s)"></i>Microsoft Store</span></div>
+    <div class="legend"><span><i style="background:var(--a)"></i>Android (AYN Thor)</span><span><i style="background:var(--m)"></i>Mac</span><span><i style="background:var(--w)"></i>Windows</span><span><i style="background:var(--s)"></i>Microsoft Store</span><span><i class="line"></i>7-day average</span></div>
   </section>
 
-  <section>
-    <h2>Favourite teams</h2>
+  <div class="grid2">
+    <section>
+      <h2>Busiest days of the week</h2>
+      <div class="wk7" id="wk7"></div>
+      <p class="note">Average users on each weekday (full days only).</p>
+    </section>
+    <section>
+      <h2 id="splitTitle">Platforms</h2>
+      <div class="split" id="split"></div>
+      <div class="facts" id="facts"></div>
+    </section>
+  </div>
+
+  <section id="downloads">
+    <div class="head"><h2>Downloads per day</h2><div class="tabs" data-for="dl"><button data-r="30">30D</button><button data-r="0" class="on">ALL</button></div></div>
+    <div class="chartbox"><div class="chart" id="dlchart"></div><div class="tip" id="dltip"></div></div>
+    <div class="axis" id="dlaxis"></div>
+    <div class="legend"><span><i style="background:var(--a)"></i>Android APK</span><span><i style="background:var(--m)"></i>Mac</span><span><i style="background:var(--w)"></i>Windows</span><span><i style="background:rgba(255,255,255,.3)"></i>Faded = estimate</span></div>
+    <p class="note">GitHub only gives a total per release. Faded bars spread each release's downloads evenly over the days it was the newest one. Solid bars are real daily counts (saved every hour from now on).</p>
+  </section>
+
+  <div class="grid2">
+    <section>
+      <h2>Android releases</h2>
+      <div class="tablewrap"><table id="rels"></table></div>
+      <p class="note">Downloads include the in-app updater (it downloads the newest APK). Per day = downloads ÷ days it was the newest version.</p>
+    </section>
+    <section>
+      <h2>Mac &amp; Windows</h2>
+      <div class="facts" id="desk"></div>
+      <p class="note">On the Mac, the .dmg is a fresh install from the website and the .zip is the in-app update. Update checks = the apps asking GitHub "is there a new version?".</p>
+    </section>
+  </div>
+
+  <section id="teams">
+    <div class="head"><h2>Favourite teams</h2><div class="tabs" data-for="teams"><button data-r="all" class="on">ALL TIME</button><button data-r="trend">TRENDING</button></div></div>
     <div class="podium" id="podium"></div>
     <div class="rows" id="favs"></div>
+    <button class="more" id="favMore" hidden>SHOW ALL</button>
     <p class="note"><span id="teamsNote"></span> Each user who follows a team adds 1 per day they open the app, so a bigger number = more people and/or more often. Use it to rank teams, not as an exact head count.</p>
   </section>
 
   <div class="grid2">
-  <section>
-    <h2>Sports turned off</h2>
-    <div class="rows plain" id="off"></div>
-  </section>
-  <section>
-    <h2>Versions in use</h2>
-    <div class="rows plain" id="vers"></div>
-  </section>
+    <section>
+      <h2>Leagues followed</h2>
+      <div class="rows plain" id="leagues"></div>
+      <p class="note">All favourite-team counts of a league added up.</p>
+    </section>
+    <section>
+      <h2>Sports turned off</h2>
+      <div class="rows plain" id="off"></div>
+    </section>
   </div>
+
+  <section id="versions">
+    <div class="head"><h2 id="versTitle">Versions in use</h2><div class="tabs" data-for="vers"><button data-r="recent" class="on">RECENT</button><button data-r="all">ALL TIME</button></div></div>
+    <div class="rows plain" id="vers"></div>
+    <p class="note" id="versNote"></p>
+  </section>
 </main>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var DAY = 864e5;
+  var toDate = function (s) { return new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))); };
+  var key = function (t) { return new Date(t).toISOString().slice(0, 10).replace(/-/g, ''); };
+  var lab = function (s, wd) { return toDate(s).toLocaleDateString(undefined, wd ? { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
+  var fmt = function (n) { return Math.round(n).toLocaleString(); };
+  var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
   function count(id, to, dec) {   // the scoreboard numbers roll up
     var t0 = performance.now(), el = $(id);
-    (function f(t) { var k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toFixed(dec); if (k < 1) requestAnimationFrame(f); })(t0);
+    (function f(t) { var k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec }); if (k < 1) requestAnimationFrame(f); })(t0);
   }
+  function pct(now, then) { if (!then) return ''; var p = (now - then) / then * 100; return '<span class="' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p).toFixed(0) + '%</span>'; }
+  function tabs(name, cb) {
+    var box = document.querySelector('.tabs[data-for="' + name + '"]');
+    box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;
+      box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); cb(b.dataset.r); });
+    return box.querySelector('.on').dataset.r;
+  }
+  // stacked bar chart; rows = [{d, v: {a, m, w, s}, est, tip}]
+  function bars(chartId, axisId, tipId, rows, opt) {
+    var max = Math.max.apply(null, rows.map(function (x) { return x.v.a + x.v.m + x.v.w + x.v.s; }).concat(opt.line || [], [1]));
+    $(chartId).innerHTML = rows.map(function (x, i) {
+      var wd = toDate(x.d).getUTCDay();
+      return '<div class="day' + (x.est ? ' est' : '') + (wd === 0 || wd === 6 ? ' wk' : '') + '" data-i="' + i + '">' + ['s', 'w', 'm', 'a'].map(function (k) {
+        return x.v[k] ? '<i class="' + k + '" style="height:0" data-h="' + (x.v[k] / max * 100) + '"></i>' : ''; }).join('') + '</div>';
+    }).join('');
+    requestAnimationFrame(function () { $(chartId).querySelectorAll('.day i').forEach(function (b) { b.style.height = b.dataset.h + '%'; }); });
+    var n = rows.length, ticks = n <= 8 ? [0, n - 1] : [0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1];
+    $(axisId).innerHTML = ticks.filter(function (t, i, a) { return a.indexOf(t) === i; }).map(function (t) { return '<span>' + lab(rows[t].d) + '</span>'; }).join('');
+    if (opt.svg) {
+      var pts = (opt.line || []).map(function (y, i) { return y == null ? null : ((i + .5) / n * 100).toFixed(2) + ',' + (100 - y / max * 100).toFixed(2); });
+      var segs = [], cur = [];
+      pts.forEach(function (p) { if (p) cur.push(p); else if (cur.length) { segs.push(cur); cur = []; } }); if (cur.length) segs.push(cur);
+      $(opt.svg).innerHTML = segs.map(function (s) { return '<polyline points="' + s.join(' ') + '" fill="none" stroke="#FFB524" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px rgba(255,181,36,.7))"/>'; }).join('');
+    }
+    var tip = $(tipId), box = $(chartId);
+    box.onmousemove = function (e) { var d = e.target.closest('.day'); if (!d) { tip.style.display = 'none'; return; }
+      var r = rows[+d.dataset.i], br = box.getBoundingClientRect(), dr = d.getBoundingClientRect();
+      tip.innerHTML = r.tip; tip.style.display = 'block';
+      var x = dr.left - br.left + dr.width / 2, w = tip.offsetWidth; x = Math.max(w / 2, Math.min(br.width - w / 2, x));
+      tip.style.left = x + 'px'; tip.style.top = '4px'; };
+    box.onmouseleave = function () { tip.style.display = 'none'; };
+  }
+  function plain(list, label, n, color, right) { var m = Math.max(1, Math.max.apply(null, list.map(n).concat([1])));
+    return list.map(function (x) { return '<div class="r"><div>' + label(x) + '<div class="bar" style="width:' + (Math.max(0, n(x)) / m * 100) + '%;--c:' + color(x) + '"></div></div><b>' + (right ? right(x) : fmt(n(x))) + '</b></div>'; }).join(''); }
+  var vcolor = function (v) { return /^Mac/.test(v) ? '#0A84FF' : /^Windows/.test(v) ? '#FF9F0A' : /^Store/.test(v) ? '#BF5AF2' : '#34C759'; };
+
   // one file, made every hour by a GitHub job (tools/stats.py on the main branch): fast, and nothing for a blocker to stop
   fetch('stats.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
     $('status').textContent = 'Updated ' + new Date(d.updated).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' (every hour)';
-    // users per day: from the first day with data (at least 7 days), the last 30 at most
-    var days = d.days.slice(-30), sums = days.map(function (x) { return x.android + x.mac + (x.win || 0) + (x.store || 0); }), max = Math.max.apply(null, sums.concat([1]));
-    var first = sums.findIndex(function (n) { return n > 0; }); if (first < 0) first = days.length - 1;
-    var from = Math.min(first, days.length - 7), shown = days.slice(from);
-    var lab = function (s) { return new Date(s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6) + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
-    $('chart').innerHTML = shown.map(function (x) {
-      return '<div class="day" data-t="' + lab(x.d) + ': ' + x.android + ' Android, ' + x.mac + ' Mac, ' + (x.win || 0) + ' Windows, ' + (x.store || 0) + ' Store"><i class="s" style="height:0" data-h="' + ((x.store || 0) / max * 100) + '"></i><i class="w" style="height:0" data-h="' + ((x.win || 0) / max * 100) + '"></i><i class="m" style="height:0" data-h="' + (x.mac / max * 100) + '"></i><i class="a" style="height:0" data-h="' + (x.android / max * 100) + '"></i></div>';
+    var hist = d.history || [], rels = d.downloads || [];
+
+    // ---------- users ----------
+    var all = d.days.map(function (x) { return { d: x.d, v: { a: x.android || 0, m: x.mac || 0, w: x.win || 0, s: x.store || 0 } }; });
+    all.forEach(function (x) { x.t = x.v.a + x.v.m + x.v.w + x.v.s; });
+    var first = all.findIndex(function (x) { return x.t > 0; }); if (first < 0) first = all.length - 1;
+    var live = all.slice(first), full = live.slice(0, -1);   // full = complete days (today is still going)
+    var T = function (a) { return a.map(function (x) { return x.t; }); };
+    var today = all[all.length - 1], yday = all[all.length - 2] || { t: 0, d: today.d };
+    var lastWeekSameDay = all[all.length - 9];
+    var avg = function (a) { return a.length ? sum(T(a)) / a.length : 0; };
+    var w1 = full.slice(-7), w0 = full.slice(-14, -7);
+    count('k-yday', yday.t, 0); $('e-yday').innerHTML = lab(yday.d, 1) + (lastWeekSameDay ? ' · ' + pct(yday.t, lastWeekSameDay.t) + ' vs a week before' : '');
+    count('k-today', today.t, 0); $('e-today').innerHTML = 'UTC day, still counting';
+    count('k-7', avg(w1), 1); $('e-7').innerHTML = w0.length === 7 ? pct(avg(w1), avg(w0)) + ' vs the week before' : '';
+    var best = live.reduce(function (b, x) { return x.t > b.t ? x : b; }, { t: 0, d: today.d });
+    count('k-best', best.t, 0); $('e-best').innerHTML = lab(best.d, 1);
+    var ma = all.map(function (x, i) { if (i < first + 6 || i === all.length - 1) return null; return sum(T(all.slice(i - 6, i + 1))) / 7; });
+    function drawUsers(r) {
+      var n = +r || all.length - first, from = Math.max(0, all.length - Math.max(n, 7));
+      var rows = all.slice(from).map(function (x) { return { d: x.d, v: x.v, tip: '<b>' + lab(x.d, 1) + ': ' + x.t + ' users</b><br>' + x.v.a + ' Android · ' + x.v.m + ' Mac · ' + x.v.w + ' Windows' + (x.v.s ? ' · ' + x.v.s + ' Store' : '') + (x === today ? '<br>(today, still counting)' : '') }; });
+      bars('chart', 'axis', 'tip', rows, { line: ma.slice(from), svg: 'avg' });
+      // platform split over the same days (complete days only)
+      var span = all.slice(from, -1).filter(function (x, i, a) { return all.indexOf(x) >= first; });
+      var tot = { a: 0, m: 0, w: 0, s: 0 }; span.forEach(function (x) { for (var k in tot) tot[k] += x.v[k]; });
+      var t = Math.max(1, tot.a + tot.m + tot.w + tot.s);
+      $('splitTitle').textContent = 'Platforms · last ' + span.length + ' days';
+      $('split').innerHTML = [['a', '--a'], ['m', '--m'], ['w', '--w'], ['s', '--s']].map(function (p) { return '<i style="width:' + (tot[p[0]] / t * 100) + '%;background:var(' + p[1] + ')"></i>'; }).join('');
+      var userDays = tot.a + tot.m + tot.w + tot.s;
+      $('facts').innerHTML = [['Android', tot.a], ['Mac', tot.m], ['Windows', tot.w]].concat(tot.s ? [['Microsoft Store', tot.s]] : []).map(function (p) {
+        return '<span>' + p[0] + '</span><b>' + Math.round(p[1] / t * 100) + '% · ' + fmt(p[1]) + '</b>'; }).join('') +
+        '<span>User-days in total</span><b>' + fmt(userDays) + '</b><span>Average per day</span><b>' + (span.length ? (userDays / span.length).toFixed(1) : '0') + '</b>';
+    }
+    drawUsers(tabs('users', drawUsers));
+    // weekdays (complete days only)
+    var wd = [0, 0, 0, 0, 0, 0, 0], wn = [0, 0, 0, 0, 0, 0, 0];
+    full.forEach(function (x) { var k = (toDate(x.d).getUTCDay() + 6) % 7; wd[k] += x.t; wn[k]++; });
+    var wa = wd.map(function (s, i) { return wn[i] ? s / wn[i] : 0; }), wmax = Math.max.apply(null, wa.concat([1]));
+    var names = [1, 2, 3, 4, 5, 6, 7].map(function (i) { return new Date(Date.UTC(2024, 0, i)).toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' }); });
+    $('wk7').innerHTML = wa.map(function (v, i) { return '<div><b>' + v.toFixed(1) + '</b><i class="' + (v === wmax ? 'top' : '') + '" style="height:0" data-h="' + (v / wmax * 80) + '"></i><span>' + names[i] + '</span></div>'; }).join('');
+    requestAnimationFrame(function () { $('wk7').querySelectorAll('i').forEach(function (b) { b.style.height = b.dataset.h + '%'; }); });
+
+    // ---------- downloads ----------
+    var P = { android: 'a', mac: 'm', win: 'w', store: 's' };
+    var tot = { a: 0, m: 0, w: 0, s: 0 }; rels.forEach(function (r) { tot[P[r.p]] += r.n; });
+    count('k-dl', tot.a + tot.m + tot.w + tot.s, 0); count('k-dla', tot.a, 0); count('k-dlm', tot.m, 0); count('k-dlw', tot.w, 0);
+    var now = new Date(d.updated).getTime();
+    // estimate: each release's downloads spread over the time it was the newest of its platform (fixed "-latest" releases: their whole life)
+    var est = {};
+    ['android', 'mac', 'win', 'store'].forEach(function (p) {
+      var list = rels.filter(function (r) { return r.p === p && !/-latest$/.test(r.tag); });
+      rels.filter(function (r) { return r.p === p; }).forEach(function (r) {
+        var t0 = new Date(r.at || r.date).getTime(), i = list.indexOf(r);
+        var t1 = /-latest$/.test(r.tag) || i < 0 || i === list.length - 1 ? now : new Date(list[i + 1].at || list[i + 1].date).getTime();
+        if (!(t1 > t0)) t1 = t0 + 36e5;
+        for (var t = t0; t < t1;) { var dayEnd = Math.floor(t / DAY) * DAY + DAY, e = Math.min(dayEnd, t1), k = key(t);
+          est[k] = est[k] || { a: 0, m: 0, w: 0, s: 0 }; est[k][P[p]] += r.n * (e - t) / (t1 - t0); t = e; }
+      });
+    });
+    // real daily counts where two snapshots in a row exist
+    var real = {};
+    for (var i = 1; i < hist.length; i++) {
+      var a = hist[i - 1], b = hist[i];
+      if (!a.dl || !b.dl || toDate(b.d) - toDate(a.d) !== DAY) continue;
+      real[b.d] = { a: (b.dl.android || 0) - (a.dl.android || 0), m: (b.dl.mac || 0) - (a.dl.mac || 0), w: (b.dl.win || 0) - (a.dl.win || 0), s: (b.dl.store || 0) - (a.dl.store || 0) };
+    }
+    var dkeys = Object.keys(est).concat(Object.keys(real)).sort(), dl = [];
+    if (dkeys.length) for (var t = toDate(dkeys[0]).getTime(); t <= now; t += DAY) { var k = key(t), r = real[k], e2 = est[k] || { a: 0, m: 0, w: 0, s: 0 };
+      var v = r || { a: Math.round(e2.a), m: Math.round(e2.m), w: Math.round(e2.w), s: Math.round(e2.s) };
+      dl.push({ d: k, v: v, est: !r, tip: '<b>' + lab(k, 1) + ': ' + fmt(v.a + v.m + v.w + v.s) + ' downloads' + (r ? '' : ' (estimate)') + '</b><br>' + v.a + ' Android · ' + v.m + ' Mac · ' + v.w + ' Windows' }); }
+    function drawDl(r) { if (!dl.length) { $('dlchart').innerHTML = '<div class="empty">No downloads yet.</div>'; return; } bars('dlchart', 'dlaxis', 'dltip', +r ? dl.slice(-r) : dl, {}); }
+    drawDl(tabs('dl', drawDl));
+    var last7 = sum(dl.slice(-8, -1).map(function (x) { return x.v.a + x.v.m + x.v.w + x.v.s; }));
+    $('e-dl').innerHTML = fmt(last7) + ' in the last 7 days' + (dl.slice(-8, -1).some(function (x) { return x.est; }) ? ' (est.)' : '');
+    var firstRel = rels.length ? rels[0].date : null;
+    var andr = rels.filter(function (r) { return r.p === 'android'; });
+    $('e-dla').innerHTML = andr.length + ' releases' + (firstRel ? ' since ' + new Date(firstRel + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '');
+    var nm = rels.filter(function (r) { return r.p === 'mac' && !/-latest$/.test(r.tag); }).length, nw = rels.filter(function (r) { return r.p === 'win' && !/-latest$/.test(r.tag); }).length;
+    $('e-dlm').innerHTML = nm + ' releases'; $('e-dlw').innerHTML = nw + ' releases';
+    // android releases table
+    var ar = andr.slice().reverse(), amax = Math.max.apply(null, ar.map(function (r) { return r.n; }).concat([1]));
+    $('rels').innerHTML = '<tr><th>Version</th><th>Out</th><th class="n">Downloads</th><th class="n">Per day</th></tr>' + ar.map(function (r, i) {
+      var t0 = new Date(r.at || r.date).getTime(), t1 = i === 0 ? now : new Date(ar[i - 1].at || ar[i - 1].date).getTime(), days = Math.max((t1 - t0) / DAY, 1 / 24);
+      return '<tr><td>' + esc(r.tag.replace(/^v/, '')) + (i === 0 ? '<span class="tag">NEWEST</span>' : '') + '<div class="bar" style="width:' + (r.n / amax * 100) + '%;--c:#34C759"></div></td><td>' + lab(r.date.replace(/-/g, '')) + '</td><td class="n">' + fmt(r.n) + '</td><td class="n">' + (days < 1 && i !== 0 ? '<small style="color:var(--muted)">' + (days * 24 < 1 ? Math.round(days * 1440) + ' min' : Math.round(days * 24) + ' h') + '</small>' : (r.n / days).toFixed(1)) + '</td></tr>';
     }).join('');
-    requestAnimationFrame(function () { document.querySelectorAll('.day i').forEach(function (b) { b.style.height = b.dataset.h + '%'; }); });
-    $('axis').innerHTML = '<span>' + lab(shown[0].d) + '</span><span>' + lab(shown[shown.length - 1].d) + '</span>';
-    var avg = function (n) { var s = sums.slice(-n); return s.reduce(function (a, b) { return a + b; }, 0) / n; };
-    count('k-today', sums[sums.length - 1], 0); count('k-7', avg(7), 1); count('k-30', avg(30), 1); count('k-best', Math.max.apply(null, sums), 0);
-    // favourite teams: podium + everything else
-    var rows = d.favs, fmax = Math.max(1, rows.length ? rows[0].n : 1), medal = ['#FFD54A', '#D9DEE7', '#E3A36B'], col = function (r) { return r.color || '#0A84FF'; };
-    var pod = rows.slice(0, 3);
-    $('podium').innerHTML = [1, 0, 2].filter(function (i) { return pod[i]; }).map(function (i) { var r = pod[i];
-      return '<div class="pod' + (i === 0 ? ' first' : '') + '" style="--c:' + col(r) + '"><span class="rank" style="background:' + medal[i] + '">' + (i + 1) + '</span>' + (r.logo ? '<img src="' + esc(r.logo) + '" alt="">' : '') + '<b>' + esc(r.name) + '</b><small>' + esc(r.league) + '</small><span class="n">' + r.n + '</span></div>'; }).join('');
-    $('favs').innerHTML = rows.length > 3 ? rows.slice(3).map(function (r, i) {
-      return '<div class="r"><span class="pos">' + (i + 4) + '</span>' + (r.logo ? '<img src="' + esc(r.logo) + '" alt="">' : '<span></span>') + '<div>' + esc(r.name) + ' <small>' + esc(r.league) + '</small><div class="bar" style="width:' + (r.n / fmax * 100) + '%;--c:' + col(r) + '"></div></div><b>' + r.n + '</b></div>';
-    }).join('') : (rows.length ? '' : '<div class="empty">No favourite teams counted yet.</div>');
-    $('teamsNote').textContent = d.teamsChecked + ' teams checked, including college, junior hockey and soccer.';
-    // sports off + versions
-    var plain = function (list, label, n, color) { var m = Math.max(1, list.length ? n(list[0]) : 1);
-      return list.map(function (x) { return '<div class="r"><div>' + esc(label(x)) + '<div class="bar" style="width:' + (n(x) / m * 100) + '%;--c:' + color(x) + '"></div></div><b>' + n(x) + '</b></div>'; }).join(''); };
-    $('off').innerHTML = d.off.length ? plain(d.off, function (x) { return x.sport; }, function (x) { return x.n; }, function () { return '#FF453A'; }) : '<div class="empty">Nobody has turned a sport off yet.</div>';
-    $('vers').innerHTML = d.versions.length ? plain(d.versions, function (x) { return x.v; }, function (x) { return x.n; }, function (x) { return /^Mac/.test(x.v) ? '#0A84FF' : /^Windows/.test(x.v) ? '#FF9F0A' : /^Store/.test(x.v) ? '#BF5AF2' : '#34C759'; }) : '<div class="empty">No data yet.</div>';
-  }).catch(function () { $('status').textContent = 'Could not load the numbers. Try again in a minute.'; });
+    // mac & windows details
+    var asum = function (p, re) { return sum(rels.filter(function (r) { return r.p === p; }).map(function (r) { return sum((r.a || []).filter(function (x) { return re.test(x.name); }).map(function (x) { return x.n; })); })); };
+    var chk = function (p) { return sum(rels.filter(function (r) { return r.p === p; }).map(function (r) { return r.checks || 0; })); };
+    var macDmg = asum('mac', /\.dmg$/), macZip = asum('mac', /\.zip$/), macArm = asum('mac', /arm64/), macX = asum('mac', /x64/), winArm = asum('win', /arm64/), winX = asum('win', /x64/);
+    var share = function (a, b) { return a + b ? Math.round(a / (a + b) * 100) + '%' : '–'; };
+    $('desk').innerHTML = [
+      ['Mac fresh installs (.dmg)', fmt(macDmg)], ['Mac in-app updates (.zip)', fmt(macZip)],
+      ['Mac on Apple Silicon', share(macArm, macX)], ['Mac update checks', fmt(chk('mac'))],
+      ['Windows installers', fmt(winArm + winX)], ['Windows on ARM', share(winArm, winX)], ['Windows update checks', fmt(chk('win'))],
+      ['Desktop share of all downloads', share(tot.m + tot.w, tot.a)]
+    ].map(function (p) { return '<span>' + p[0] + '</span><b>' + p[1] + '</b>'; }).join('');
+
+    // ---------- teams ----------
+    var medal = ['#FFD54A', '#D9DEE7', '#E3A36B'], col = function (r) { return r.color || '#0A84FF'; };
+    var fh = hist.filter(function (h) { return h.f; }), fNow = fh[fh.length - 1], fThen = null;
+    if (fNow) { var target = toDate(fNow.d) - 7 * DAY; fh.forEach(function (h) { if (h !== fNow && (!fThen || Math.abs(toDate(h.d) - target) < Math.abs(toDate(fThen.d) - target))) fThen = h; }); }
+    var showAll = false, teamMode = 'all';
+    function drawTeams(m) {
+      teamMode = m || teamMode; var rows, trend = teamMode === 'trend';
+      if (trend) {
+        if (!fThen) { $('podium').innerHTML = ''; $('favs').innerHTML = '<div class="empty">Trending starts after a second day of data (saved every day from now on).</div>'; $('favMore').hidden = true; return; }
+        rows = d.favs.map(function (t) { var k = t.name + '|' + t.league; return Object.assign({}, t, { n: (fNow.f[k] || t.n) - (fThen.f[k] || 0) }); }).filter(function (t) { return t.n > 0; }).sort(function (a, b) { return b.n - a.n; });
+      } else rows = d.favs;
+      var fmax = Math.max(1, rows.length ? rows[0].n : 1), pod = rows.slice(0, 3), sign = trend ? '+' : '';
+      $('podium').innerHTML = [1, 0, 2].filter(function (i) { return pod[i]; }).map(function (i) { var r = pod[i];
+        return '<div class="pod' + (i === 0 ? ' first' : '') + '" style="--c:' + col(r) + '"><span class="rank" style="background:' + medal[i] + '">' + (i + 1) + '</span>' + (r.logo ? '<img src="' + esc(r.logo) + '" alt="">' : '') + '<b>' + esc(r.name) + '</b><small>' + esc(r.league) + '</small><span class="n">' + sign + r.n + '</span></div>'; }).join('');
+      var rest = rows.slice(3), lim = showAll ? rest.length : 22;
+      $('favs').innerHTML = rest.length ? rest.slice(0, lim).map(function (r, i) {
+        return '<div class="r"><span class="pos">' + (i + 4) + '</span>' + (r.logo ? '<img src="' + esc(r.logo) + '" alt="">' : '<span></span>') + '<div>' + esc(r.name) + ' <small>' + esc(r.league) + '</small><div class="bar" style="width:' + (r.n / fmax * 100) + '%;--c:' + col(r) + '"></div></div><b' + (trend ? ' class="gain"' : '') + '>' + sign + r.n + '</b></div>';
+      }).join('') : (rows.length ? '' : '<div class="empty">No favourite teams counted yet.</div>');
+      $('favMore').hidden = rest.length <= 22; $('favMore').textContent = showAll ? 'SHOW LESS' : 'SHOW ALL ' + rows.length;
+      $('teamsNote').textContent = trend ? 'Gain since ' + lab(fThen.d, 1) + ' (about how many user-days each team got).' : d.teamsChecked + ' teams checked, including college, junior hockey and soccer. ' + d.favs.length + ' teams have at least one fan.';
+    }
+    $('favMore').onclick = function () { showAll = !showAll; drawTeams(); };
+    drawTeams(tabs('teams', drawTeams));
+    var lg = {}; d.favs.forEach(function (t) { lg[t.league] = (lg[t.league] || { n: 0, teams: 0 }); lg[t.league].n += t.n; lg[t.league].teams++; });
+    var lgl = Object.keys(lg).map(function (k) { return { k: k, n: lg[k].n, teams: lg[k].teams }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 14);
+    $('leagues').innerHTML = lgl.length ? plain(lgl, function (x) { return esc(x.k) + ' <small>' + x.teams + ' team' + (x.teams > 1 ? 's' : '') + '</small>'; }, function (x) { return x.n; }, function () { return '#FFB524'; }) : '<div class="empty">No data yet.</div>';
+    $('off').innerHTML = d.off.length ? plain(d.off, function (x) { return esc(x.sport); }, function (x) { return x.n; }, function () { return '#FF453A'; }) : '<div class="empty">Nobody has turned a sport off yet.</div>';
+
+    // ---------- versions ----------
+    var vh = hist.filter(function (h) { return h.v; }), vNow = vh[vh.length - 1], vThen = null;
+    if (vNow) { var tg = toDate(vNow.d) - 7 * DAY; vh.forEach(function (h) { if (h !== vNow && (!vThen || Math.abs(toDate(h.d) - tg) < Math.abs(toDate(vThen.d) - tg))) vThen = h; }); }
+    function drawVers(m) {
+      var list = d.versions, recent = m === 'recent' && vThen;
+      if (recent) list = d.versions.map(function (x) { return { v: x.v, n: (vNow.v[x.v] || x.n) - (vThen.v[x.v] || 0) }; }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; });
+      var t = Math.max(1, sum(list.map(function (x) { return x.n; })));
+      $('vers').innerHTML = list.length ? plain(list, function (x) { return esc(x.v); }, function (x) { return x.n; }, function (x) { return vcolor(x.v); }, function (x) { return fmt(x.n) + ' <small>' + Math.round(x.n / t * 100) + '%</small>'; }) : '<div class="empty">No data yet.</div>';
+      $('versNote').textContent = recent ? 'User-days on each version since ' + lab(vThen.d, 1) + '.' : m === 'recent' ? 'Recent versions start after a second day of data (saved every day from now on). Showing all time.' : 'User-days on each version since the counts started.';
+    }
+    drawVers(tabs('vers', drawVers));
+  }).catch(function (e) { console.error(e); $('status').textContent = 'Could not load the numbers. Try again in a minute.'; });
 })();
 </script>
 </body>
