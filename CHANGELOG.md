@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.82
+- **AFL (Australian rules football):** scores and the ladder (P, W, L, D, %, points), at the end of the league menu. A goal gets a GOAL! celebration.
+- **Rugby celebrations:** TRY!, CONVERTED TRY!, PENALTY!, CONVERSION! (and NRL try / goal / field goal) for your teams.
+- **Takes the lead / ties it:** when your team goes ahead or comes back level in hockey or soccer, the goal screen says so ("MTL TAKES THE LEAD!").
+- **Final score when your team loses:** a calm FINAL line (wins already get VICTORY!), even without Extra alerts.
+- **My teams on a day off:** each team's last result and next game, with a countdown when it's within a day ("MTL: W 4–1 vs EDM · next MTL @ BUF Sat 7:30 PM (in 5 h)").
+- **Game day:** the first time you open the app on a day your team plays: "GAME DAY! EDM @ MTL · 7:30 PM".
+
 ## 3.81
 - **Off-season:** a league that's on break now says so, with its next game day (e.g. "MLB · off-season · next games Fri, Feb 19") instead of "No games".
 - **My teams, next games:** on a day your teams don't play, My teams shows when they play next (e.g. "Next: EDM @ MTL · Tue 7:30 PM").
