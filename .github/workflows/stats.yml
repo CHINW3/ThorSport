@@ -1,6 +1,6 @@
 name: Usage stats
 
-# Every hour: read the apps' anonymous counters (tools/stats.py) and save them as stats.json on the website (gh-pages).
+# Every hour: read the apps' anonymous counters and the GitHub download counts (tools/stats.py) and save them as stats.json on the website (gh-pages).
 # It only ever changes that one file. The stats page loads it, so the page stays fast with any number of users.
 on:
   schedule:
@@ -28,6 +28,8 @@ jobs:
           path: site
 
       - name: Collect the counters
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 -W ignore main/tools/stats.py site/stats.json
 
       - name: Save stats.json to the website

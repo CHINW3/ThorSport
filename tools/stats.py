@@ -6,9 +6,14 @@ Run by .github/workflows/stats.yml every hour. Reads (never adds to) the counter
   thorsport_v_<x_y>, thorsport_mac_v_<x_y_z>, thorsport_win_v_<x_y_z>, thorsport_store_v_<x_y_z>                            versions
   thorsport_off_<Sport>                                       sports switched off completely
   thorsport_fav_<league>_<TEAM>                               favourite teams (every team of every league is tried)
+Also reads the GitHub release download counts (api.github.com, GITHUB_TOKEN when set) and keeps:
+  days       every day since the start (older days are carried over from the previous stats.json)
+  downloads  each release's downloads (latest.json = update checks, counted apart)
+  history    one snapshot per UTC day of the running totals (downloads, versions, sports off; favourite teams for the
+             last 40 days), so the page can show what happened each day (today minus yesterday) and what is trending
 Usage: python3 tools/stats.py out.json
 """
-import json, re, sys, time, urllib.request, urllib.error, datetime
+import json, os, re, sys, time, urllib.request, urllib.error, datetime
 from concurrent.futures import ThreadPoolExecutor
 
 API = 'https://countapi.mileshilliard.com/api/v1/get/'
@@ -18,6 +23,37 @@ UA = {'User-Agent': 'ThorSport-stats'}
 def fetch(url, timeout=20):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
         return json.loads(r.read().decode('utf-8'))
+
+
+REPO = 'CHINW3/ThorSport'
+
+
+def releases():
+    """Every release with its downloads per platform; None when GitHub could not be read."""
+    h = dict(UA, Accept='application/vnd.github+json')
+    if os.environ.get('GITHUB_TOKEN'):
+        h['Authorization'] = 'Bearer ' + os.environ['GITHUB_TOKEN']
+    out, page = [], 1
+    try:
+        while True:
+            req = urllib.request.Request('https://api.github.com/repos/%s/releases?per_page=100&page=%d' % (REPO, page), headers=h)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                batch = json.loads(r.read().decode('utf-8'))
+            for rel in batch:
+                tag = rel.get('tag_name', '')
+                plat = 'mac' if tag.startswith('mac-') else 'win' if tag.startswith('win-') else 'store' if tag.startswith('store-') else 'android'
+                dl = sum(a.get('download_count', 0) for a in rel.get('assets', []) if not a['name'].endswith('.json'))
+                chk = sum(a.get('download_count', 0) for a in rel.get('assets', []) if a['name'].endswith('.json'))
+                assets = [{'name': a['name'], 'n': a.get('download_count', 0)} for a in rel.get('assets', []) if not a['name'].endswith('.json')]
+                out.append({'tag': tag, 'p': plat, 'date': (rel.get('published_at') or rel.get('created_at') or '')[:10], 'at': rel.get('published_at') or rel.get('created_at') or '', 'n': dl, 'checks': chk, 'a': assets})
+            if len(batch) < 100:
+                break
+            page += 1
+    except Exception as e:
+        print('releases failed', e, file=sys.stderr)
+        return None
+    out.sort(key=lambda x: x['at'])
+    return out
 
 
 def count(key):
@@ -108,6 +144,7 @@ def main():
         val = dict(zip(keys, ex.map(count, keys)))
     # Counters only ever go up: a counter that could not be read keeps its last known value (never shown lower).
     prev = {}
+    old = {}
     try:
         old = json.load(open(sys.argv[1]))
         for x in old.get('days', []):
@@ -115,6 +152,12 @@ def main():
             prev['thorsport_win_opens_' + x['d']] = x.get('win', 0); prev['thorsport_store_opens_' + x['d']] = x.get('store', 0)
         for x in old.get('favs', []):
             prev['fav:' + x['name'] + '|' + x['league']] = x.get('n', 0)
+        vkey = {v[0]: v[1] for v in vers}
+        for x in old.get('versions', []):
+            if x['v'] in vkey:
+                prev[vkey[x['v']]] = x.get('n', 0)
+        for x in old.get('off', []):
+            prev['thorsport_off_' + key(x['sport'])] = x.get('n', 0)
     except Exception:
         pass
     failed = [k for k, v in val.items() if v is None]
@@ -129,9 +172,37 @@ def main():
     favs.sort(key=lambda t: -t['n'])
     for f in favs:
         del f['k']
+    # every day since the start: the last 60 from the counters, older ones as they were in the previous file
+    day_rows = {x['d']: x for x in (old.get('days', []) if isinstance(old, dict) else [])}
+    for d in days:
+        day_rows[d] = {'d': d, 'android': val['thorsport_opens_' + d], 'mac': val['thorsport_mac_opens_' + d], 'win': val['thorsport_win_opens_' + d], 'store': val['thorsport_store_opens_' + d]}
+    first = min([d for d, x in day_rows.items() if x['android'] + x['mac'] + x.get('win', 0) + x.get('store', 0) > 0] or [days[-1]])
+    first = min(first, days[-30])
+    all_days = [day_rows[d] for d in sorted(day_rows) if d >= first]
+
+    rels = releases()
+    if rels is None:   # GitHub could not be read: keep the last known numbers
+        rels = (old.get('downloads') if isinstance(old, dict) else None) or []
+    dl_tot = {}
+    for r in rels:
+        dl_tot[r['p']] = dl_tot.get(r['p'], 0) + r['n']
+    checks = sum(r.get('checks', 0) for r in rels)
+
+    # today's snapshot of the running totals (one per UTC day, overwritten each hour)
+    hist = [h for h in (old.get('history', []) if isinstance(old, dict) else []) if h.get('d') != days[-1]]
+    hist.append({'d': days[-1], 'dl': dl_tot, 'checks': checks,
+                 'v': {v[0]: val[v[1]] for v in vers if val[v[1]] > 0},
+                 'off': {s: val['thorsport_off_' + key(s)] for s in SPORTS if val['thorsport_off_' + key(s)] > 0},
+                 'f': {f['name'] + '|' + f['league']: f['n'] for f in favs}})
+    hist.sort(key=lambda h: h['d'])
+    for h in hist[:-40]:   # favourite teams are the big part: keep them for the last 40 days only
+        h.pop('f', None)
+
     out = {
         'updated': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),
-        'days': [{'d': d, 'android': val['thorsport_opens_' + d], 'mac': val['thorsport_mac_opens_' + d], 'win': val['thorsport_win_opens_' + d], 'store': val['thorsport_store_opens_' + d]} for d in days],
+        'days': all_days,
+        'downloads': rels,
+        'history': hist,
         'versions': sorted([{'v': v[0], 'n': val[v[1]]} for v in vers if val[v[1]] > 0], key=lambda x: -x['n']),
         'off': sorted([{'sport': s, 'n': val['thorsport_off_' + key(s)]} for s in SPORTS if val['thorsport_off_' + key(s)] > 0], key=lambda x: -x['n']),
         'favs': favs,
