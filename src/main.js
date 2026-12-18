@@ -4,9 +4,7 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const html = document.documentElement;
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const G = window.gsap, ST = window.ScrollTrigger;
-  const MOTION = !REDUCE && !!(G && ST);
-  if (!MOTION) html.classList.remove('motion');
+  const MOTION = !REDUCE;
 
   const restart = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
   const onView = (el, cb, opts = { threshold: .3 }) => {
@@ -130,33 +128,30 @@
     }
   }
 
-  /* ---------- story: one device, five scenes ---------- */
+  /* ---------- story: one pinned Thor, five scenes, driven by scroll progress ---------- */
   const story = dev.story;
+  const storySec = $('#story');
   const stage = $('.story__sticky');
-  const steps = $$('.step');
-  if (story && stage && steps.length) {
-    const rail = $$('.rail i', stage);
-    const chipLed = $('.chip--led', stage);
-    const LED = { team: 'Sticks · team colors', goal: 'Sticks · goal swap', win: 'Sticks · win', tight: 'Sticks · tight finish' };
+  const caps = $$('.caption');
+  if (story && stage && storySec) {
     const SCENES = [
-      { top: 'tv', bot: 'board' },
-      { top: 'board', bot: 'board' },
-      { top: 'tv', bot: 'board', loop: 'goal' },
-      { top: 'tv', bot: 'board', loop: 'leds' }
+      { top: 'tv', bot: 'board' },                // the Thor turns to face you
+      { top: 'board', bot: 'board' },             // zoom on the top screen shot map
+      { top: 'tv', bot: 'board', loop: 'goal' },  // a goal takes over both screens
+      { top: 'tv', bot: 'board', loop: 'leds' },  // the sticks light up
+      { top: 'tv', bot: 'board' }                 // made for buttons
     ];
     let cur = -1;
     const scene = i => {
       if (i === cur) return;
       cur = i;
-      steps.forEach((s, k) => s.classList.toggle('is-active', k === i));
-      rail.forEach((r, k) => r.classList.toggle('on', k === i));
+      caps.forEach(c => c.classList.toggle('is-on', +c.dataset.scene === i));
       stage.dataset.scene = i;
       const S = SCENES[i];
       story.st.top = S.top; story.st.bot = S.bot;
       story.reset();
       story.led('team');
       story.el.classList.toggle('is-ledfocus', S.loop === 'leds');
-      if (chipLed) chipLed.lastChild.textContent = 'Stick lights';
       if (S.loop === 'goal') {
         if (REDUCE) story.score(3, 2);
         else { const run = () => { story.score(2, 2); story.later(() => story.goal(2300), 600); story.later(run, 4200); }; run(); }
@@ -164,18 +159,25 @@
       if (S.loop === 'leds') {
         const modes = ['team', 'goal', 'win', 'tight'], dur = { team: 1800, goal: 2300, win: 1800, tight: 2800 };
         let k = 0;
-        const run = () => { const m = modes[k++ % 4]; story.led(m); if (chipLed) chipLed.lastChild.textContent = LED[m]; if (!REDUCE) story.later(run, dur[m]); };
+        const run = () => { const m = modes[k++ % 4]; story.led(m); if (!REDUCE) story.later(run, dur[m]); };
         run();
       }
     };
-    const desk = matchMedia('(min-width: 900px)').matches;
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) scene(+e.target.dataset.scene); }),
-        { rootMargin: desk ? '-49% 0px -50% 0px' : '-62% 0px -37% 0px' });
-      steps.forEach(s => io.observe(s));
-      onView($('#story'), vis => { if (!vis) { story.clear(); cur = -1; } }, { threshold: 0 });
-    }
-    scene(0);
+    // one rect read per frame while scrolling: p = 0 when #story's top hits the viewport top, 1 when its bottom hits the bottom
+    let ticking = false, inView = true;
+    const update = () => {
+      ticking = false;
+      const r = storySec.getBoundingClientRect(), vh = innerHeight;
+      if (!(r.bottom > 0 && r.top < vh)) { if (inView) { inView = false; story.clear(); cur = -1; } return; }
+      inView = true;
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
+      storySec.style.setProperty('--sp', p.toFixed(4));
+      scene(Math.min(4, Math.floor(p * 5)));
+    };
+    const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', req, { passive: true });
+    addEventListener('resize', req, { passive: true });
+    scene(0); update();
   }
 
   /* ---------- confetti ---------- */
@@ -291,7 +293,11 @@
   function pickTeam(k) {
     picked = k;
     if (gd) { gd.teams(k, RIVAL[k]); gd.reset(); }
-    if (goalSec) goalSec.style.setProperty('--t1', TEAMS[k].c1);
+    if (goalSec) {
+      goalSec.style.setProperty('--t1', TEAMS[k].c1);
+      const h = TEAMS[k].c1.slice(1), L = [0, 2, 4].map(i => { const v = parseInt(h.substr(i, 2), 16) / 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+      goalSec.style.setProperty('--t1ink', (.2126 * L[0] + .7152 * L[1] + .0722 * L[2]) > .25 ? '#07090d' : '#fff');
+    }
     if (takeover) takeover.style.setProperty('--t1', TEAMS[k].c1);
     if (goalVisible) getHorn(k);
   }
@@ -337,7 +343,7 @@
     gpRaf = any ? requestAnimationFrame(poll) : 0;
   };
   addEventListener('gamepadconnected', () => {
-    if (padHint) padHint.textContent = 'Controller connected. Press A to score.';
+    if (padHint) { padHint.textContent = 'Controller connected. Press A to score.'; padHint.hidden = false; }
     if (!gpRaf) gpRaf = requestAnimationFrame(poll);
   });
 
@@ -353,125 +359,7 @@
       const lab = $('[data-dl-label]', a);
       if (lab && !a.classList.contains('nav__cta')) lab.textContent = LABEL[os];
     });
-    const col = $(`.plat__col[data-os="${os}"]`);
-    if (col) col.classList.add('is-you');
   }
-
-  /* ---------- the game page, live, cropped to win chance + team stats ---------- */
-  $$('.crop[data-crop="odds"]').forEach(fig => {
-    const out = $('canvas', fig);
-    if (!window.ThorUI || !out) return;
-    const cv = { top: document.createElement('canvas'), bot: document.createElement('canvas') };
-    cv.top.width = 16; cv.top.height = 9; cv.bot.width = 1240; cv.bot.height = 1080;
-    const game = window.ThorUI.create(cv, { st: { home: 'mtl', away: 'tor', h: 2, a: 2 } });
-    const sx = 1240 * .54, sy = 1080 * .29, sw = 1240 - sx, sh = 1080 - sy - 4;
-    out.width = Math.round(sw); out.height = Math.round(sh);
-    const x = out.getContext('2d');
-    let vis = false, last = 0;
-    const tick = t => { if (!vis) return; requestAnimationFrame(tick); if (t - last < 100) return; last = t; game.draw(); x.drawImage(cv.bot, sx, sy, sw, sh, 0, 0, out.width, out.height); };
-    onView(fig, v => { const was = vis; vis = v; if (v && !was) requestAnimationFrame(tick); }, { threshold: 0 });
-  });
-
-  /* ---------- feature rows ---------- */
-  $$('.feat').forEach(row => onView(row, v => { if (v) row.classList.add('is-in'); }, { threshold: .35 }));
-
-  // stick lights card
-  const sticks = $('#f-goal .sticks'), scap = $('.sticks__cap');
-  const SCAP = { team: "Your team's two main colors, all the time.", goal: 'On a goal, the sticks swap the two colors.', win: 'On a win, both sticks turn gold.', tight: 'In a tight finish, they pulse slowly.' };
-  $$('#f-goal .seg').forEach(b => b.addEventListener('click', () => {
-    sticks.dataset.mode = b.dataset.mode;
-    if (scap) scap.textContent = SCAP[b.dataset.mode];
-    $$('#f-goal .seg').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  }));
-
-  // controller card: highlight the part for each mapping
-  const pad = $('.pad'), maps = $$('.map [data-part]');
-  if (pad && maps.length) {
-    let pi = 0, pt = 0, hover = false;
-    const hl = p => { pad.dataset.hl = p; maps.forEach(m => m.classList.toggle('on', m.dataset.part === p)); };
-    maps.forEach((m, i) => {
-      m.addEventListener('pointerenter', () => { hover = true; pi = i; hl(m.dataset.part); });
-      m.addEventListener('pointerleave', () => { hover = false; });
-    });
-    if (!REDUCE) onView(pad, v => {
-      clearInterval(pt);
-      if (v) pt = setInterval(() => { if (hover) return; pi = (pi + 1) % maps.length; hl(maps[pi].dataset.part); }, 1700);
-    });
-  }
-
-  // spoiler delay card
-  const sp = $('.spoil');
-  if (sp) {
-    const out = $('#delayOut'), msg = $('#delayMsg'), tap = $('#tapNow'), syncBtn = $('#syncBtn');
-    const laneTv = $('[data-lane="tv"]', sp), laneApp = $('[data-lane="app"]', sp);
-    let d = 0, tv = 20, phase = 'idle', t0 = 0, waitT = 0;
-    const X = s => 12 + Math.min(Math.max(s, 0), 60) / 60 * 76;
-    const fmt = s => (Math.round(s * 10) / 10).toString().replace(/\.0$/, '');
-    const setPhase = p => { phase = p; sp.dataset.phase = p; };
-    const render = () => {
-      out.textContent = fmt(d) + ' s';
-      laneApp.style.setProperty('--at', X(d) + '%');
-      laneTv.style.setProperty('--at', X(tv) + '%');
-      const gap = Math.round((tv - d) * 10) / 10;
-      sp.dataset.sync = Math.abs(gap) < .6 ? 'yes' : 'no';
-      msg.textContent = Math.abs(gap) < .6 ? 'In sync with your TV. No spoilers.'
-        : gap > 0 ? `ThorSport shows the goal ${fmt(gap)} s before your TV.`
-        : `ThorSport shows the goal ${fmt(-gap)} s after your TV.`;
-    };
-    $$('[data-step]', sp).forEach(b => b.addEventListener('click', () => {
-      clearTimeout(waitT); setPhase('idle');
-      d = Math.min(60, Math.max(0, Math.round(d) + +b.dataset.step));
-      render();
-    }));
-    const tickTap = () => { if (phase !== 'tap') return; out.textContent = fmt((performance.now() - t0) / 1000) + ' s'; requestAnimationFrame(tickTap); };
-    syncBtn.addEventListener('click', () => {
-      clearTimeout(waitT);
-      setPhase('wait');
-      tap.disabled = true;
-      tap.textContent = 'Scores hidden. Waiting for the next goal…';
-      msg.textContent = 'Sync with TV is on.';
-      waitT = setTimeout(() => {
-        setPhase('tap');
-        tap.disabled = false;
-        tap.textContent = 'Tap when the goal shows on your TV';
-        msg.textContent = 'A goal just happened live.';
-        t0 = performance.now();
-        tap.focus({ preventScroll: true });
-        tickTap();
-      }, 1600);
-    });
-    tap.addEventListener('click', () => {
-      if (phase !== 'tap') return;
-      d = Math.min(60, Math.round((performance.now() - t0) / 100) / 10);
-      tv = d;
-      setPhase('idle');
-      render();
-      msg.textContent = `Delay set to ${fmt(d)} s. In sync with your TV.`;
-      syncBtn.focus({ preventScroll: true });
-    });
-    render();
-  }
-
-  // canvas card: the two screen sizes
-  const cvc = $('.screens');
-  if (cvc) {
-    const dim = $('[data-dim]', cvc), btns = $$('[data-devsel]', cvc), DIMS = { thor: '1240 × 1080', duo: '1280 × 960' };
-    let ct = 0, user = false;
-    const setDev = k => { cvc.dataset.dev = k; dim.textContent = DIMS[k]; btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.devsel === k))); };
-    btns.forEach(b => b.addEventListener('click', () => { user = true; clearInterval(ct); setDev(b.dataset.devsel); }));
-    if (!REDUCE) onView(cvc, v => {
-      clearInterval(ct);
-      if (v && !user) ct = setInterval(() => setDev(cvc.dataset.dev === 'thor' ? 'duo' : 'thor'), 2600);
-    });
-  }
-
-  // marquee: duplicate the rows so they loop
-  const marquees = $$('.mq');
-  if (!REDUCE) marquees.forEach(mq => {
-    const tr = $('.mq__track', mq);
-    Array.from(tr.children).forEach(n => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('aria-label'); tr.appendChild(c); });
-    mq.classList.add('is-on');
-  });
 
   // latest release (standalone hosting only)
   const rel = $('[data-release]');
@@ -486,72 +374,13 @@
       .catch(() => {});
   }
 
-  /* ---------- scroll animation (GSAP + ScrollTrigger + Lenis) ---------- */
-  let lenis = null;
-  if (MOTION) {
-    try {
-      G.registerPlugin(ST);
-      if (window.Lenis) {
-        lenis = new window.Lenis({ lerp: .1, smoothWheel: true });
-        lenis.on('scroll', ST.update);
-        G.ticker.add(t => lenis.raf(t * 1000));
-        G.ticker.lagSmoothing(0);
-      }
-
-      // hero intro
-      const lines = $$('.hero .line__in'), fades = $$('.hero .fade');
-      G.set(lines, { yPercent: 110, opacity: 1 });
-      G.set(fades, { y: 24 });
-      G.timeline({ defaults: { ease: 'expo.out' }, delay: .05 })
-        .to(lines, { yPercent: 0, duration: 1.4, stagger: .12 })
-        .to(fades, { opacity: 1, y: 0, duration: 1.1, stagger: .08 }, .35)
-        .fromTo('.hero__stage', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.2 }, .3);
-
-      // sections slide in as they enter (anything already passed shows at once)
-      const rv = $$('.sec__head > *, .row, .plat__col, .plat__note, .faq details, .lgbar .mq');
-      G.set(rv, { opacity: 0, y: 40 });
-      ST.batch(rv, {
-        start: 'top 90%', once: true,
-        onEnter: b => {
-          const past = b.filter(el => el.getBoundingClientRect().bottom < innerHeight * .15), rest = b.filter(el => !past.includes(el));
-          if (past.length) G.set(past, { opacity: 1, y: 0 });
-          if (rest.length) G.to(rest, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: Math.min(.08, .5 / rest.length), overwrite: true });
-        }
-      });
-      // opening FAQ answers changes the page height: re-measure so nothing below stays hidden
-      $$('.faq details').forEach(d => d.addEventListener('toggle', () => ST.refresh()));
-
-      // hero: the handheld tilts toward the pointer and leans back as you scroll away
-      const dw = null;   // the 3D Thor handles the pointer itself
-      if (dw) {
-        G.set(dw, { transformPerspective: 1400 });
-        G.to(dw, { rotationX: 14, y: 60, scale: .94, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 } });
-        if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-          const ry = G.quickTo(dw, 'rotationY', { duration: 1, ease: 'power3' });
-          addEventListener('pointermove', e => ry((e.clientX / innerWidth - .5) * 12), { passive: true });
-        }
-      }
-      // the odds line draws itself; the spec numbers count up
-      $$('.spec b').forEach(b => { const m = b.textContent.match(/^(\d+)(.*)$/); if (!m) return; const o = { v: 0 }, end = +m[1];
-        G.to(o, { v: end, duration: 1.4, ease: 'power2.out', scrollTrigger: { trigger: b, start: 'top 90%', once: true }, onUpdate: () => { b.textContent = Math.round(o.v) + m[2]; } }); });
-      G.to('.progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
-
-      // the marquee speeds up with scroll velocity
-      let boost = 0, anims = null;
-      ST.create({ onUpdate: self => { boost = Math.min(5, Math.abs(self.getVelocity()) / 500); } });
-      G.ticker.add(() => {
-        if (!anims || !anims.length) anims = $$('.mq.is-on .mq__track').flatMap(t => (t.getAnimations ? t.getAnimations() : []));
-        boost *= .93;
-        const rate = 1 + boost;
-        anims.forEach(a => { if (Math.abs(a.playbackRate - rate) > .01) a.playbackRate = rate; });
-      });
-
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ST.refresh());
-      addEventListener('load', () => ST.refresh());
-    } catch (err) {
-      html.classList.remove('motion');
-      $$('.hero .line__in, .hero .fade, .hero__stage').forEach(n => { n.style.opacity = 1; n.style.transform = 'none'; });
-      console.error(err);
+  /* ---------- reveal ---------- */
+  {
+    const rv = $$('.rv');
+    if (MOTION && 'IntersectionObserver' in window) {
+      html.classList.add('rv-on');
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+      rv.forEach(n => io.observe(n));
     }
   }
 
@@ -561,8 +390,7 @@
     const t = id && document.getElementById(id);
     if (!t) return;
     e.preventDefault();
-    if (lenis) lenis.scrollTo(t, { duration: 1.3 });
-    else t.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
+    t.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'start' });
     if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
     t.focus({ preventScroll: true });
   }));

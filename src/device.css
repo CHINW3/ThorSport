@@ -179,3 +179,10 @@
 .thor3d--slot{position:absolute;left:-14%;top:-12%;right:auto;bottom:auto;z-index:5;width:128%;height:124%;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
 .has3d [data-device] .dev{visibility:hidden}
 .has3d [data-device] .dev *{animation:none!important}
+/* phones/tablets (phone.js): pre-rendered clips of the 3D Thor in the slots; they fade into the page, so no box shows */
+.tvid{position:absolute;inset:-4% -6%;z-index:5;pointer-events:none}
+.tvid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;transition:opacity .45s ease}
+.tvid video.is-off{opacity:0}
+.thor-vid [data-device] .dev{visibility:hidden}
+.thor-vid [data-device="story"] .tvid{inset:0}
+.tvid-blend .tvid video{mix-blend-mode:lighten}
