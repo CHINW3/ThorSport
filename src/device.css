@@ -20,10 +20,10 @@
 .abxy i{position:absolute;width:4.6cqw;aspect-ratio:1;border-radius:50%;background:linear-gradient(#202534,#0d0f16);box-shadow:0 .3cqw 0 rgba(0,0,0,.6),inset 0 .15cqw 0 rgba(255,255,255,.09);font:700 2cqw/4.6cqw var(--f-mono);text-align:center;color:rgba(255,255,255,.38);font-style:normal}
 .abxy i:nth-child(1){top:0;left:4.2cqw}.abxy i:nth-child(2){left:0;top:4.2cqw}.abxy i:nth-child(3){right:0;top:4.2cqw}.abxy i:nth-child(4){bottom:0;left:4.2cqw}
 /* goal: the sticks swap the scoring team's two colors */
-.dev.is-goal .ctl--l .led{animation:swapL .42s steps(1,end) 5}
-.dev.is-goal .ctl--r .led{animation:swapR .42s steps(1,end) 5}
-@keyframes swapL{0%{--lc:var(--led-r);filter:brightness(1.4)}50%{--lc:var(--led-l);filter:brightness(1)}}
-@keyframes swapR{0%{--lc:var(--led-l);filter:brightness(1.4)}50%{--lc:var(--led-r);filter:brightness(1)}}
+.dev.is-goal .ctl--l .led{animation:swapL .52s steps(1,end) 6}
+.dev.is-goal .ctl--r .led{animation:swapR .52s steps(1,end) 6}
+@keyframes swapL{0%{--lc:var(--g1,var(--led-r));filter:brightness(1.4)}50%{--lc:var(--g2,var(--led-l));filter:brightness(1)}}
+@keyframes swapR{0%{--lc:var(--g2,var(--led-l));filter:brightness(1.4)}50%{--lc:var(--g1,var(--led-r));filter:brightness(1)}}
 .dev.is-win .led{--lc:#ffc21a}
 .dev.is-tight .led{animation:breathe 2.4s ease-in-out infinite}
 @keyframes breathe{0%,100%{opacity:1}50%{opacity:.25}}
@@ -35,6 +35,9 @@
 .screen--top{aspect-ratio:16/9}
 .screen--bot{aspect-ratio:1240/1080}
 .shot{position:absolute;inset:0;z-index:7;width:100%;height:100%;object-fit:cover}
+/* the real app screens (appui.js) */
+.real{position:absolute;inset:0;z-index:7;display:block;width:100%;height:100%;background:#000}
+.has-real .pn{visibility:hidden;animation:none}
 .screen__glare{position:absolute;inset:0;z-index:9;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,0) 34%)}
 .pn{position:absolute;inset:0;opacity:0;transform:scale(1.035);transition:opacity .5s var(--ease),transform .7s var(--ease)}
 .pn.is-on{opacity:1;transform:none}

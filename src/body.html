@@ -15,6 +15,7 @@
   <symbol id="i-soccer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l4 2.9-1.5 4.7h-5L8 10.5z"/></g></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h13l-2.5 4L18 12H5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 4h3v4H8zM11 8h3v4h-3z" fill="currentColor"/></symbol>
   <symbol id="i-cricket" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14.5 3.5l3 3-8.5 8.5-3-3z"/><path d="M6 15l-2.5 2.5"/><circle cx="18" cy="17.5" r="2.5"/></g></symbol>
+  <symbol id="i-rugby" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="12" rx="6" ry="9.5"/><path d="M12 7v10M10 9.5h4M10 12h4M10 14.5h4"/></g></symbol>
   <symbol id="i-pad" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 8h10a4 4 0 014 4v1a3 3 0 01-5.3 1.9L14.2 13H9.8l-1.5 1.9A3 3 0 013 13v-1a4 4 0 014-4z"/><path d="M8 10.5v3M6.5 12h3"/></g><circle cx="16" cy="11" r="1" fill="currentColor"/><circle cx="17.8" cy="13" r="1" fill="currentColor"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></g></symbol>
   <symbol id="i-college" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 9.5l10-5 10 5-10 5z"/><path d="M6 11.5v4.5c3.3 2.6 8.7 2.6 12 0v-4.5M22 9.5v5"/></g></symbol>
@@ -204,7 +205,7 @@
         <p class="works fade" style="margin-top:14px;font-size:14px;opacity:.8">Works on: <b>Android phones</b> · <b>Android tablets</b> · <b>AYN Thor &amp; Retroid Pocket Duo</b> · <b>Mac</b> (Apple Silicon &amp; Intel) · <b>Windows</b> 10 &amp; 11 · Android 11 or newer · not on iPhone</p>
       </div>
       <div class="hero__stage" data-scope>
-        <div class="dev-wrap" data-device="hero" role="img" aria-label="An AYN Thor: the top screen plays a hockey game, the bottom screen shows the ThorSport Board with the score, clock and shot map. Every few seconds Montréal scores, the bottom screen shows GOAL and the stick lights swap colors."></div>
+        <div class="dev-wrap" data-device="hero" data-real role="img" aria-label="An AYN Thor running ThorSport: the top screen shows the NHL board with the score, clock and live shot map, the bottom screen shows the game page with scoring, win chance and team stats. Every few seconds Montréal scores, both screens play the goal celebration and the stick lights swap colors."></div>
       </div>
     </div>
   </section>
@@ -259,6 +260,17 @@
           </li>
         </ol>
       </div>
+    </div>
+  </section>
+
+  <section class="sec film" id="film" aria-labelledby="film-h">
+    <div class="wrap">
+      <div class="sec__head">
+        <h2 class="h2" id="film-h">24 seconds on the Thor</h2>
+      </div>
+      <video class="film__v" controls playsinline preload="none" poster="film.jpg" width="1280" height="720" aria-label="A 24-second film: an AYN Thor opens, ThorSport shows a live hockey game on both screens, Montréal scores and the stick lights swap colors.">
+        <source src="film.mp4" type="video/mp4">
+      </video>
     </div>
   </section>
 
@@ -393,7 +405,7 @@
         </div>
       </div>
       <div class="goal__stage">
-        <div class="dev-wrap" data-device="goal" role="img" aria-label="An AYN Thor with the ThorSport Board on the bottom screen. It shows the goal screen and swaps the stick light colors when you press the goal button."></div>
+        <div class="dev-wrap" data-device="goal" data-real role="img" aria-label="An AYN Thor running ThorSport. When you press the goal button, both screens play your team's goal celebration and the stick lights swap your team's colors."></div>
       </div>
     </div>
     <p class="sr-only" id="announce" aria-live="assertive"></p>

@@ -65,6 +65,9 @@
         scope.style.setProperty('--t1', H.c1);
         scope.style.setProperty('--t2', H.c2);
         scope.style.setProperty('--opp', A.c1);
+        // stick lights like the app: away team's color on the left stick, home team's on the right
+        el.style.setProperty('--led-l', A.c1);
+        el.style.setProperty('--led-r', H.c1);
       },
       play(kind, text) {
         q('[data-lpk]').forEach(n => { n.textContent = kind; });
@@ -84,10 +87,14 @@
         api.score(2, 2);
         api.play('SHOT', `${TEAMS[st.away].ab} #34 · 3RD 6:41`);
         api.view(st.top, st.bot);
+        if (api.ui) api.ui.reset();
       },
       goal(hold = 2400) {
         const H = TEAMS[st.home];
         clearTimeout(st.g1); clearTimeout(st.g2);
+        // on a goal the sticks swap the scoring team's two colors
+        el.style.setProperty('--g1', H.c1); el.style.setProperty('--g2', H.c2);
+        if (api.ui) api.ui.goal(hold + 600);
         restart(el, 'is-goal'); restart(scope, 'is-goal');
         el.classList.add('has-new');
         api.show('bot', 'goal');
@@ -99,6 +106,7 @@
         }, hold);
       }
     };
+    if (mount.hasAttribute('data-real') && window.ThorUI) api.ui = window.ThorUI.attach(el, api);
     return api;
   }
   const dev = {};
@@ -112,7 +120,7 @@
       hero.score(3, 2); hero.play('GOAL', 'MTL #14 · 3RD 6:18'); hero.el.classList.add('has-new');
     } else {
       let on = false;
-      const cycle = () => { hero.reset(); hero.later(() => hero.goal(2600), 2000); hero.later(cycle, 7600); };
+      const cycle = () => { hero.reset(); hero.later(() => hero.goal(2600), 3600); hero.later(cycle, 9800); };
       onView(hero.el, vis => {
         if (vis && !on) { on = true; cycle(); }
         else if (!vis && on) { on = false; hero.clear(); }

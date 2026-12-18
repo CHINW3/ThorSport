@@ -11,15 +11,18 @@ css = css.replace('/*LOGOS*/', '')
 LOGO_STYLE = f'<style id="logos">\n{logo_css}\n</style>'
 
 ICON = {'hockey': '#2f7bff', 'basketball': '#ff8a3d', 'football': '#d4a056', 'baseball': '#ff4d6d', 'soccer': '#1fd17a',
-        'flag': '#e5e9f0', 'college': '#fbbf24', 'globe': '#38bdf8', 'cricket': '#2dd4bf', 'pad': '#a78bfa'}
+        'flag': '#e5e9f0', 'college': '#fbbf24', 'globe': '#38bdf8', 'cricket': '#2dd4bf', 'pad': '#a78bfa', 'rugby': '#fb7185'}
 LEAGUES = [
     ('NHL', 'l-nhl', 'hockey'), ('AHL', None, 'hockey'), ('PWHL', None, 'hockey'), ('NBA', 'l-nba', 'basketball'),
-    ('WNBA', None, 'basketball'), ('NFL', 'l-nfl', 'football'), ('MLB', 'l-mlb', 'baseball'), ('F1', None, 'flag'),
+    ('WNBA', None, 'basketball'), ('NFL', 'l-nfl', 'football'), ('CFL', None, 'football'), ('AFL', None, 'football'),
+    ('MLB', 'l-mlb', 'baseball'), ('F1', None, 'flag'), ('PGA Tour', None, 'flag'),
     ('Premier League', None, 'soccer'), ('MLS', 'l-mls', 'soccer'), ('Champions League', None, 'soccer'),
     ('La Liga', None, 'soccer'), ('Bundesliga', None, 'soccer'), ('Serie A', None, 'soccer'), ('Ligue 1', None, 'soccer'),
     ('EFL Championship', None, 'soccer'), ('College football', None, 'college'), ('College basketball', None, 'college'),
     ('College hockey', None, 'college'), ('World Cup', None, 'globe'), ('Nations League', None, 'globe'),
-    ('Olympic hockey', None, 'globe'), ('Test cricket', None, 'cricket'), ('One-day cricket', None, 'cricket'),
+    ('Olympic hockey', None, 'globe'), ('Six Nations', None, 'rugby'), ('Premiership Rugby', None, 'rugby'), ('Top 14', None, 'rugby'),
+    ('Super Rugby', None, 'rugby'), ('URC', None, 'rugby'), ('NRL', None, 'rugby'), ('Rugby World Cup', None, 'rugby'),
+    ('QMJHL', None, 'hockey'), ('OHL', None, 'hockey'), ('WHL', None, 'hockey'), ('Test cricket', None, 'cricket'), ('One-day cricket', None, 'cricket'),
     ('T20', None, 'cricket'), ('League of Legends', None, 'pad'), ('CS2', None, 'pad'), ('Valorant', None, 'pad'),
     ('Dota 2', None, 'pad'), ('Rainbow Six Siege', None, 'pad'),
 ]
@@ -45,7 +48,7 @@ for k, _, _ in TEAMS: assert k in logos, k
 
 ICON = json.load(open(os.path.join(SP, 'icon.json')))['icon']
 body = src('body.html').replace('<!--ICON-->', ICON).replace('<!--MARQUEE_LEAGUES-->', '\n'.join(items)).replace('<!--MARQUEE_TEAMS-->', '\n'.join(tiles))
-js = src('main.js')
+js = src('appui.js') + '\n' + src('main.js')
 
 import re, html as _html, datetime
 SITE_URL = 'https://chinw3.github.io/ThorSport/'
@@ -62,7 +65,7 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel
          '<link rel="preconnect" href="https://cdnjs.cloudflare.com">\n<link rel="preconnect" href="https://cdn.jsdelivr.net">\n'
          + ''.join(f'<link rel="preload" as="script" href="{u}">\n' for u in LIB_URLS) +
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900'
-         '&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap">')
+         '&amp;family=JetBrains+Mono:wght@500;700&amp;family=Roboto:wght@400;500;900&amp;family=Roboto+Condensed:wght@700&amp;display=swap">')
 LIBS = '\n'.join(f'<script src="{u}"></script>' for u in LIB_URLS)
 
 # FAQ structured data comes straight from the visible FAQ markup, so the two always match
@@ -76,8 +79,8 @@ LD = {'@context': 'https://schema.org', '@graph': [
      'downloadUrl': [REPO + '/releases/latest', SITE_URL], 'image': SITE_URL + 'og.png', 'screenshot': SITE_URL + 'og.png',
      'inLanguage': ['en', 'fr'], 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
      'author': {'@type': 'Person', 'name': 'CHINW3', 'url': 'https://github.com/CHINW3'}, 'sameAs': [REPO],
-     'alternateName': 'ThorSport live scores', 'softwareVersion': '3.77',
-     'featureList': ['Live scores for 50+ leagues', 'NHL, NFL, NBA, MLB, MLS, Premier League, F1, PGA Tour, CFL, college sports, junior hockey, cricket and esports', 'Goal alerts with real NHL team horns', 'NHL shot map', 'Win-chance graph (Polymarket)', 'Standings and playoff brackets', 'Dual-screen mode for the AYN Thor and Retroid Pocket Duo', 'Mac desktop widget and menu bar score', 'Windows app with a desktop widget and tray score', 'English and French'],
+     'alternateName': 'ThorSport live scores', 'softwareVersion': '3.83',
+     'featureList': ['Live scores for 50+ leagues', 'NHL, NFL, NBA, MLB, MLS, Premier League, F1, PGA Tour, CFL, AFL, rugby, college sports, junior hockey, cricket and esports', 'Goal alerts with real NHL team horns', 'NHL shot map', 'Win-chance graph (Polymarket)', 'Standings and playoff brackets', 'Dual-screen mode for the AYN Thor and Retroid Pocket Duo', 'Mac desktop widget and menu bar score', 'Windows app with a desktop widget and tray score', 'English and French'],
      'keywords': 'live sports scores app, NHL scores, NFL scores, NBA scores, AYN Thor app, Retroid Pocket Duo, dual screen, Android sports app, Mac sports scores, Windows sports scores app, goal horn'},
     {'@type': 'WebSite', '@id': SITE_URL + '#site', 'name': 'ThorSport', 'url': SITE_URL, 'inLanguage': 'en'},
     {'@type': 'FAQPage', '@id': SITE_URL + '#faq', 'mainEntity': faq},

@@ -376,3 +376,6 @@ kbd{display:inline-grid;place-items:center;min-width:72px;height:28px;padding:0 
 .pick input:checked+span{opacity:1;background:transparent;box-shadow:0 0 0 2px var(--c);transform:scale(1.05)}
 @media(max-width:600px){.nav__cta:not(.btn--primary){display:none}}
 @media(max-width:1180px){.nav__cta[data-win]{display:none}}
+
+/* film */
+.film__v{display:block;width:100%;max-width:1000px;height:auto;aspect-ratio:16/9;margin-top:28px;border-radius:var(--r2,14px);border:1px solid var(--line);background:#000}
