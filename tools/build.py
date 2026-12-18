@@ -134,6 +134,7 @@ site = f"""<!doctype html>
 <script>
 {js}
 </script>
+<script src="thor3d.js" defer></script>
 </body>
 </html>
 """

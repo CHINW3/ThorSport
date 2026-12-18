@@ -87,14 +87,14 @@
         api.score(2, 2);
         api.play('SHOT', `${TEAMS[st.away].ab} #34 · 3RD 6:41`);
         api.view(st.top, st.bot);
-        if (api.ui) api.ui.reset();
+        api.uis.forEach(u => u.reset());
       },
       goal(hold = 2400) {
         const H = TEAMS[st.home];
         clearTimeout(st.g1); clearTimeout(st.g2);
         // on a goal the sticks swap the scoring team's two colors
         el.style.setProperty('--g1', H.c1); el.style.setProperty('--g2', H.c2);
-        if (api.ui) api.ui.goal(hold + 600);
+        api.uis.forEach(u => u.goal(hold + 600));
         restart(el, 'is-goal'); restart(scope, 'is-goal');
         el.classList.add('has-new');
         api.show('bot', 'goal');
@@ -106,12 +106,14 @@
         }, hold);
       }
     };
-    if (mount.hasAttribute('data-real') && window.ThorUI) api.ui = window.ThorUI.attach(el, api);
+    api.uis = [];
+    if (mount.hasAttribute('data-real') && window.ThorUI) api.uis.push(window.ThorUI.attach(el, api));
     return api;
   }
   const dev = {};
   $$('[data-device]').forEach(m => { dev[m.dataset.device] = makeDevice(m); });
   Object.values(dev).forEach(d => { d.teams('mtl', 'tor'); d.reset(); });
+  window.TS = { dev, TEAMS };   // thor3d.js (the 3D Thor) reads the devices and team colors
 
   /* hero: Montréal scores on a loop while the hero is on screen */
   const hero = dev.hero;
@@ -137,11 +139,10 @@
     const chipLed = $('.chip--led', stage);
     const LED = { team: 'Sticks · team colors', goal: 'Sticks · goal swap', win: 'Sticks · win', tight: 'Sticks · tight finish' };
     const SCENES = [
-      { top: 'tv', bot: 'leagues' },
-      { top: 'tv', bot: 'scores' },
+      { top: 'tv', bot: 'board' },
+      { top: 'board', bot: 'board' },
       { top: 'tv', bot: 'board', loop: 'goal' },
-      { top: 'tv', bot: 'board', loop: 'leds' },
-      { top: 'board', bot: 'game' }
+      { top: 'tv', bot: 'board', loop: 'leds' }
     ];
     let cur = -1;
     const scene = i => {

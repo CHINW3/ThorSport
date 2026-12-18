@@ -45,10 +45,8 @@ window.ThorUI = (() => {
   const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
   /* ---------------- one device = one game ---------------- */
-  function attach(devEl, dev) {
-    const mk = sel => { const c = document.createElement('canvas'); c.className = 'real'; c.setAttribute('aria-hidden', 'true'); devEl.querySelector(sel).prepend(c); return c; };
-    const cv = { top: mk('.screen--top'), bot: mk('.screen--bot') };
-    devEl.classList.add('has-real');
+  /* create(): draws one game into two canvases (also used as textures on the 3D Thor) */
+  function create(cv, dev) {
     const g = { t0: performance.now(), shots: [], goals: [], extra: 0, odds: [], cel: -1, scorer: '', next: 0 };
     const now = () => (performance.now() - g.t0) / 1000;
     function reset() {
@@ -377,22 +375,35 @@ window.ThorUI = (() => {
       x.globalAlpha = 1; x.restore();
     }
 
-    /* ---- render loop: 30 fps, only while the device is on screen ---- */
     const ctx = { top: cv.top.getContext('2d'), bot: cv.bot.getContext('2d') };
+    reset();
+    return {
+      reset, goal, state, cv,
+      draw() { const s = state(); drawTop(ctx.top, cv.top.width, cv.top.height, s); drawBot(ctx.bot, cv.bot.width, cv.bot.height, s); return s; },
+      celebrating() { return g.cel >= 0 && now() - g.cel < g.celLen; },
+    };
+  }
+
+  /* attach(): the flat fallback, real screens on the CSS-drawn Thor */
+  function attach(devEl, dev) {
+    const mk = sel => { const c = document.createElement('canvas'); c.className = 'real'; c.setAttribute('aria-hidden', 'true'); devEl.querySelector(sel).prepend(c); return c; };
+    const cv = { top: mk('.screen--top'), bot: mk('.screen--bot') };
+    devEl.classList.add('has-real');
+    const G = create(cv, dev);
+    /* ---- render loop: 30 fps, only while the device is on screen ---- */
     let vis = false, raf = 0, last = 0;
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       for (const k of ['top', 'bot']) { const c = cv[k], W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr); if (W && (c.width !== W || c.height !== H)) { c.width = W; c.height = H; } }
     };
-    const draw = () => { size(); const s = state(); drawTop(ctx.top, cv.top.width, cv.top.height, s); drawBot(ctx.bot, cv.bot.width, cv.bot.height, s); };
-    const loop = ts => { raf = 0; if (!vis || document.hidden) return; if (ts - last > 32) { last = ts; draw(); } raf = requestAnimationFrame(loop); };
+    const draw = () => { size(); G.draw(); };
+    const loop = ts => { raf = 0; if (!vis || document.hidden || document.documentElement.classList.contains('has3d')) return; if (ts - last > 32) { last = ts; draw(); } raf = requestAnimationFrame(loop); };
     const run = () => { if (vis && !raf) raf = requestAnimationFrame(loop); };
     if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; run(); }), { threshold: 0 }).observe(devEl);
     else vis = true;
     document.addEventListener('visibilitychange', run);
     addEventListener('resize', () => { if (!vis) return; draw(); });
-    reset();
-    return { reset, goal, draw, play() { vis = true; run(); } };
+    return { reset: G.reset, goal: G.goal, draw, play() { vis = true; run(); } };
   }
-  return { attach, T };
+  return { attach, create, T };
 })();

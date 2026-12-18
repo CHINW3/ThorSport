@@ -173,3 +173,8 @@
 .stats i::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:#3b6dff}
 .stats em{font-style:normal;grid-column:1 / -1;font-size:1.9cqw;color:#6c7896;letter-spacing:.1em;text-transform:uppercase;margin-top:.4cqw}
 
+
+/* the 3D Thor (thor3d.js): one fixed canvas over the page, the drawn Thors keep their place */
+.thor3d{position:fixed;inset:0;z-index:20;width:100vw;height:100vh;pointer-events:none}
+.has3d [data-device] .dev{visibility:hidden}
+.has3d [data-device] .dev *{animation:none!important}
