@@ -5,6 +5,7 @@
 - The same the other way: a Mac request changes only `mac/`, unless the user says to also do it on the Android app.
 
 ## Talking to the user
+- **Start every reply with the user's message rewritten as a clear, well-written prompt** (a short quote block: "Your request, cleaned up:"), then do the work. The user writes fast in English/French with typos; this shows them how to write better prompts.
 - Keep answers short and human. Use the Bills and Raiders as examples.
 - Reddit is blocked for them: give text to paste.
 
