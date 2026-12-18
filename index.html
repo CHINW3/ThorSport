@@ -414,8 +414,6 @@ kbd{display:inline-grid;place-items:center;min-width:72px;height:28px;padding:0 
 @media(max-width:600px){.nav__cta:not(.btn--primary){display:none}}
 @media(max-width:1180px){.nav__cta[data-win]{display:none}}
 
-/* film */
-.film__v{display:block;width:100%;max-width:1000px;height:auto;aspect-ratio:16/9;margin-top:28px;border-radius:var(--r2,14px);border:1px solid var(--line);background:#000}
 
 /* ---------- device (drawn AYN Thor) ---------- */
 .dev-wrap{container-type:inline-size;width:100%}
@@ -592,6 +590,11 @@ kbd{display:inline-grid;place-items:center;min-width:72px;height:28px;padding:0 
 .stats i::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:#3b6dff}
 .stats em{font-style:normal;grid-column:1 / -1;font-size:1.9cqw;color:#6c7896;letter-spacing:.1em;text-transform:uppercase;margin-top:.4cqw}
 
+
+/* the 3D Thor (thor3d.js): one fixed canvas over the page, the drawn Thors keep their place */
+.thor3d{position:fixed;inset:0;z-index:20;width:100vw;height:100vh;pointer-events:none}
+.has3d [data-device] .dev{visibility:hidden}
+.has3d [data-device] .dev *{animation:none!important}
 
 </style>
 <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
@@ -895,49 +898,33 @@ kbd{display:inline-grid;place-items:center;min-width:72px;height:28px;padding:0 
       <div class="story__grid">
         <div class="story__stage">
           <div class="story__sticky" data-scope data-scene="0">
-            <div class="dev-wrap" data-device="story" role="img" aria-label="The same AYN Thor, changing to match the step you are reading."></div>
-            <div class="rail" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+            <div class="dev-wrap" data-device="story" data-real role="img" aria-label="The same AYN Thor, changing to match the step you are reading."></div>
+            <div class="rail" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
           </div>
         </div>
         <ol class="story__steps">
           <li class="step is-active" data-scene="0">
-            <p class="step__tag">Leagues</p>
-            <h3 class="h3">50+ leagues, sorted into folders</h3>
-            <p>Folders for everything else.</p>
+            <p class="step__tag">Two screens</p>
+            <h3 class="h3">The game on top. Everything else below.</h3>
+            <p>Score, clock, scoring, win chance and team stats on the bottom screen, so the top one stays free for the stream.</p>
           </li>
           <li class="step" data-scene="1">
-            <p class="step__tag">My Teams</p>
-            <h3 class="h3">Your teams first</h3>
-            <p>Long-press a team to add it.</p>
+            <p class="step__tag">Shot map</p>
+            <h3 class="h3">Every shot, where it happened</h3>
+            <p>Live NHL shot map, with the goals named.</p>
           </li>
           <li class="step" data-scene="2">
             <p class="step__tag">Goal alerts</p>
-            <h3 class="h3">A goal fills the screen</h3>
+            <h3 class="h3">A goal takes over both screens</h3>
             <p>With every NHL team's real horn.</p>
           </li>
           <li class="step" data-scene="3">
             <p class="step__tag">Stick lights</p>
-            <h3 class="h3">The sticks show your team's colors</h3>
-            <p>Your team's colors on the stick LEDs.</p>
-          </li>
-          <li class="step" data-scene="4">
-            <p class="step__tag">Two-screen mode</p>
-            <h3 class="h3">A bigger Board on the top screen</h3>
-            <p>Press R3 for a big Board on top.</p>
+            <h3 class="h3">The sticks wear your team's colors</h3>
+            <p>Away team on the left, home team on the right. A goal swaps the scorer's two colors. A win turns them gold.</p>
           </li>
         </ol>
       </div>
-    </div>
-  </section>
-
-  <section class="sec film" id="film" aria-labelledby="film-h">
-    <div class="wrap">
-      <div class="sec__head">
-        <h2 class="h2" id="film-h">24 seconds on the Thor</h2>
-      </div>
-      <video class="film__v" controls playsinline preload="none" poster="film.jpg" width="1280" height="720" aria-label="A 24-second film: an AYN Thor opens, ThorSport shows a live hockey game on both screens, Montréal scores and the stick lights swap colors.">
-        <source src="film.mp4" type="video/mp4">
-      </video>
     </div>
   </section>
 
@@ -1264,10 +1251,8 @@ window.ThorUI = (() => {
   const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
   /* ---------------- one device = one game ---------------- */
-  function attach(devEl, dev) {
-    const mk = sel => { const c = document.createElement('canvas'); c.className = 'real'; c.setAttribute('aria-hidden', 'true'); devEl.querySelector(sel).prepend(c); return c; };
-    const cv = { top: mk('.screen--top'), bot: mk('.screen--bot') };
-    devEl.classList.add('has-real');
+  /* create(): draws one game into two canvases (also used as textures on the 3D Thor) */
+  function create(cv, dev) {
     const g = { t0: performance.now(), shots: [], goals: [], extra: 0, odds: [], cel: -1, scorer: '', next: 0 };
     const now = () => (performance.now() - g.t0) / 1000;
     function reset() {
@@ -1596,24 +1581,37 @@ window.ThorUI = (() => {
       x.globalAlpha = 1; x.restore();
     }
 
-    /* ---- render loop: 30 fps, only while the device is on screen ---- */
     const ctx = { top: cv.top.getContext('2d'), bot: cv.bot.getContext('2d') };
+    reset();
+    return {
+      reset, goal, state, cv,
+      draw() { const s = state(); drawTop(ctx.top, cv.top.width, cv.top.height, s); drawBot(ctx.bot, cv.bot.width, cv.bot.height, s); return s; },
+      celebrating() { return g.cel >= 0 && now() - g.cel < g.celLen; },
+    };
+  }
+
+  /* attach(): the flat fallback, real screens on the CSS-drawn Thor */
+  function attach(devEl, dev) {
+    const mk = sel => { const c = document.createElement('canvas'); c.className = 'real'; c.setAttribute('aria-hidden', 'true'); devEl.querySelector(sel).prepend(c); return c; };
+    const cv = { top: mk('.screen--top'), bot: mk('.screen--bot') };
+    devEl.classList.add('has-real');
+    const G = create(cv, dev);
+    /* ---- render loop: 30 fps, only while the device is on screen ---- */
     let vis = false, raf = 0, last = 0;
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       for (const k of ['top', 'bot']) { const c = cv[k], W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr); if (W && (c.width !== W || c.height !== H)) { c.width = W; c.height = H; } }
     };
-    const draw = () => { size(); const s = state(); drawTop(ctx.top, cv.top.width, cv.top.height, s); drawBot(ctx.bot, cv.bot.width, cv.bot.height, s); };
-    const loop = ts => { raf = 0; if (!vis || document.hidden) return; if (ts - last > 32) { last = ts; draw(); } raf = requestAnimationFrame(loop); };
+    const draw = () => { size(); G.draw(); };
+    const loop = ts => { raf = 0; if (!vis || document.hidden || document.documentElement.classList.contains('has3d')) return; if (ts - last > 32) { last = ts; draw(); } raf = requestAnimationFrame(loop); };
     const run = () => { if (vis && !raf) raf = requestAnimationFrame(loop); };
     if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; run(); }), { threshold: 0 }).observe(devEl);
     else vis = true;
     document.addEventListener('visibilitychange', run);
     addEventListener('resize', () => { if (!vis) return; draw(); });
-    reset();
-    return { reset, goal, draw, play() { vis = true; run(); } };
+    return { reset: G.reset, goal: G.goal, draw, play() { vis = true; run(); } };
   }
-  return { attach, T };
+  return { attach, create, T };
 })();
 
 (() => {
@@ -1705,14 +1703,14 @@ window.ThorUI = (() => {
         api.score(2, 2);
         api.play('SHOT', `${TEAMS[st.away].ab} #34 · 3RD 6:41`);
         api.view(st.top, st.bot);
-        if (api.ui) api.ui.reset();
+        api.uis.forEach(u => u.reset());
       },
       goal(hold = 2400) {
         const H = TEAMS[st.home];
         clearTimeout(st.g1); clearTimeout(st.g2);
         // on a goal the sticks swap the scoring team's two colors
         el.style.setProperty('--g1', H.c1); el.style.setProperty('--g2', H.c2);
-        if (api.ui) api.ui.goal(hold + 600);
+        api.uis.forEach(u => u.goal(hold + 600));
         restart(el, 'is-goal'); restart(scope, 'is-goal');
         el.classList.add('has-new');
         api.show('bot', 'goal');
@@ -1724,12 +1722,14 @@ window.ThorUI = (() => {
         }, hold);
       }
     };
-    if (mount.hasAttribute('data-real') && window.ThorUI) api.ui = window.ThorUI.attach(el, api);
+    api.uis = [];
+    if (mount.hasAttribute('data-real') && window.ThorUI) api.uis.push(window.ThorUI.attach(el, api));
     return api;
   }
   const dev = {};
   $$('[data-device]').forEach(m => { dev[m.dataset.device] = makeDevice(m); });
   Object.values(dev).forEach(d => { d.teams('mtl', 'tor'); d.reset(); });
+  window.TS = { dev, TEAMS };   // thor3d.js (the 3D Thor) reads the devices and team colors
 
   /* hero: Montréal scores on a loop while the hero is on screen */
   const hero = dev.hero;
@@ -1755,11 +1755,10 @@ window.ThorUI = (() => {
     const chipLed = $('.chip--led', stage);
     const LED = { team: 'Sticks · team colors', goal: 'Sticks · goal swap', win: 'Sticks · win', tight: 'Sticks · tight finish' };
     const SCENES = [
-      { top: 'tv', bot: 'leagues' },
-      { top: 'tv', bot: 'scores' },
+      { top: 'tv', bot: 'board' },
+      { top: 'board', bot: 'board' },
       { top: 'tv', bot: 'board', loop: 'goal' },
-      { top: 'tv', bot: 'board', loop: 'leds' },
-      { top: 'board', bot: 'game' }
+      { top: 'tv', bot: 'board', loop: 'leds' }
     ];
     let cur = -1;
     const scene = i => {
@@ -2186,5 +2185,6 @@ window.ThorUI = (() => {
 })();
 
 </script>
+<script src="thor3d.js" defer></script>
 </body>
 </html>
