@@ -96,6 +96,11 @@ html:not(.gl) .story__sticky .dev-wrap{width:min(400px,78vw,46svh);height:auto}
 .caption .h3{max-width:13ch}
 .caption p{margin-top:16px;font-size:clamp(18px,1.6vw,24px);line-height:1.35;color:var(--ink-2)}
 @media (max-width:959px){.captions{text-align:center}.caption .h3{margin-inline:auto}}
+/* progress: five segments fill as you scroll through the story, so it's clear the page is moving */
+.prog{grid-row:2;display:flex;gap:6px;margin-top:28px}
+.prog i{position:relative;flex:none;width:32px;height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.prog i::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(clamp(0,calc(var(--sp,0) * 5 - var(--k)),1))}
+@media (max-width:959px){.prog{justify-content:center;margin-top:24px}.prog i{width:28px}}
 
 /* ---------- one big sentence ---------- */
 .say{display:flex;align-items:center;min-height:100svh;padding-block:var(--sec)}

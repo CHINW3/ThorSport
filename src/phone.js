@@ -65,22 +65,21 @@
     set();
   }
 
-  /* goal: the picked team's goal clip plays when you score (main.js calls dev.goal.uis on reset/goal) */
+  /* goal: one preloaded clip per team, so switching teams and scoring is instant */
   const goalM = document.querySelector('[data-device="goal"]'), gd = TS.dev.goal;
   if (goalM && gd) {
-    const b = box(goalM), v = video(b, 'goal-' + gd.st.home, false);
-    let near = false;
-    const team = () => (['mtl', 'tor', 'bos', 'edm', 'dal', 'sea'].includes(gd.st.home) ? gd.st.home : 'mtl');
+    const b = box(goalM), TEAMS = ['mtl', 'tor', 'bos', 'edm', 'dal', 'sea'];
+    const clip = {};
+    TEAMS.forEach(k => { clip[k] = video(b, 'goal-' + k, false); clip[k].classList.add('is-off'); });
+    const team = () => (TEAMS.includes(gd.st.home) ? gd.st.home : 'mtl');
     const show = () => {
       const k = team();
-      if (v.dataset.src !== M + 'goal-' + k + '.mp4') {
-        stop(v); v.removeAttribute('src'); v.poster = M + 'goal-' + k + '.jpg'; v.dataset.src = M + 'goal-' + k + '.mp4';
-        v.load(); if (near) load(v);
-      } else { stop(v); try { v.currentTime = 0; } catch (e) { /* not loaded yet */ } }
+      TEAMS.forEach(t => { const v = clip[t]; if (t !== k) { stop(v); v.classList.add('is-off'); } });
+      const v = clip[k]; v.classList.remove('is-off'); stop(v); try { v.currentTime = 0; } catch (e) { /* not loaded yet */ }
     };
     gd.uis = gd.uis || [];
-    gd.uis.push({ reset: show, goal() { show(); want.add(v); load(v); const p = v.play(); if (p && p.catch) p.catch(() => {}); }, draw() {} });
-    watch(goalM, () => {}, () => stop(v), () => { near = true; load(v); });
+    gd.uis.push({ reset: show, goal() { show(); const v = clip[team()]; want.add(v); load(v); try { v.currentTime = 0; } catch (e) { /* not loaded yet */ } const p = v.play(); if (p && p.catch) p.catch(() => {}); }, draw() {} });
+    watch(goalM, () => {}, () => TEAMS.forEach(t => stop(clip[t])), () => TEAMS.forEach(t => load(clip[t])));
     show();
   }
 

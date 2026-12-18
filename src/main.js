@@ -264,26 +264,28 @@
   }
 
   /* ---------- goal horns: each team's own horn (the app's files), synthesized horn as a fallback ---------- */
-  const horns = {};
-  let playing = null;
+  // horns are fetched and decoded up front (Web Audio), so a press plays instantly and can be repeated or switched fast
+  const hornBuf = {};
+  let hornSrc = null;
+  const ac = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } return actx; };
   const getHorn = k => {
-    if (!horns[k]) {
-      const a = new Audio();
-      a.preload = 'auto'; a.volume = .85; a.dataset.ok = '1';
-      a.addEventListener('error', () => { a.dataset.ok = ''; });
-      a.src = 'horns/' + k + '.mp3';
-      horns[k] = a;
-    }
-    return horns[k];
+    if (!hornBuf[k]) hornBuf[k] = fetch('horns/' + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(b => new Promise((res, rej) => ac().decodeAudioData(b, res, rej))).catch(() => null);
+    return hornBuf[k];
   };
   function playHorn(k) {
-    if (playing) playing.pause();
-    const a = getHorn(k);
-    if (!a.dataset.ok) { horn(); return; }
-    try { a.currentTime = 0; } catch (e) { /* not seekable yet */ }
-    playing = a;
-    const p = a.play();
-    if (p && p.catch) p.catch(err => { if (playing === a && err && err.name !== 'AbortError') horn(); });
+    const c = ac();
+    if (!c) return;
+    if (c.state === 'suspended') c.resume();
+    if (hornSrc) { try { hornSrc.stop(); } catch (e) { /* already stopped */ } hornSrc = null; }
+    getHorn(k).then(buf => {
+      if (k !== picked) return;
+      if (!buf) { horn(); return; }
+      if (hornSrc) { try { hornSrc.stop(); } catch (e) { /* already stopped */ } }
+      const src = c.createBufferSource(), g = c.createGain();
+      g.gain.value = .85; src.buffer = buf; src.connect(g).connect(c.destination); src.start();
+      hornSrc = src;
+    });
   }
 
   /* ---------- the goal button ---------- */
@@ -306,7 +308,7 @@
 
   function celebrate() {
     const now = performance.now();
-    if (now - lastGoal < 900 || !gd) return;
+    if (now - lastGoal < 250 || !gd) return;
     lastGoal = now;
     const T = TEAMS[picked];
     announce.textContent = `Goal! ${T.name} leads ${gd.st.h + 1} to ${gd.st.a}.`;
@@ -327,7 +329,7 @@
   /* A on any connected controller scores, while the goal section is on screen */
   let gpRaf = 0;
   const gpPrev = {};
-  onView(goalSec, v => { goalVisible = v; if (v) getHorn(picked); }, { threshold: .2 });
+  onView(goalSec, v => { goalVisible = v; if (v) ['mtl', 'tor', 'bos', 'edm', 'dal', 'sea'].forEach(getHorn); }, { threshold: 0, rootMargin: '50% 0px' });
   if (snd) snd.addEventListener('change', () => { if (!snd.checked && playing) playing.pause(); });
   const poll = () => {
     let pads = [];
