@@ -22,6 +22,7 @@
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4L2.8 9.5l6.4-.9z" fill="currentColor"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
+  <symbol id="i-android" viewBox="0 0 24 24"><path fill="currentColor" d="M17.6 9.48l1.84-3.18a.4.4 0 0 0-.69-.4l-1.87 3.22A11.4 11.4 0 0 0 12 8.13c-1.73 0-3.36.38-4.88 1L5.25 5.9a.4.4 0 0 0-.69.4L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></symbol>
   <symbol id="i-windows" viewBox="0 0 24 24"><path fill="currentColor" d="M2 3.6 10.2 2.5v8.9H2zM11.2 2.3 22 .8v10.6H11.2zM2 12.6h8.2v8.9L2 20.4zM11.2 12.6H22v10.6l-10.8-1.5z"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
@@ -184,9 +185,10 @@
       <li><a href="#story">How it works</a></li>
       <li><a href="#features">Features</a></li>
       <li><a href="#goal">Try a goal</a></li>
-      <li><a href="#install">Install</a></li>
+      <li><a href="#download">Download</a></li>
+      <li><a href="#faq">FAQ</a></li>
     </ul>
-    <a class="btn btn--primary btn--sm nav__cta" href="https://github.com/CHINW3/ThorSport/releases/latest/download/ThorSport.apk" download><svg aria-hidden="true"><use href="#i-download"/></svg>Android</a> <a class="btn btn--sm nav__cta" href="https://github.com/CHINW3/ThorSport/releases/download/mac-latest/ThorSport-arm64.dmg" data-mac download><svg aria-hidden="true"><use href="#i-apple"/></svg>Mac</a> <a class="btn btn--sm nav__cta" href="https://github.com/CHINW3/ThorSport/releases/download/win-latest/ThorSport-Setup-x64.exe" data-win download><svg aria-hidden="true"><use href="#i-windows"/></svg>Windows</a>
+    <a class="btn btn--primary btn--sm nav__cta" href="https://github.com/CHINW3/ThorSport/releases/latest/download/ThorSport.apk" data-dl download><svg aria-hidden="true"><use href="#i-download"/></svg><span data-dl-label>Download</span></a>
   </nav>
 </header>
 
@@ -195,14 +197,12 @@
     <div class="wrap grid hero__grid">
       <div class="hero__copy">
         <h1 class="display" id="hero-h"><span class="sr-only">ThorSport: free live sports scores app for Android, Mac and Windows. </span><span class="line"><span class="line__in">Every game.</span></span><span class="line"><span class="line__in">Both screens.</span></span></h1>
-        <p class="lede fade">Live scores for 50+ leagues on your Android phone, tablet or handheld, and on your Mac or Windows PC. On dual-screen handhelds like the AYN Thor and the Retroid Pocket Duo, the scores sit on the bottom screen so the top one stays free for the game.</p>
+        <p class="lede fade">Live scores for 50+ leagues on Android, Mac and Windows. On a dual-screen handheld like the AYN Thor, the game plays on top and ThorSport runs underneath.</p>
         <div class="hero__ctas fade">
-          <a class="btn btn--primary" href="https://github.com/CHINW3/ThorSport/releases/latest/download/ThorSport.apk" download><svg aria-hidden="true"><use href="#i-download"/></svg>Download for Android</a>
-          <a class="btn" href="https://github.com/CHINW3/ThorSport/releases/download/mac-latest/ThorSport-arm64.dmg" data-mac download><svg aria-hidden="true"><use href="#i-apple"/></svg>Download for Mac</a>
-          <a class="btn" href="https://github.com/CHINW3/ThorSport/releases/download/win-latest/ThorSport-Setup-x64.exe" data-win download><svg aria-hidden="true"><use href="#i-windows"/></svg>Download for Windows</a>
-          <a class="btn" href="#story">How it works</a>
+          <a class="btn btn--primary btn--lg" href="https://github.com/CHINW3/ThorSport/releases/latest/download/ThorSport.apk" data-dl download><svg aria-hidden="true"><use href="#i-download"/></svg><span data-dl-label>Download for Android</span></a>
+          <a class="btn btn--quiet btn--lg" href="#download">All platforms</a>
         </div>
-        <p class="works fade" style="margin-top:14px;font-size:14px;opacity:.8">Works on: <b>Android phones</b> · <b>Android tablets</b> · <b>AYN Thor &amp; Retroid Pocket Duo</b> · <b>Mac</b> (Apple Silicon &amp; Intel) · <b>Windows</b> 10 &amp; 11 · Android 11 or newer · not on iPhone</p>
+        <p class="hero__meta fade">Free<i></i>No ads<i></i>No account<i></i><span data-release>Android, Mac, Windows</span></p>
       </div>
       <div class="hero__stage" data-scope>
         <div class="dev-wrap" data-device="hero" data-real role="img" aria-label="An AYN Thor running ThorSport: the top screen shows the NHL board with the score, clock and live shot map, the bottom screen shows the game page with scoring, win chance and team stats. Every few seconds Montréal scores, both screens play the goal celebration and the stick lights swap colors."></div>
@@ -213,9 +213,6 @@
   <section class="lgbar" aria-label="Leagues and teams">
     <div class="mq" style="--dur:120s"><ul class="mq__track" aria-label="Leagues">
 <!--MARQUEE_LEAGUES-->
-    </ul></div>
-    <div class="mq mq--rev" style="--dur:90s"><ul class="mq__track" aria-label="Teams with logos in the app">
-<!--MARQUEE_TEAMS-->
     </ul></div>
   </section>
 
@@ -262,107 +259,52 @@
     <div class="wrap">
       <div class="sec__head">
         <h2 class="h2" id="feat-h">What ThorSport does</h2>
-        
       </div>
 
-      <article class="feat" id="f-leagues" aria-labelledby="f-leagues-h">
-        <div class="feat__txt">
-          <h3 class="h3" id="f-leagues-h">50+ leagues, sorted into folders</h3>
-          <p>Hide the sports you don't follow.</p>
+      <article class="row" aria-labelledby="f-lg-h">
+        <div class="row__txt">
+          <h3 class="h3" id="f-lg-h">50+ leagues</h3>
+          <p>Scores, standings and brackets. Hide the sports you don't follow.</p>
         </div>
-        <div class="feat__demo">
-          <ul class="lgtop" aria-label="Leagues at the top of the menu">
-            <li><i class="logo lg-l-nhl"></i>NHL</li>
-            <li><svg aria-hidden="true" style="--c:#2f7bff"><use href="#i-hockey"/></svg>AHL</li>
-            <li><svg aria-hidden="true" style="--c:#a78bfa"><use href="#i-hockey"/></svg>PWHL</li>
-            <li><i class="logo lg-l-nba"></i>NBA</li>
-            <li><svg aria-hidden="true" style="--c:#ff8a3d"><use href="#i-basketball"/></svg>WNBA</li>
-            <li><i class="logo lg-l-nfl"></i>NFL</li>
-            <li><i class="logo lg-l-mlb"></i>MLB</li>
-            <li><svg aria-hidden="true" style="--c:#e5e9f0"><use href="#i-flag"/></svg>F1</li>
-          </ul>
-          <ul class="folders">
-            <li class="folder"><label class="folder__head"><input class="sw" type="checkbox" role="switch" id="f-soccer" checked>SOCCER<span class="folder__state" aria-hidden="true"></span></label><p class="folder__list">Premier League, MLS, Champions League, La Liga, Bundesliga, Serie A, Ligue 1, EFL Championship, League One, League Two</p></li>
-            <li class="folder"><label class="folder__head"><input class="sw" type="checkbox" role="switch" id="f-intl" checked>INTL<span class="folder__state" aria-hidden="true"></span></label><p class="folder__list">World Cup, UEFA Nations League, Concacaf Nations League, friendlies, Olympic hockey</p></li>
-            <li class="folder"><label class="folder__head"><input class="sw" type="checkbox" role="switch" id="f-college" checked>COLLEGE<span class="folder__state" aria-hidden="true"></span></label><p class="folder__list">Football, men's basketball, women's basketball, hockey</p></li>
-            <li class="folder"><label class="folder__head"><input class="sw" type="checkbox" role="switch" id="f-cricket" checked>CRICKET<span class="folder__state" aria-hidden="true"></span></label><p class="folder__list">Test, One-day, T20, women's, domestic</p></li>
-            <li class="folder"><label class="folder__head"><input class="sw" type="checkbox" role="switch" id="f-esports" checked>ESPORTS<span class="folder__state" aria-hidden="true"></span></label><p class="folder__list">League of Legends, CS2, Valorant, Dota 2, Rainbow Six Siege</p></li>
-          </ul>
+        <div class="agate">
+          <dl><dt>Hockey</dt><dd>NHL</dd><dd>AHL</dd><dd>PWHL</dd><dd>QMJHL</dd><dd>OHL</dd><dd>WHL</dd><dd>ECHL</dd><dd>USHL</dd><dd>NCAA</dd><dd>Olympics</dd></dl>
+          <dl><dt>Football</dt><dd>NFL</dd><dd>CFL</dd><dd>AFL</dd><dd>NCAA</dd></dl>
+          <dl><dt>Basketball</dt><dd>NBA</dd><dd>WNBA</dd><dd>NCAA men</dd><dd>NCAA women</dd></dl>
+          <dl><dt>Baseball</dt><dd>MLB</dd></dl>
+          <dl><dt>Soccer</dt><dd>Premier League</dd><dd>MLS</dd><dd>Champions League</dd><dd>La Liga</dd><dd>Bundesliga</dd><dd>Serie A</dd><dd>Ligue 1</dd><dd>EFL</dd><dd>World Cup</dd><dd>Nations League</dd></dl>
+          <dl><dt>Rugby</dt><dd>Six Nations</dd><dd>Rugby Championship</dd><dd>Premiership</dd><dd>Top 14</dd><dd>URC</dd><dd>Super Rugby</dd><dd>NRL</dd><dd>World Cup</dd></dl>
+          <dl><dt>Racing &amp; golf</dt><dd>Formula 1</dd><dd>PGA Tour</dd></dl>
+          <dl><dt>Cricket</dt><dd>Test</dd><dd>One-day</dd><dd>T20</dd><dd>Women's</dd><dd>Domestic</dd></dl>
+          <dl><dt>Esports</dt><dd>League of Legends</dd><dd>CS2</dd><dd>Valorant</dd><dd>Dota 2</dd><dd>Rainbow Six</dd></dl>
         </div>
       </article>
 
-
-      <article class="feat" id="f-goal" aria-labelledby="f-goal-h">
-        <div class="feat__txt">
-          <h3 class="h3" id="f-goal-h">Goal alerts and stick lights</h3>
-          <p>Your team's colors on screen and on the stick LEDs.</p>
+      <article class="row" aria-labelledby="f-odds-h">
+        <div class="row__txt">
+          <h3 class="h3" id="f-odds-h">Ahead of the broadcast</h3>
+          <p>NHL and MLB goals come straight from the leagues' own feeds, seconds before ESPN. The win chance updates all game.</p>
         </div>
-        <div class="feat__demo">
-          <div class="sticks" data-mode="team" aria-hidden="true"><div class="stick"><i class="led"></i><i class="cap"></i></div><div class="stick"><i class="led"></i><i class="cap"></i></div></div>
-          <div class="seg-group" role="group" aria-label="Stick light state">
-            <button class="seg" type="button" data-mode="team" aria-pressed="true">Team</button><button class="seg" type="button" data-mode="goal" aria-pressed="false">Goal</button><button class="seg" type="button" data-mode="win" aria-pressed="false">Win</button><button class="seg" type="button" data-mode="tight" aria-pressed="false">Tight finish</button>
-          </div>
-        </div>
+        <figure class="crop" data-crop="odds">
+          <canvas aria-hidden="true"></canvas>
+          <figcaption>The game page, live in the app. Montréal vs Toronto.</figcaption>
+        </figure>
       </article>
 
-      <article class="feat" id="f-live" aria-labelledby="f-live-h">
-        <div class="feat__txt">
-          <h3 class="h3" id="f-live-h">Fast scores and win odds</h3>
-          <p>NHL and MLB goals seconds before ESPN, with Polymarket odds for the whole game.</p>
+      <article class="row" aria-labelledby="f-pad-h">
+        <div class="row__txt">
+          <h3 class="h3" id="f-pad-h">Made for buttons</h3>
+          <p>Every screen works from the controls. No touch needed.</p>
         </div>
-        <div class="feat__demo">
-          <figure class="oc">
-            <svg viewBox="0 0 320 140" role="img" aria-label="Example graph: Montréal's win chance over a game, ending at 78 percent late in the third period.">
-              <path class="g" d="M10 40H310M10 92H310"/><path class="g g--mid" d="M10 66H310"/><path class="per" d="M110 10V118M210 10V118"/>
-              <path class="area" d="M10 61.8 L22 60.8 L34 63.9 L46 58.7 L61 59.8 L70 60.8 L82 75.4 L94 73.3 L106 76.4 L118 70.2 L133 58.7 L148 60.8 L160 56.6 L175 57.7 L190 44.2 L202 47.3 L217 49.4 L229 63.9 L241 61.8 L253 66 L265 65 L277 67 L286 66 L289 36.9 L289 118 L10 118 Z"/>
-              <path class="ln" pathLength="1" d="M10 61.8 L22 60.8 L34 63.9 L46 58.7 L61 59.8 L70 60.8 L82 75.4 L94 73.3 L106 76.4 L118 70.2 L133 58.7 L148 60.8 L160 56.6 L175 57.7 L190 44.2 L202 47.3 L217 49.4 L229 63.9 L241 61.8 L253 66 L265 65 L277 67 L286 66 L289 36.9"/>
-              <circle class="end" cx="289" cy="36.9" r="3.2"/>
-              <text class="big" x="281" y="26" text-anchor="end">MTL 78%</text>
-              <text x="316" y="69" text-anchor="end">50%</text>
-              <text x="60" y="134" text-anchor="middle">1ST</text><text x="160" y="134" text-anchor="middle">2ND</text><text x="260" y="134" text-anchor="middle">3RD</text>
-            </svg>
-            <figcaption>POLYMARKET · WHOLE GAME (example)</figcaption>
-          </figure>
-        </div>
+        <ul class="keys">
+          <li><span class="k k--dpad" aria-label="D-pad"><i></i></span>Move card by card</li>
+          <li><span class="k k--btn">A</span><span class="k k--btn">B</span>Open the game, go back</li>
+          <li><span class="k k--btn">X</span><span class="k k--btn">Y</span>Star the left or right team</li>
+          <li><span class="k k--sh">L1</span><span class="k k--sh">R1</span>Switch tabs</li>
+          <li><span class="k k--sh">L2</span><span class="k k--sh">R2</span>Switch leagues</li>
+          <li><span class="k k--stick" aria-label="Right stick"><i></i></span>Previous or next day</li>
+          <li><span class="k k--sh">R3</span>Two-screen mode</li>
+        </ul>
       </article>
-
-
-      <article class="feat" id="f-pad" aria-labelledby="f-pad-h">
-        <div class="feat__txt">
-          <h3 class="h3" id="f-pad-h">Every screen works from the buttons</h3>
-          <p>No touch needed.</p>
-        </div>
-        <div class="feat__demo padviz">
-          <svg class="pad" viewBox="0 0 320 196" data-hl="dpad" aria-hidden="true">
-            <rect class="part p-l2r2" x="60" y="22" width="54" height="13" rx="6.5"/><rect class="part p-l2r2" x="206" y="22" width="54" height="13" rx="6.5"/>
-            <rect class="part p-l1r1" x="50" y="39" width="72" height="13" rx="6.5"/><rect class="part p-l1r1" x="198" y="39" width="72" height="13" rx="6.5"/>
-            <text class="lbl t-l2r2" x="87" y="15">L2</text><text class="lbl t-l2r2" x="233" y="15">R2</text>
-            <text class="lbl t-l1r1" x="36" y="48.5">L1</text><text class="lbl t-l1r1" x="284" y="48.5">R1</text>
-            <path class="body" d="M70 58H250C285 58 300 84 306 120C312 158 300 184 276 184C260 184 251 172 240 154C232 141 222 136 210 136H110C98 136 88 141 80 154C69 172 60 184 44 184C20 184 8 158 14 120C20 84 35 58 70 58Z"/>
-            <path class="part p-dpad" d="M78 86h12v12h12v12H90v12H78v-12H66V98h12z"/>
-            <circle class="ring" cx="128" cy="114" r="16"/><circle class="part p-ls" cx="128" cy="114" r="11"/>
-            <circle class="ring r-rs" cx="192" cy="114" r="16"/><circle class="part p-rs" cx="192" cy="114" r="11"/>
-            <circle class="part p-xy" cx="236" cy="88" r="7"/><circle class="part p-xy" cx="222" cy="102" r="7"/><circle class="part p-ab" cx="250" cy="102" r="7"/><circle class="part p-ab" cx="236" cy="116" r="7"/>
-            <text class="lbl" x="236" y="90.7">X</text><text class="lbl" x="222" y="104.7">Y</text><text class="lbl" x="250" y="104.7">A</text><text class="lbl" x="236" y="118.7">B</text>
-            <rect class="part" x="146" y="80" width="11" height="5" rx="2.5"/><rect class="part" x="163" y="80" width="11" height="5" rx="2.5"/>
-          </svg>
-          <table class="tbl map">
-            <caption class="sr-only">Controller buttons and what they do</caption>
-            <tbody>
-              <tr data-part="dpad" class="on"><td><kbd>D-pad</kbd></td><td>Move card by card</td></tr>
-              <tr data-part="ab"><td><kbd>A / B</kbd></td><td>Open the game, go back</td></tr>
-              <tr data-part="xy"><td><kbd>X / Y</kbd></td><td>Star the left or right team</td></tr>
-              <tr data-part="l1r1"><td><kbd>L1 / R1</kbd></td><td>Switch tabs</td></tr>
-              <tr data-part="l2r2"><td><kbd>L2 / R2</kbd></td><td>Switch leagues</td></tr>
-              <tr data-part="rs"><td><kbd>R stick</kbd></td><td>Previous or next day</td></tr>
-              <tr data-part="r3"><td><kbd>R3</kbd></td><td>Two-screen mode on or off</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
-
-
-
     </div>
   </section>
 
@@ -370,6 +312,7 @@
     <div class="wrap grid goal__grid">
       <div class="goal__copy">
         <h2 class="h2" id="goal-h">Try the goal screen</h2>
+        <p class="lede">Pick your team and score. This is what plays on the Thor.</p>
         <fieldset class="picker">
           <legend class="sr-only">Your team</legend>
           <div class="picker__opts">
@@ -382,11 +325,10 @@
           </div>
         </fieldset>
         <div class="goal__act">
-          <button class="goal-btn" id="goalBtn" type="button"><span class="goal-btn__label">GOAL!</span><span class="goal-btn__sub">Press to score</span></button>
-          <div class="goal__opts">
-            <label class="toggle"><input class="sw" type="checkbox" role="switch" id="snd" checked>Goal horn</label>
-          </div>
+          <button class="goal-btn" id="goalBtn" type="button">Score a goal</button>
+          <label class="toggle"><input class="sw" type="checkbox" role="switch" id="snd" checked>Horn</label>
         </div>
+        <p class="goal__hint" id="padHint">Or press A on a controller.</p>
       </div>
       <div class="goal__stage">
         <div class="dev-wrap" data-device="goal" data-real role="img" aria-label="An AYN Thor running ThorSport. When you press the goal button, both screens play your team's goal celebration and the stick lights swap your team's colors."></div>
@@ -395,37 +337,55 @@
     <p class="sr-only" id="announce" aria-live="assertive"></p>
   </section>
 
-  <section class="sec" id="install" aria-labelledby="install-h">
+  <section class="sec" id="download" aria-labelledby="dl-h">
+    <span id="install" aria-hidden="true"></span>
     <div class="wrap">
       <div class="sec__head">
-        <h2 class="h2" id="install-h">Install ThorSport</h2>
-        
+        <h2 class="h2" id="dl-h">Download ThorSport</h2>
+        <p class="lede">Free. No ads, no account.</p>
       </div>
-      <ol class="steps">
-        <li>
-          <p class="steps__n">Step 1</p>
-          <h3 class="h3">Download</h3>
-          <p>Android: tap <b>Download for Android</b> and GitHub serves <b>ThorSport.apk</b>. Mac: tap <b>Download for Mac</b>, open the .dmg (Intel Mac? <a href="https://github.com/CHINW3/ThorSport/releases/download/mac-latest/ThorSport-x64.dmg">get this one</a>) and drag ThorSport onto Applications (first launch: System Settings → Privacy &amp; Security → <b>Open Anyway</b>). Windows: tap <b>Download for Windows</b> and open the installer (ARM PC? <a href="https://github.com/CHINW3/ThorSport/releases/download/win-latest/ThorSport-Setup-arm64.exe">get this one</a>). If Windows says “Windows protected your PC”, click <b>More info → Run anyway</b>.</p>
-          <a class="btn btn--primary btn--sm" href="https://github.com/CHINW3/ThorSport/releases/latest/download/ThorSport.apk" download><svg aria-hidden="true"><use href="#i-download"/></svg>Download for Android</a>
-          <a class="btn btn--sm" href="https://github.com/CHINW3/ThorSport/releases/download/mac-latest/ThorSport-arm64.dmg" data-mac download><svg aria-hidden="true"><use href="#i-apple"/></svg>Download for Mac</a>
-          <a class="btn btn--sm" href="https://github.com/CHINW3/ThorSport/releases/download/win-latest/ThorSport-Setup-x64.exe" data-win download><svg aria-hidden="true"><use href="#i-windows"/></svg>Download for Windows</a>
-        </li>
-        <li>
-          <p class="steps__n">Step 2</p>
-          <h3 class="h3">Allow installs from your browser</h3>
-          <p>Open the file. When Android asks, tap <b>Settings</b>, turn on <b>Allow from this source</b> for your browser, then go back.</p>
-        </li>
-        <li>
-          <p class="steps__n">Step 3</p>
-          <h3 class="h3">Open ThorSport</h3>
-          <p>Tap <b>Install</b>, then <b>Open</b>. On a Thor, if it opens on the top screen, long-press the icon and choose <b>Screen Launch → Bottom Screen</b>.</p>
-        </li>
-      </ol>
+      <div class="plat">
+        <article class="plat__col" data-os="android">
+          <svg class="plat__ic" aria-hidden="true"><use href="#i-android"/></svg>
+          <h3 class="h3">Android</h3>
+          <p class="plat__on">Android 11 or newer. Phones, tablets, AYN Thor, Retroid Pocket Duo.</p>
+          <a class="btn btn--primary" href="https://github.com/CHINW3/ThorSport/releases/latest/download/ThorSport.apk" download><svg aria-hidden="true"><use href="#i-download"/></svg>ThorSport.apk</a>
+          <ol class="plat__steps">
+            <li>Open the file.</li>
+            <li>If Android asks, allow installs from your browser.</li>
+            <li>On a Thor: long-press the icon, then <b>Screen Launch → Bottom Screen</b>.</li>
+          </ol>
+        </article>
+        <article class="plat__col" data-os="mac">
+          <svg class="plat__ic" aria-hidden="true"><use href="#i-apple"/></svg>
+          <h3 class="h3">Mac</h3>
+          <p class="plat__on">Apple Silicon. <a class="link" href="https://github.com/CHINW3/ThorSport/releases/download/mac-latest/ThorSport-x64.dmg">Intel version</a>.</p>
+          <a class="btn btn--primary" href="https://github.com/CHINW3/ThorSport/releases/download/mac-latest/ThorSport-arm64.dmg" data-mac download><svg aria-hidden="true"><use href="#i-download"/></svg>ThorSport.dmg</a>
+          <ol class="plat__steps">
+            <li>Drag ThorSport into Applications.</li>
+            <li>First launch: <b>System Settings → Privacy &amp; Security → Open Anyway</b>.</li>
+            <li>It updates itself.</li>
+          </ol>
+        </article>
+        <article class="plat__col" data-os="win">
+          <svg class="plat__ic" aria-hidden="true"><use href="#i-windows"/></svg>
+          <h3 class="h3">Windows</h3>
+          <p class="plat__on">Windows 10 and 11. No admin rights needed.</p>
+          <a class="btn btn--primary" href="https://github.com/CHINW3/ThorSport/releases/download/win-latest/ThorSport-Setup-x64.exe" data-win download><svg aria-hidden="true"><use href="#i-download"/></svg>ThorSport Setup.exe</a>
+          <ol class="plat__steps">
+            <li>Run the installer.</li>
+            <li>If Windows says it protected your PC: <b>More info → Run anyway</b>.</li>
+            <li>It updates itself.</li>
+          </ol>
+        </article>
+      </div>
+      <p class="plat__note">Not on iPhone or iPad. All downloads come from <a class="link" href="https://github.com/CHINW3/ThorSport/releases" target="_blank" rel="noopener">GitHub releases</a>.</p>
     </div>
   </section>
 
   <section class="sec" id="faq" aria-labelledby="faq-h">
     <div class="wrap">
+      <div class="faq-grid">
       <div class="sec__head">
         <h2 class="h2" id="faq-h">Questions</h2>
       </div>
@@ -456,7 +416,7 @@
         </details>
         <details>
           <summary>Which leagues and sports are covered?</summary>
-          <p>NHL, AHL, PWHL, NBA, WNBA, NFL, MLB, F1, the Premier League, MLS, the Champions League, La Liga, the Bundesliga, Serie A, Ligue 1 and the EFL, college football, basketball and hockey, international soccer and hockey, cricket (Test, One-day, T20, women's and domestic) and esports (League of Legends, CS2, Valorant, Dota 2 and Rainbow Six Siege).</p>
+          <p>NHL, AHL, PWHL, junior hockey (QMJHL, OHL, WHL, USHL), the ECHL, NBA, WNBA, NFL, CFL, AFL, MLB, F1, the PGA Tour, the Premier League, MLS, the Champions League, La Liga, the Bundesliga, Serie A, Ligue 1 and the EFL, rugby (Six Nations, Rugby Championship, Premiership, Top 14, URC, Super Rugby, NRL, World Cup), college football, basketball and hockey, international soccer and hockey, cricket (Test, One-day, T20, women's and domestic) and esports (League of Legends, CS2, Valorant, Dota 2 and Rainbow Six Siege).</p>
         </details>
         <details>
           <summary>Where do the scores come from?</summary>
@@ -464,32 +424,26 @@
         </details>
       </div>
     </div>
+    </div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <div class="foot__cta">
-      <div>
-        <h2 class="h2">Download ThorSport</h2>
-      </div>
-      <a class="btn btn--primary" href="https://github.com/CHINW3/ThorSport/releases/latest/download/ThorSport.apk" download><svg aria-hidden="true"><use href="#i-download"/></svg>Download for Android</a>
-          <a class="btn" href="https://github.com/CHINW3/ThorSport/releases/download/mac-latest/ThorSport-arm64.dmg" data-mac download><svg aria-hidden="true"><use href="#i-apple"/></svg>Download for Mac</a>
-          <a class="btn" href="https://github.com/CHINW3/ThorSport/releases/download/win-latest/ThorSport-Setup-x64.exe" data-win download><svg aria-hidden="true"><use href="#i-windows"/></svg>Download for Windows</a>
-    </div>
     <div class="foot__row">
       <p class="foot__privacy" style="opacity:.7;font-size:13px;margin:0 0 12px">Privacy: the apps send an anonymous count once a day (app version, favourite teams, sports turned off). No name, no account, no device ID. On Android it can be turned off in Settings → App. <a href="privacy.html">Privacy policy</a></p>
       <p class="foot__made"><img class="brand__icon" src="<!--ICON-->" alt="" width="28" height="28">Made for the Thor.</p>
       <ul class="foot__links">
         <li><a href="https://github.com/CHINW3/ThorSport" target="_blank" rel="noopener">GitHub</a></li>
         <li><a href="https://github.com/CHINW3/ThorSport/releases" target="_blank" rel="noopener">Releases</a></li>
+        <li><a href="#download">Download</a></li>
         <li><a href="#faq">FAQ</a></li>
-        <li><a href="#top">Back to top</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
       </ul>
     </div>
     <p class="foot__legal">ThorSport is an independent app. It isn't affiliated with AYN, Retroid, ESPN, Polymarket, or the leagues and teams shown. Team and league logos belong to their owners.</p>
   </div>
 </footer>
 
-<div class="takeover" id="takeover" aria-hidden="true"><div class="takeover__flash"></div><div class="takeover__beams"></div><p class="takeover__word">GOAL!</p></div>
+<div class="takeover" id="takeover" aria-hidden="true"></div>
 <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>

@@ -314,12 +314,7 @@
       return;
     }
     restart(takeover, 'is-on');
-    tkT = setTimeout(() => takeover.classList.remove('is-on'), 2000);
-    restart(goalSec, 'is-shake');
-    const r = gBtn.getBoundingClientRect(), cols = [T.c1, T.c2, '#ffffff', T.c1];
-    confetti.burst(r.left + r.width / 2, r.top + r.height / 2, cols, 110, Math.PI * 2, -Math.PI / 2, 15);
-    confetti.burst(-10, innerHeight + 10, cols, 80, .55, -Math.PI / 3.2, 28);
-    confetti.burst(innerWidth + 10, innerHeight + 10, cols, 80, .55, -Math.PI + Math.PI / 3.2, 28);
+    tkT = setTimeout(() => takeover.classList.remove('is-on'), 1700);
   }
   if (gBtn) gBtn.addEventListener('click', celebrate);
 
@@ -344,6 +339,37 @@
   addEventListener('gamepadconnected', () => {
     if (padHint) padHint.textContent = 'Controller connected. Press A to score.';
     if (!gpRaf) gpRaf = requestAnimationFrame(poll);
+  });
+
+  /* ---------- one download button that knows your platform ---------- */
+  {
+    const ua = navigator.userAgent || '', touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    const os = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod/.test(ua) || touchMac ? 'ios' : /Mac/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'win' : 'android';
+    const LABEL = { android: 'Download for Android', mac: 'Download for Mac', win: 'Download for Windows', ios: 'Get it for Android, Mac or PC' };
+    $$('[data-dl]').forEach(a => {
+      if (os === 'mac') a.setAttribute('data-mac', '');
+      if (os === 'win') { a.setAttribute('data-win', ''); a.href = 'https://github.com/CHINW3/ThorSport/releases/download/win-latest/ThorSport-Setup-x64.exe'; }
+      if (os === 'ios') { a.href = '#download'; a.removeAttribute('download'); }
+      const lab = $('[data-dl-label]', a);
+      if (lab && !a.classList.contains('nav__cta')) lab.textContent = LABEL[os];
+    });
+    const col = $(`.plat__col[data-os="${os}"]`);
+    if (col) col.classList.add('is-you');
+  }
+
+  /* ---------- the game page, live, cropped to win chance + team stats ---------- */
+  $$('.crop[data-crop="odds"]').forEach(fig => {
+    const out = $('canvas', fig);
+    if (!window.ThorUI || !out) return;
+    const cv = { top: document.createElement('canvas'), bot: document.createElement('canvas') };
+    cv.top.width = 16; cv.top.height = 9; cv.bot.width = 1240; cv.bot.height = 1080;
+    const game = window.ThorUI.create(cv, { st: { home: 'mtl', away: 'tor', h: 2, a: 2 } });
+    const sx = 1240 * .54, sy = 1080 * .29, sw = 1240 - sx, sh = 1080 - sy - 4;
+    out.width = Math.round(sw); out.height = Math.round(sh);
+    const x = out.getContext('2d');
+    let vis = false, last = 0;
+    const tick = t => { if (!vis) return; requestAnimationFrame(tick); if (t - last < 100) return; last = t; game.draw(); x.drawImage(cv.bot, sx, sy, sw, sh, 0, 0, out.width, out.height); };
+    onView(fig, v => { const was = vis; vis = v; if (v && !was) requestAnimationFrame(tick); }, { threshold: 0 });
   });
 
   /* ---------- feature rows ---------- */
@@ -482,7 +508,7 @@
         .fromTo('.hero__stage', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.2 }, .3);
 
       // sections slide in as they enter (anything already passed shows at once)
-      const rv = $$('.sec__head > *, .feat, .steps li, .install__note, .faq details, .foot__cta, .lgbar .mq');
+      const rv = $$('.sec__head > *, .row, .plat__col, .plat__note, .faq details, .lgbar .mq');
       G.set(rv, { opacity: 0, y: 40 });
       ST.batch(rv, {
         start: 'top 90%', once: true,
@@ -496,7 +522,7 @@
       $$('.faq details').forEach(d => d.addEventListener('toggle', () => ST.refresh()));
 
       // hero: the handheld tilts toward the pointer and leans back as you scroll away
-      const dw = $('.hero .dev-wrap');
+      const dw = null;   // the 3D Thor handles the pointer itself
       if (dw) {
         G.set(dw, { transformPerspective: 1400 });
         G.to(dw, { rotationX: 14, y: 60, scale: .94, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 } });

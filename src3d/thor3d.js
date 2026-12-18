@@ -36,10 +36,12 @@ async function main() {
   }
 
   /* ---------- renderer ---------- */
+  // phones: the canvas lives inside the slot and scrolls with the page (no per-frame syncing), 30 fps, lighter screens
+  const PHONE = innerWidth < 960 || matchMedia('(pointer: coarse)').matches;
   const canvas = document.createElement('canvas');
-  canvas.className = 'thor3d'; canvas.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(canvas);
-  const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  canvas.className = PHONE ? 'thor3d thor3d--slot' : 'thor3d'; canvas.setAttribute('aria-hidden', 'true');
+  if (!PHONE) document.body.appendChild(canvas);
+  const R = new THREE.WebGLRenderer({ canvas, antialias: !PHONE || (window.devicePixelRatio || 1) < 2, alpha: true, powerPreference: 'high-performance' });
   R.setClearColor(0x000000, 0);
   R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
@@ -88,7 +90,7 @@ async function main() {
   });
 
   /* ---------- one game per slot, drawn into canvas textures by appui.js ---------- */
-  const SC = { top: [1280, 720], bot: [826, 720] };
+  const SC = PHONE ? { top: [960, 540], bot: [620, 540] } : { top: [1280, 720], bot: [826, 720] };
   for (const s of mounts) {
     const cv = {};
     for (const k of ['top', 'bot']) { cv[k] = document.createElement('canvas'); [cv[k].width, cv[k].height] = SC[k]; }
@@ -117,24 +119,29 @@ async function main() {
   const rectOf = el => el.getBoundingClientRect();
   const hexRGB = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 
-  let W = 0, H = 0;
-  const resize = () => {
-    W = innerWidth; H = innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.75 : 1.5);
-    R.setPixelRatio(dpr); R.setSize(W, H, false);
-  };
+  let W = 0, H = 0, CW = 0, CH = 0;
+  const DPR = Math.min(window.devicePixelRatio || 1, PHONE ? 1.5 : 1.5);
+  R.setPixelRatio(DPR);
+  const resize = () => { W = innerWidth; H = innerHeight; if (!PHONE) { CW = W; CH = H; R.setSize(W, H, false); } };
   addEventListener('resize', resize); resize();
+  const fitSlot = mount => {   // phones: move the canvas into the slot that holds the Thor, size it to the slot plus a margin
+    if (canvas.parentNode !== mount) { mount.style.position = 'relative'; mount.appendChild(canvas); }
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w && (w !== CW || h !== CH)) { CW = w; CH = h; R.setSize(w, h, false); }
+  };
 
   // pointer parallax in the hero
   let px = 0, py = 0, ppx = 0, ppy = 0;
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; } }, { passive: true });
 
   const t0 = performance.now();
-  let lastDraw = 0, lastT = t0, active = null, shake = 0;
+  let lastDraw = 0, lastT = t0, lastRender = 0, active = null, shake = 0;
   html.classList.add('has3d');
 
   function frame(now) {
     requestAnimationFrame(frame);
+    if (PHONE && now - lastRender < 31) return;
+    lastRender = now;
     const dt = Math.min(.1, (now - lastT) / 1000); lastT = now;
     const T = (now - t0) / 1000;
 
@@ -171,7 +178,7 @@ async function main() {
 
     // ---- camera: frame = slot rect (or the flight between two slots) scaled by the pose
     const r = B ? { left: lerp(A.r.left, B.r.left, k), top: lerp(A.r.top, B.r.top, k), width: lerp(A.r.width, B.r.width, k), height: lerp(A.r.height, B.r.height, k) } : A.r;
-    const zz = cur.z * (innerWidth < 960 && holder.s.k === 'story' ? .8 : 1), fw = r.width * zz, fh = r.height * zz, fl = r.left + r.width * (.5 + (innerWidth >= 960 ? cur.ox : 0)) - fw / 2, ft = r.top + r.height / 2 - fh / 2;
+    const zz = cur.z * (innerWidth < 960 ? (holder.s.k === 'story' ? .8 : .86) : 1), fw = r.width * zz, fh = r.height * zz, fl = r.left + r.width * (.5 + (innerWidth >= 960 ? cur.ox : 0)) - fw / 2, ft = r.top + r.height / 2 - fh / 2;
     ppx = lerp(ppx, holder.s.k === 'hero' ? px : 0, 1 - Math.exp(-dt * 3)); ppy = lerp(ppy, holder.s.k === 'hero' ? py : 0, 1 - Math.exp(-dt * 3));
     const yaw = cur.yaw + ppx * .35 + (1 - intro) * -.5, pitch = clamp(cur.pitch + ppy * .2 + (1 - intro) * .35, -.2, 1.35), dist = cur.dist + (1 - intro) * 90;
     const tg = new THREE.Vector3(...cur.t);
@@ -180,21 +187,25 @@ async function main() {
     if (shake > .01) { cam.position.x += Math.sin(T * 61) * shake * 2.2; cam.position.y += Math.sin(T * 47 + 1) * shake * 1.6; }
     cam.lookAt(tg);
     cam.fov = 28; cam.aspect = fw / fh;
-    cam.setViewOffset(fw, fh, -fl, -ft, W, H);
+    if (PHONE) {   // frame relative to the canvas, which sits in the slot
+      fitSlot(holder.s.m);
+      const c = canvas.getBoundingClientRect();
+      cam.setViewOffset(fw, fh, -(fl - c.left), -(ft - c.top), CW, CH);
+    } else cam.setViewOffset(fw, fh, -fl, -ft, W, H);
     cam.updateProjectionMatrix();
 
     // story close-ups stay in their column: soft mask on the text side
-    if (holder.s.k === 'story' && !B && storyCol) {
+    if (holder.s.k === 'story' && !B && storyCol && !PHONE) {
       const c = rectOf(storyCol), desk = innerWidth >= 900;
       canvas.style.maskImage = canvas.style.webkitMaskImage = desk
         ? `linear-gradient(to right, transparent ${c.left - 70}px, #000 ${c.left + 30}px)`
         : `linear-gradient(to bottom, #000 ${c.bottom - 30}px, transparent ${c.bottom}px)`;
-    } else canvas.style.maskImage = canvas.style.webkitMaskImage = '';
+    } else if (!PHONE) canvas.style.maskImage = canvas.style.webkitMaskImage = '';
 
     // ---- screens: the game of the slot the Thor is in
     const s = holder.s, game = s.game;
     if (active !== s) { active = s; topS.mat.map = s.tex.top; botS.mat.map = s.tex.bot; topS.mat.needsUpdate = botS.mat.needsUpdate = true; }
-    if (now - lastDraw > 33) { lastDraw = now; game.draw(); s.tex.top.needsUpdate = s.tex.bot.needsUpdate = true; }
+    if (now - lastDraw > (PHONE ? 80 : 33)) { lastDraw = now; game.draw(); s.tex.top.needsUpdate = s.tex.bot.needsUpdate = true; }
     const cel = game.celebrating(), on = clamp((cur.ang - 70) / 45), dim = s.api.el.classList.contains('is-ledfocus') ? .4 : 1;
     topS.mat.color.setScalar(on * dim * (cel ? 1.15 : .95)); botS.mat.color.setScalar(on * dim * (cel ? 1.1 : .95));
     if (cel && !s.wasCel) shake = 1;
