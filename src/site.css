@@ -191,3 +191,5 @@ html:not(.gl) .goal__stage .dev-wrap{width:min(440px,100%);margin-inline:auto}
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
   .caption{transform:none}
 }
+
+.dl__sub{margin-top:16px;font-size:clamp(18px,1.6vw,22px);line-height:1.4;color:var(--ink-2)}
