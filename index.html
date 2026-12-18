@@ -128,6 +128,11 @@ html:not(.gl) .story__sticky .dev-wrap{width:min(400px,78vw,46svh);height:auto}
 .caption .h3{max-width:13ch}
 .caption p{margin-top:16px;font-size:clamp(18px,1.6vw,24px);line-height:1.35;color:var(--ink-2)}
 @media (max-width:959px){.captions{text-align:center}.caption .h3{margin-inline:auto}}
+/* progress: five segments fill as you scroll through the story, so it's clear the page is moving */
+.prog{grid-row:2;display:flex;gap:6px;margin-top:28px}
+.prog i{position:relative;flex:none;width:32px;height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.prog i::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(clamp(0,calc(var(--sp,0) * 5 - var(--k)),1))}
+@media (max-width:959px){.prog{justify-content:center;margin-top:24px}.prog i{width:28px}}
 
 /* ---------- one big sentence ---------- */
 .say{display:flex;align-items:center;min-height:100svh;padding-block:var(--sec)}
@@ -624,6 +629,7 @@ html:not(.gl) .goal__stage .dev-wrap{width:min(440px,100%);margin-inline:auto}
           <h3 class="h3">Made for buttons.</h3>
           <p>No touch needed.</p>
         </div>
+        <div class="prog" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i></div>
       </div>
     </div>
   </section>
@@ -1467,26 +1473,28 @@ window.ThorUI = (() => {
   }
 
   /* ---------- goal horns: each team's own horn (the app's files), synthesized horn as a fallback ---------- */
-  const horns = {};
-  let playing = null;
+  // horns are fetched and decoded up front (Web Audio), so a press plays instantly and can be repeated or switched fast
+  const hornBuf = {};
+  let hornSrc = null;
+  const ac = () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } return actx; };
   const getHorn = k => {
-    if (!horns[k]) {
-      const a = new Audio();
-      a.preload = 'auto'; a.volume = .85; a.dataset.ok = '1';
-      a.addEventListener('error', () => { a.dataset.ok = ''; });
-      a.src = 'horns/' + k + '.mp3';
-      horns[k] = a;
-    }
-    return horns[k];
+    if (!hornBuf[k]) hornBuf[k] = fetch('horns/' + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(b => new Promise((res, rej) => ac().decodeAudioData(b, res, rej))).catch(() => null);
+    return hornBuf[k];
   };
   function playHorn(k) {
-    if (playing) playing.pause();
-    const a = getHorn(k);
-    if (!a.dataset.ok) { horn(); return; }
-    try { a.currentTime = 0; } catch (e) { /* not seekable yet */ }
-    playing = a;
-    const p = a.play();
-    if (p && p.catch) p.catch(err => { if (playing === a && err && err.name !== 'AbortError') horn(); });
+    const c = ac();
+    if (!c) return;
+    if (c.state === 'suspended') c.resume();
+    if (hornSrc) { try { hornSrc.stop(); } catch (e) { /* already stopped */ } hornSrc = null; }
+    getHorn(k).then(buf => {
+      if (k !== picked) return;
+      if (!buf) { horn(); return; }
+      if (hornSrc) { try { hornSrc.stop(); } catch (e) { /* already stopped */ } }
+      const src = c.createBufferSource(), g = c.createGain();
+      g.gain.value = .85; src.buffer = buf; src.connect(g).connect(c.destination); src.start();
+      hornSrc = src;
+    });
   }
 
   /* ---------- the goal button ---------- */
@@ -1509,7 +1517,7 @@ window.ThorUI = (() => {
 
   function celebrate() {
     const now = performance.now();
-    if (now - lastGoal < 900 || !gd) return;
+    if (now - lastGoal < 250 || !gd) return;
     lastGoal = now;
     const T = TEAMS[picked];
     announce.textContent = `Goal! ${T.name} leads ${gd.st.h + 1} to ${gd.st.a}.`;
@@ -1530,7 +1538,7 @@ window.ThorUI = (() => {
   /* A on any connected controller scores, while the goal section is on screen */
   let gpRaf = 0;
   const gpPrev = {};
-  onView(goalSec, v => { goalVisible = v; if (v) getHorn(picked); }, { threshold: .2 });
+  onView(goalSec, v => { goalVisible = v; if (v) ['mtl', 'tor', 'bos', 'edm', 'dal', 'sea'].forEach(getHorn); }, { threshold: 0, rootMargin: '50% 0px' });
   if (snd) snd.addEventListener('change', () => { if (!snd.checked && playing) playing.pause(); });
   const poll = () => {
     let pads = [];
@@ -1692,22 +1700,21 @@ window.ThorUI = (() => {
     set();
   }
 
-  /* goal: the picked team's goal clip plays when you score (main.js calls dev.goal.uis on reset/goal) */
+  /* goal: one preloaded clip per team, so switching teams and scoring is instant */
   const goalM = document.querySelector('[data-device="goal"]'), gd = TS.dev.goal;
   if (goalM && gd) {
-    const b = box(goalM), v = video(b, 'goal-' + gd.st.home, false);
-    let near = false;
-    const team = () => (['mtl', 'tor', 'bos', 'edm', 'dal', 'sea'].includes(gd.st.home) ? gd.st.home : 'mtl');
+    const b = box(goalM), TEAMS = ['mtl', 'tor', 'bos', 'edm', 'dal', 'sea'];
+    const clip = {};
+    TEAMS.forEach(k => { clip[k] = video(b, 'goal-' + k, false); clip[k].classList.add('is-off'); });
+    const team = () => (TEAMS.includes(gd.st.home) ? gd.st.home : 'mtl');
     const show = () => {
       const k = team();
-      if (v.dataset.src !== M + 'goal-' + k + '.mp4') {
-        stop(v); v.removeAttribute('src'); v.poster = M + 'goal-' + k + '.jpg'; v.dataset.src = M + 'goal-' + k + '.mp4';
-        v.load(); if (near) load(v);
-      } else { stop(v); try { v.currentTime = 0; } catch (e) { /* not loaded yet */ } }
+      TEAMS.forEach(t => { const v = clip[t]; if (t !== k) { stop(v); v.classList.add('is-off'); } });
+      const v = clip[k]; v.classList.remove('is-off'); stop(v); try { v.currentTime = 0; } catch (e) { /* not loaded yet */ }
     };
     gd.uis = gd.uis || [];
-    gd.uis.push({ reset: show, goal() { show(); want.add(v); load(v); const p = v.play(); if (p && p.catch) p.catch(() => {}); }, draw() {} });
-    watch(goalM, () => {}, () => stop(v), () => { near = true; load(v); });
+    gd.uis.push({ reset: show, goal() { show(); const v = clip[team()]; want.add(v); load(v); try { v.currentTime = 0; } catch (e) { /* not loaded yet */ } const p = v.play(); if (p && p.catch) p.catch(() => {}); }, draw() {} });
+    watch(goalM, () => {}, () => TEAMS.forEach(t => stop(clip[t])), () => TEAMS.forEach(t => load(clip[t])));
     show();
   }
 
