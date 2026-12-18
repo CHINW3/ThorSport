@@ -180,7 +180,7 @@ public final class Espn {
 
     private static int[] buildOrder() {
         String[] first = {"mine", "hockey/nhl", "hockey/ahl", "hockey/pwhl", "basketball/nba", "basketball/wnba", "football/nfl", "football/cfl",
-            "baseball/mlb", "racing/f1", "golf/pga"};
+            "australian-football/afl", "baseball/mlb", "racing/f1", "golf/pga"};
         List<Integer> out = new ArrayList<>();
         for (String p : first) for (int i = 0; i < LEAGUES.length; i++) if (LEAGUES[i].path.equals(p)) out.add(i);
         for (int g : new int[]{0, 6, 5, 1, 7, 4, 2, 3})   // then the rest of the main menu, and each folder (SOCCER, CRICKET, COLLEGE, INTL), in the order of LEAGUES
