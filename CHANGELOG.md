@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.83
+- AFL now sits right after the NFL and CFL in the league menu (all the football codes together).
+
 ## 3.82
 - **AFL (Australian rules football):** scores and the ladder (P, W, L, D, %, points), at the end of the league menu. A goal gets a GOAL! celebration.
 - **Rugby celebrations:** TRY!, CONVERTED TRY!, PENALTY!, CONVERSION! (and NRL try / goal / field goal) for your teams.
