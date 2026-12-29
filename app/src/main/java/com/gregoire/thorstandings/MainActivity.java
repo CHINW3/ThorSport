@@ -346,7 +346,7 @@ public class MainActivity extends Activity implements ThorView.Listener {
         view.setCompanion(companion);
         String ver = Updater.currentVersion(this);   // first start of a new version: one line about what changed
         if (prefs.getBoolean("onboarded", false) && !ver.equals(prefs.getString("seenVersion", ""))) {
-            main.postDelayed(() -> view.banner(t("Updated to ", "Mise à jour ") + ver + t(" · rugby tries, lead alerts, game day, last results", " · essais au rugby, alertes de devance, jour de match, derniers résultats"), 0xFF34C759), 2500);
+            main.postDelayed(() -> view.banner(t("Updated to ", "Mise à jour ") + ver + t(" · new: Europa League, Conference League, Liga MX", " · nouveau : Ligue Europa, Ligue Conférence, Liga MX"), 0xFF34C759), 2500);
         }
         prefs.edit().putString("seenVersion", ver).apply();
         if (!prefs.getBoolean("onboarded", false)) {

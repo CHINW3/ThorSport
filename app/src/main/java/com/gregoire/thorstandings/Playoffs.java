@@ -287,7 +287,19 @@ final class Playoffs {
                 b.sections.add(round(ThorView.tr("SEMIFINALS", "DEMI-FINALES"), merge(groups), new int[][]{{1, 4}, {2, 3}}, null));
                 b.subtitle = ThorView.tr("Top 4 · the 1st seed picks its opponent", "Top 4 · le 1er choisit son adversaire");
                 break;
-            case "soccer/uefa.champions": {
+            case "soccer/mex.1": {   // Liga MX: top 6 straight to the Liguilla, 7th to 10th in the play-in
+                List<Model.Team> t = merge(groups);
+                b.title = ThorView.tr("IF THE SEASON ENDED TODAY", "SI LA SAISON FINISSAIT AUJOURD'HUI");
+                Section top = new Section();
+                top.title = "LIGUILLA";
+                for (int i = 0; i < Math.min(6, t.size()); i++) top.list.add(slot(t.get(i), i + 1));
+                top.listColor = 0xFF34C759;
+                b.sections.add(top);
+                b.sections.add(round("PLAY-IN", t, new int[][]{{7, 8}, {9, 10}}, null));
+                b.subtitle = ThorView.tr("Top 6 straight to the quarterfinals · 7th to 10th play in", "Top 6 directement en quarts · 7e à 10e en barrage");
+                break;
+            }
+            case "soccer/uefa.champions": case "soccer/uefa.europa": case "soccer/uefa.europa.conf": {
                 List<Model.Team> t = merge(groups);
                 b.title = ThorView.tr("IF THE LEAGUE PHASE ENDED TODAY", "SI LA PHASE DE LIGUE FINISSAIT AUJOURD'HUI");
                 Section top = new Section();

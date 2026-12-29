@@ -156,6 +156,10 @@ public final class Espn {
         // AFL (Australian rules football): the ladder is sorted by points, then percentage
         new League("AFL", "australian-football/afl",
             new String[]{"P", "W", "L", "D", "%", "PTS"}, new String[]{"gamesPlayed", "wins", "losses", "ties", "percentage", "points"}, "points", "percentage").zones(8, 0, 0),
+        // more soccer (SOCCER folder): the other two UEFA cups (same 36-team league phase as the UCL) and Liga MX
+        soccer("UEL", "soccer/uefa.europa", 8, 12),
+        soccer("UECL", "soccer/uefa.europa.conf", 8, 12),
+        soccer("LIGA MX", "soccer/mex.1", 6, 0).zones(10, 6, 0),
     };
 
     /** Olympic hockey (IIHF 3-2-1-0 points). ESPN gives no "wins": standings() works it out. */
@@ -183,8 +187,11 @@ public final class Espn {
             "australian-football/afl", "baseball/mlb", "racing/f1", "golf/pga"};
         List<Integer> out = new ArrayList<>();
         for (String p : first) for (int i = 0; i < LEAGUES.length; i++) if (LEAGUES[i].path.equals(p)) out.add(i);
-        for (int g : new int[]{0, 6, 5, 1, 7, 4, 2, 3})   // then the rest of the main menu, and each folder (SOCCER, CRICKET, COLLEGE, INTL), in the order of LEAGUES
+        String[] soccerFirst = {"soccer/eng.1", "soccer/usa.1", "soccer/mex.1", "soccer/uefa.champions", "soccer/uefa.europa", "soccer/uefa.europa.conf"};
+        for (int g : new int[]{0, 6, 5, 1, 7, 4, 2, 3}) {   // then the rest of the main menu, and each folder (SOCCER, CRICKET, COLLEGE, INTL), in the order of LEAGUES
+            if (g == 1) for (String p : soccerFirst) for (int i = 0; i < LEAGUES.length; i++) if (LEAGUES[i].path.equals(p) && !out.contains(i)) out.add(i);   // the 3 UEFA cups together, Liga MX next to MLS
             for (int i = 0; i < LEAGUES.length; i++) if (folderOf(LEAGUES[i]) == g && !out.contains(i)) out.add(i);
+        }
         int[] a = new int[out.size()];
         for (int i = 0; i < a.length; i++) a[i] = out.get(i);
         return a;

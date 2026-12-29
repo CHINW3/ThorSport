@@ -82,6 +82,7 @@ ESPN = [('hockey/nhl', 'NHL'), ('hockey/mens-college-hockey', 'NCAA hockey'), ('
         ('soccer/esp.1', 'La Liga'), ('soccer/ger.1', 'Bundesliga'), ('soccer/ita.1', 'Serie A'), ('soccer/fra.1', 'Ligue 1'),
         ('soccer/mex.1', 'Liga MX'), ('soccer/usa.nwsl', 'NWSL'), ('soccer/ned.1', 'Eredivisie'), ('soccer/por.1', 'Liga Portugal'),
         ('soccer/eng.2', 'Championship'), ('soccer/eng.3', 'League One'), ('soccer/eng.4', 'League Two'),
+        ('soccer/uefa.europa', 'Europa League'), ('soccer/uefa.europa.conf', 'Conference League'),
         ('soccer/fifa.world', 'World Cup'), ('soccer/uefa.nations', 'Nations League'),
         ('rugby/180659', 'Six Nations'), ('rugby/244293', 'Rugby Championship'), ('rugby/164205', 'Rugby World Cup'),
         ('rugby/267979', 'Premiership'), ('rugby/270559', 'Top 14'), ('rugby/270557', 'URC'), ('rugby/242041', 'Super Rugby'),
