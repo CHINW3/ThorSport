@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.84
+- **3 new soccer leagues** in the SOCCER folder: **Europa League** and **Conference League** (next to the Champions League) and **Liga MX** (next to MLS). Scores, tables and favourite teams.
+- **Playoff picture** for all three: the UEFA cups show who goes straight to the round of 16 and who plays the knockout playoff, Liga MX shows the Liguilla top 6 and the play-in (7th to 10th).
+
 ## 3.83
 - AFL now sits right after the NFL and CFL in the league menu (all the football codes together).
 
